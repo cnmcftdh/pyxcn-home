@@ -451,6 +451,8 @@
         <div class="mobile-quick-divider">快捷入口</div>
         <a class="mobile-quick-link is-script" href="/scripts/">油猴脚本</a>
         <a class="mobile-quick-link is-note" href="/note/">云记事本</a>
+        <a class="mobile-quick-link" href="/search/">谷歌测速搜</a>
+        <a class="mobile-quick-link" href="/play/">2048 小游戏</a>
         <a class="mobile-quick-link" href="/2fa/">2FA 验证码</a>
         <a class="mobile-quick-link" href="/public/politics/">思想政治</a>
         <button type="button" class="mobile-quick-link" data-mnav-about="1">关于本站</button>`;

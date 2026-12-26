@@ -112,6 +112,22 @@ window.PYXCN_DATA = {
 
   updates: [
     {
+      user: '新功能',
+      date: '12月27日',
+      text: '已上线谷歌搜索 + 国内直连延迟检测 /search/，浏览器直连测速判断国内是否可达。',
+      postId: 'tool-google-search',
+      avatarBg: '#165DFF',
+      avatarText: '搜',
+    },
+    {
+      user: '小游戏',
+      date: '12月27日',
+      text: '已上线 2048 小游戏 /play/，支持手机滑动与全站真实最高分排行榜。',
+      postId: 'game-2048',
+      avatarBg: '#f59e0b',
+      avatarText: '游',
+    },
+    {
       user: '在线工具',
       date: '12月27日',
       text: '已上线 2FA 动态验证码生成器 /2fa/，纯浏览器本地计算 30 秒验证码并预览下一组，密钥绝不上传。',
@@ -154,6 +170,34 @@ window.PYXCN_DATA = {
   ],
 
   posts: [
+    {
+      id: 'tool-google-search',
+      title: '谷歌搜索 · 国内直连延迟检测（/search/）',
+      category: 'notes',
+      pinned: true,
+      date: '2026-12-27',
+      views: 0,
+      likes: 0,
+      summary: '聚合谷歌搜索结果，并由当前设备浏览器直连测速，在每条结果上方实时标注国内延迟与可达状态，支持筛选可直连站点与按延迟排序。',
+      thumbStyle: { label: '谷歌测速搜', sub: 'LATENCY', color: '#165DFF', bgTint: '#EFF6FF', icon: 'layers' },
+      tags: ['谷歌', '搜索', '延迟', '测速', '国内直连'],
+      url: './search/',
+      markdown: '',
+    },
+    {
+      id: 'game-2048',
+      title: '2048 小游戏（手机滑动 + 全站真实排行榜）',
+      category: 'notes',
+      pinned: true,
+      date: '2026-12-27',
+      views: 0,
+      likes: 0,
+      summary: '复习累了摸两分钟：极简 2048 小游戏，支持手机滑动与键盘操作、撤销一步、本机最高分与全站真实 KV 排行榜。',
+      thumbStyle: { label: '2048', sub: 'PLAY', color: '#f59e0b', bgTint: '#FFFBEB', icon: 'bulb' },
+      tags: ['2048', '小游戏', '排行榜'],
+      url: './play/',
+      markdown: '',
+    },
     {
       id: 'tool-2fa-totp',
       title: '2FA 动态验证码生成器（TOTP 30 秒实时预览 · 纯本地计算）',
