@@ -785,6 +785,21 @@
     $('footerAboutBtn').addEventListener('click', () => openPost('site-welcome'));
     $('mobileMenuBtn').addEventListener('click', () => $('mobileDrawer').classList.toggle('open'));
 
+    // Sidebar cloud notepad quick jump
+    const noteForm = $('noteQuickForm');
+    if (noteForm) {
+      noteForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const raw = ($('noteSlugInput').value || '').trim().replace(/^\/+/, '');
+        if (!raw) {
+          window.location.href = '/note/';
+          return;
+        }
+        const safePath = raw.split('/').map((seg) => encodeURIComponent(seg.trim())).filter(Boolean).join('/');
+        window.location.href = `/note/${safePath}`;
+      });
+    }
+
     // Search
     $('openSearchBtn').addEventListener('click', openSearch);
     $('searchModal').addEventListener('click', (e) => {

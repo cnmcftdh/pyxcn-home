@@ -21,10 +21,10 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=20261226" />
-  <script src="./sixiu-data.js?v=20261226" defer></script>
-  <script src="./data.js?v=20261226" defer></script>
-  <script src="./app.js?v=20261226" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=20261226b" />
+  <script src="./sixiu-data.js?v=20261226b" defer></script>
+  <script src="./data.js?v=20261226b" defer></script>
+  <script src="./app.js?v=20261226b" defer></script>
 </head>
 <body>
   <!-- 56px White Sticky Header (ghxi.com style) -->
@@ -73,6 +73,7 @@
           </svg>
         </button>
 
+        <a class="header-pill-btn note-pill-btn" href="/note/">云记事本</a>
         <button type="button" class="header-pill-btn" id="aboutBtn">关于</button>
 
         <button type="button" class="icon-action mobile-menu-btn" id="mobileMenuBtn" aria-label="菜单">
@@ -141,6 +142,25 @@
 
       <!-- Right 300px Sidebar (starts at top beside slider) -->
       <aside class="side-col" aria-label="侧边栏">
+        <!-- Cloud Notepad Quick Entry Widget -->
+        <div class="side-widget note-widget">
+          <div class="twin-head" style="margin-bottom:10px">
+            <span class="twin-dots" aria-hidden="true"><i></i><i></i></span>
+            <h2 class="twin-title">云记事本 · /note/</h2>
+          </div>
+          <p class="note-widget-desc">输入自定义名称打开专属记事本，手机/电脑免登录同步传字。</p>
+          <form class="note-quick-form" id="noteQuickForm">
+            <div class="note-input-wrap">
+              <span class="note-prefix">/note/</span>
+              <input type="text" id="noteSlugInput" class="note-slug-input" placeholder="如 123 或留空随机" autocomplete="off" maxlength="80" />
+            </div>
+            <div class="note-btn-row">
+              <button type="submit" class="note-open-btn">打开</button>
+              <a class="note-rand-btn" href="/note/">随机新建</a>
+            </div>
+          </form>
+        </div>
+
         <div class="promo-stack" id="promoStack"></div>
 
         <!-- Twin-Dot Widget: 复习动态 -->

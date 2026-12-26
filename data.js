@@ -89,12 +89,12 @@ window.PYXCN_DATA = {
 
   updates: [
     {
-      user: '站长记录',
+      user: '功能上线',
       date: '12月26日',
-      text: '已精简分类为数学、专业课、公共课、笔记杂谈，后续按实际需要往里放资料。',
-      postId: 'site-welcome',
-      avatarBg: '#7ED321',
-      avatarText: 'P',
+      text: '首页已上线云记事本 /note/ 入口，输入自定义后缀即可跨设备免登录同步传字。',
+      postId: 'cloud-note',
+      avatarBg: '#16a34a',
+      avatarText: '记',
     },
     {
       user: '公共课区',
@@ -115,6 +115,21 @@ window.PYXCN_DATA = {
   ],
 
   posts: [
+    {
+      id: 'cloud-note',
+      title: '在线云记事本（/note/）— 免登录多端同步',
+      category: 'notes',
+      pinned: true,
+      date: '2026-12-26',
+      views: 820,
+      comments: 0,
+      likes: 36,
+      summary: '跨设备免 VPN 临时传字与剪贴板同步：访问 pyxcn.dpdns.org/note/自定义名 即可读写，输入自动云端保存，支持手机与电脑实时同步及纯文本模式。',
+      thumbStyle: { label: '云记事本', sub: '/note/', color: '#16a34a', bgTint: '#F0FDF4', icon: 'doc' },
+      tags: ['云记事本', '工具', '同步', 'note'],
+      url: '/note/',
+      markdown: '',
+    },
     {
       id: 'site-welcome',
       title: '本站说明与复习资料归档指南（支持直接放 Markdown 文件）',
