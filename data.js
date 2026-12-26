@@ -32,6 +32,7 @@ window.PYXCN_DATA = {
 
   categories: [
     { id: 'all', name: '最新文章', navName: '最新', icon: 'plus', color: '#7ED321' },
+    { id: 'articles', name: '文章', navName: '文章', icon: 'book', color: '#E63946' },
     { id: 'math', name: '数学', navName: '数学', icon: 'layers', color: '#165DFF' },
     { id: 'major', name: '专业课', navName: '专业课', icon: 'code', color: '#722ED1' },
     { id: 'public', name: '公共课', navName: '公共课', icon: 'book', color: '#FF7D00' },
@@ -112,6 +113,14 @@ window.PYXCN_DATA = {
 
   updates: [
     {
+      user: '文章专栏',
+      date: '12月27日',
+      text: '已上线「赛博博物馆展品——孟子涵」资料汇编专栏，含完整图文与图片放大预览。',
+      postId: 'article-cyber-museum-zihan-meng',
+      avatarBg: '#E63946',
+      avatarText: '文',
+    },
+    {
       user: '新功能',
       date: '12月27日',
       text: '已上线谷歌搜索 + 国内直连延迟检测 /search/，浏览器直连测速判断国内是否可达。',
@@ -170,6 +179,20 @@ window.PYXCN_DATA = {
   ],
 
   posts: [
+    {
+      id: 'article-cyber-museum-zihan-meng',
+      title: '赛博博物馆展品——孟子涵（相关材料汇编）',
+      category: 'articles',
+      pinned: false,
+      date: '2026-12-27',
+      views: 0,
+      likes: 0,
+      summary: '收录完整信件、情况说明、常见疑问 Q&A、遗书与宣言及 74 张原图附件（支持点击图片放大查看），并提供原仓库 .docx / .pptx 下载入口。',
+      thumbStyle: { label: '文章专栏', sub: '材料汇编', color: '#E63946', bgTint: '#FFF1F2', icon: 'doc' },
+      tags: ['文章', '孟子涵', '赛博博物馆', '材料汇编'],
+      url: './articles/cyber-museum-zihan-meng/',
+      markdown: '',
+    },
     {
       id: 'tool-google-search',
       title: '谷歌搜索 · 国内直连延迟检测（/search/）',
