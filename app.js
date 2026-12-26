@@ -79,6 +79,11 @@
         return `<circle cx="0" cy="-6" r="20" fill="${color}"/>
                 <rect x="-9" y="13" width="18" height="10" rx="3" fill="#4E5969"/>
                 <path d="M-7,-6 a7,7 0 0 1 14,0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
+      case 'code':
+        return `<rect x="-26" y="-22" width="52" height="44" rx="9" fill="${color}"/>
+                <polyline points="-10,-8 -18,0 -10,8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <polyline points="10,-8 18,0 10,8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <line x1="4" y1="-11" x2="-4" y2="11" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity="0.88"/>`;
       default:
         return `<rect x="-22" y="-26" width="44" height="52" rx="8" fill="${color}"/>
                 <path d="M-12,-12 H12 M-12,-2 H12 M-12,8 H4" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;

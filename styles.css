@@ -283,6 +283,29 @@ svg {
   color: #fff;
 }
 
+.script-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(114, 46, 209, 0.1);
+  color: #722ED1;
+  font-weight: 600;
+}
+
+.script-pill-btn:hover {
+  background: #722ED1;
+  color: #fff;
+}
+
+[data-theme="dark"] .script-pill-btn {
+  background: rgba(114, 46, 209, 0.24);
+  color: #c4b5fd;
+}
+
+[data-theme="dark"] .script-pill-btn:hover {
+  background: #722ED1;
+  color: #fff;
+}
+
 /* Right Sidebar Quick Cloud Note Widget */
 .note-widget-desc {
   font-size: 12.2px;

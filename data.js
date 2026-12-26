@@ -89,6 +89,14 @@ window.PYXCN_DATA = {
 
   updates: [
     {
+      user: '油猴脚本',
+      date: '12月26日',
+      text: '已上线「超星满分助手 · DeepSeek 答题版 v2.4.2」安装页 /scripts/，支持一键安装、下载与源码预览。',
+      postId: 'chaoxing-deepseek-script',
+      avatarBg: '#722ED1',
+      avatarText: '脚',
+    },
+    {
       user: '功能上线',
       date: '12月26日',
       text: '首页已上线云记事本 /note/ 入口，输入自定义后缀即可跨设备免登录同步传字。',
@@ -115,6 +123,21 @@ window.PYXCN_DATA = {
   ],
 
   posts: [
+    {
+      id: 'chaoxing-deepseek-script',
+      title: '超星满分助手 · DeepSeek 答题版 v2.4.2（油猴脚本一键安装）',
+      category: 'notes',
+      pinned: true,
+      date: '2026-12-26',
+      views: 740,
+      comments: 0,
+      likes: 52,
+      summary: '直连 DeepSeek 官方接口的油猴脚本：看题推演后自动填写答案，内置三判复核、后台保活与代码题运算符修复，支持章节测验、作业与考试。',
+      thumbStyle: { label: '油猴脚本', sub: 'v2.4.2', color: '#722ED1', bgTint: '#F5F3FF', icon: 'code' },
+      tags: ['油猴脚本', 'Tampermonkey', 'DeepSeek', '超星学习通'],
+      url: './scripts/',
+      markdown: '',
+    },
     {
       id: 'cloud-note',
       title: '在线云记事本（/note/）— 免登录多端同步',

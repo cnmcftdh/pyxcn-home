@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="超星满分助手 · DeepSeek 答题版 v2.4.2 油猴脚本一键安装页面。本机直连 DeepSeek，逐行推演作答，支持章节测验、作业与考试。" />
+  <meta name="theme-color" content="#FFFFFF" id="themeColorMeta" />
+  <title>超星满分助手 · DeepSeek 答题版 v2.4.2 — 油猴脚本 | pyxcn</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23FF9A2E' stroke='%231D2129' stroke-width='3'/%3E%3Cline x1='15' y1='15' x2='49' y2='49' stroke='%231D2129' stroke-width='3'/%3E%3Cpath d='M32 32 L54 18 A26 26 0 0 1 56 38 Z' fill='%237ED321' opacity='0.88'/%3E%3C/svg%3E" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('pyxcn_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+        var meta = document.getElementById('themeColorMeta');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#262628' : '#FFFFFF');
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      --theme-color: #7ED321;
+      --theme-color-dark: #69b814;
+      --theme-color-soft: rgba(126, 211, 33, 0.14);
+      --accent-green: #16856c;
+      --accent-green-dark: #106850;
+      --accent-green-soft: #eaf6ef;
+      --accent-violet: #722ED1;
+      --accent-violet-soft: rgba(114, 46, 209, 0.10);
+      --bg-canvas: #F7F8FA;
+      --bg-card: #FFFFFF;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-subtle: #F2F3F5;
+      --bg-code: #F6F8FA;
+      --border-color: #EDF0F5;
+      --border-strong: #E5E6EB;
+      --text-1: #1D2129;
+      --text-2: #4E5969;
+      --text-3: #86909C;
+      --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.03);
+      --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.07);
+      --radius: 10px;
+      --radius-sm: 8px;
+      --ease: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      color-scheme: light;
+    }
+
+    [data-theme="dark"] {
+      --accent-green-soft: rgba(22, 133, 108, 0.2);
+      --accent-violet-soft: rgba(114, 46, 209, 0.22);
+      --bg-canvas: #17171A;
+      --bg-card: #232326;
+      --bg-header: rgba(38, 38, 40, 0.92);
+      --bg-subtle: #2E2E32;
+      --bg-code: #1B1B1E;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text-1: rgba(255, 255, 255, 0.92);
+      --text-2: rgba(255, 255, 255, 0.72);
+      --text-3: rgba(255, 255, 255, 0.50);
+      --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.28);
+      --shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.42);
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "MiSans", Inter, -apple-system, BlinkMacSystemFont, "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-1);
+      font-size: 14px;
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color var(--ease), color var(--ease);
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; color: inherit; cursor: pointer; }
+    svg { display: block; flex-shrink: 0; }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Sticky 56px Topbar */
+    .gh-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: 56px;
+      background: var(--bg-header);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border-color);
+    }
+    .header-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      min-width: 0;
+    }
+    .gh-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .top-nav a {
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-2);
+      transition: background var(--ease), color var(--ease);
+      white-space: nowrap;
+    }
+    .top-nav a:hover {
+      background: var(--bg-subtle);
+      color: var(--text-1);
+    }
+    .top-nav a.is-active {
+      background: var(--accent-violet-soft);
+      color: var(--accent-violet);
+      font-weight: 600;
+    }
+    [data-theme="dark"] .top-nav a.is-active {
+      color: #c4b5fd;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .icon-action {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      display: grid;
+      place-items: center;
+      transition: background var(--ease), color var(--ease);
+    }
+    .icon-action:hover {
+      background: var(--bg-subtle);
+      color: var(--text-1);
+    }
+    .sun-btn .icon-moon { display: none; }
+    [data-theme="dark"] .sun-btn .icon-sun { display: none; }
+    [data-theme="dark"] .sun-btn .icon-moon { display: block; }
+    .header-pill-btn {
+      height: 32px;
+      padding: 0 14px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--theme-color);
+      color: #fff;
+      transition: background var(--ease);
+      white-space: nowrap;
+    }
+    .header-pill-btn:hover { background: var(--theme-color-dark); }
+
+    /* Main Content */
+    .page-main {
+      padding: 20px 0 56px;
+    }
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-3);
+      margin-bottom: 16px;
+    }
+    .breadcrumb a:hover { color: var(--theme-color-dark); }
+    .breadcrumb .sep { opacity: 0.6; }
+    .breadcrumb .current { color: var(--text-2); font-weight: 500; }
+
+    /* Hero Card */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-card);
+    }
+    .hero-card {
+      padding: 28px;
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: linear-gradient(90deg, #7ED321 0%, #16856c 55%, #722ED1 100%);
+    }
+    .hero-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+    }
+    .script-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #16856c 0%, #7ED321 100%);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(22, 133, 108, 0.24);
+    }
+    .hero-meta-col {
+      flex: 1;
+      min-width: 0;
+    }
+    .hero-title {
+      font-size: 23px;
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+      color: var(--text-1);
+    }
+    .hero-subtitle {
+      margin-top: 6px;
+      font-size: 13.5px;
+      color: var(--text-3);
+      word-break: break-word;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      color: var(--text-2);
+    }
+    .badge-version {
+      background: var(--accent-green-soft);
+      color: var(--accent-green-dark);
+    }
+    [data-theme="dark"] .badge-version { color: #6ee7b7; }
+    .badge-type {
+      background: var(--accent-violet-soft);
+      color: var(--accent-violet);
+    }
+    [data-theme="dark"] .badge-type { color: #c4b5fd; }
+    .badge-direct {
+      background: var(--theme-color-soft);
+      color: var(--theme-color-dark);
+    }
+    [data-theme="dark"] .badge-direct { color: #bef264; }
+
+    .hero-desc {
+      margin-top: 18px;
+      font-size: 14.5px;
+      color: var(--text-2);
+      line-height: 1.72;
+    }
+
+    /* Action Buttons */
+    .action-bar {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: background var(--ease), border-color var(--ease), transform 0.12s ease, color var(--ease);
+      white-space: nowrap;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--theme-color);
+      color: #fff;
+      padding: 0 22px;
+      box-shadow: 0 4px 14px rgba(126, 211, 33, 0.3);
+    }
+    .btn-primary:hover {
+      background: var(--theme-color-dark);
+      color: #fff;
+    }
+    .btn-secondary {
+      background: var(--bg-subtle);
+      color: var(--text-1);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover {
+      border-color: var(--theme-color);
+      color: var(--theme-color-dark);
+    }
+    [data-theme="dark"] .btn-secondary:hover { color: #bef264; }
+
+    .install-tip {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-green-soft);
+      border: 1px solid rgba(22, 133, 108, 0.22);
+      color: var(--accent-green-dark);
+      font-size: 12.8px;
+      line-height: 1.6;
+    }
+    [data-theme="dark"] .install-tip {
+      color: #a7f3d0;
+      border-color: rgba(110, 231, 183, 0.24);
+    }
+
+    /* Source Code Preview Panel */
+    .source-panel {
+      margin-top: 18px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--bg-code);
+    }
+    .source-panel[hidden] { display: none; }
+    .source-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      font-size: 12.5px;
+      color: var(--text-2);
+    }
+    .source-panel-head code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace;
+      font-size: 12px;
+      color: var(--text-1);
+    }
+    .source-mini-btn {
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-1);
+      transition: border-color var(--ease), color var(--ease);
+    }
+    .source-mini-btn:hover {
+      border-color: var(--theme-color);
+      color: var(--theme-color-dark);
+    }
+    .source-pre {
+      margin: 0;
+      padding: 14px;
+      max-height: 440px;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--text-1);
+      white-space: pre;
+      tab-size: 2;
+    }
+
+    /* Section Card & Grid */
+    .section-card {
+      padding: 24px 28px;
+      margin-bottom: 18px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .twin-dots {
+      display: inline-flex;
+      gap: 4px;
+    }
+    .twin-dots i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--theme-color);
+      display: block;
+    }
+    .twin-dots i:last-child { background: #16856c; }
+    .section-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-1);
+    }
+
+    /* 3-Step Guide */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .step-box {
+      padding: 18px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-color);
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--theme-color);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .step-box h3 {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .step-box p {
+      font-size: 13px;
+      color: var(--text-2);
+      line-height: 1.66;
+    }
+    .step-box code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace;
+      font-size: 12px;
+      background: var(--bg-subtle);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--text-1);
+    }
+
+    /* Two-column Features & Meta */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .info-grid .section-card {
+      margin-bottom: 0;
+    }
+    .feature-list {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+    }
+    .feature-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-color);
+    }
+    .feature-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: var(--accent-green-soft);
+      color: var(--accent-green);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .feature-item strong {
+      display: block;
+      font-size: 13.5px;
+      color: var(--text-1);
+      margin-bottom: 2px;
+    }
+    .feature-item span {
+      display: block;
+      font-size: 12.6px;
+      color: var(--text-2);
+      line-height: 1.56;
+    }
+    .feature-item code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace;
+      font-size: 11.8px;
+      background: var(--bg-subtle);
+      padding: 0 4px;
+      border-radius: 4px;
+    }
+
+    /* Metadata Table */
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+    }
+    .meta-table tr + tr td,
+    .meta-table tr + tr th {
+      border-top: 1px solid var(--border-color);
+    }
+    .meta-table th {
+      width: 104px;
+      text-align: left;
+      padding: 10px 8px 10px 0;
+      color: var(--text-3);
+      font-weight: 600;
+      vertical-align: top;
+      white-space: nowrap;
+    }
+    .meta-table td {
+      padding: 10px 0;
+      color: var(--text-1);
+      word-break: break-all;
+      vertical-align: top;
+    }
+    .meta-table code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace;
+      font-size: 11.8px;
+      background: var(--bg-subtle);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .domain-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .domain-chip {
+      font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace;
+      font-size: 11.5px;
+      background: var(--bg-subtle);
+      color: var(--text-2);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    /* Notice / Disclaimer */
+    .disclaimer-card {
+      padding: 18px 24px;
+      font-size: 12.8px;
+      color: var(--text-2);
+      line-height: 1.7;
+    }
+    .disclaimer-card strong { color: var(--text-1); }
+
+    /* Footer */
+    .gh-footer {
+      border-top: 1px solid var(--border-color);
+      padding: 22px 0 32px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+    .gh-footer a {
+      color: var(--text-2);
+      margin: 0 8px;
+    }
+    .gh-footer a:hover { color: var(--theme-color-dark); }
+    .gh-footer p { margin-top: 8px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(29, 33, 41, 0.92);
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+    }
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 820px) {
+      .info-grid { grid-template-columns: 1fr; }
+      .steps-grid { grid-template-columns: 1fr; }
+      .top-nav { display: none; }
+    }
+    @media (max-width: 540px) {
+      .hero-card { padding: 20px; }
+      .section-card { padding: 18px 20px; }
+      .hero-head { flex-direction: column; gap: 12px; }
+      .hero-title { font-size: 19.5px; }
+      .action-bar .btn { flex: 1 1 auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="gh-header" role="banner">
+    <div class="container header-inner">
+      <div class="header-left">
+        <a class="gh-logo" href="/" title="返回首页">
+          <svg viewBox="0 0 40 40" width="28" height="28" aria-hidden="true">
+            <circle cx="20" cy="20" r="18" fill="#FF9A2E" stroke="#1D2129" stroke-width="2"/>
+            <path d="M20 2 A18 18 0 0 1 38 20 L20 20 Z" fill="#7ED321" opacity="0.9"/>
+            <line x1="7" y1="7" x2="33" y2="33" stroke="#1D2129" stroke-width="2"/>
+            <circle cx="20" cy="20" r="18" fill="none" stroke="#1D2129" stroke-width="2"/>
+          </svg>
+          <span>pyxcn</span>
+        </a>
+        <nav class="top-nav" aria-label="主导航">
+          <a href="/">首页</a>
+          <a href="/public/politics/">思想政治</a>
+          <a href="/scripts/" class="is-active">油猴脚本</a>
+          <a href="/note/">云记事本</a>
+        </nav>
+      </div>
+      <div class="header-right">
+        <button type="button" class="icon-action sun-btn" id="themeBtn" aria-label="切换深浅色模式" title="切换主题 (T)">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="12" r="5"></circle>
+            <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="12" y1="2" x2="12" y2="5"></line>
+              <line x1="12" y1="19" x2="12" y2="22"></line>
+              <line x1="2" y1="12" x2="5" y2="12"></line>
+              <line x1="19" y1="12" x2="22" y2="12"></line>
+              <line x1="4.9" y1="4.9" x2="7.1" y2="7.1"></line>
+              <line x1="16.9" y1="16.9" x2="19.1" y2="19.1"></line>
+              <line x1="4.9" y1="19.1" x2="7.1" y2="16.9"></line>
+              <line x1="16.9" y1="7.1" x2="19.1" y2="4.9"></line>
+            </g>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <a class="header-pill-btn" href="/note/">云记事本</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container page-main">
+    <nav class="breadcrumb" aria-label="面包屑导航">
+      <a href="/">首页</a>
+      <span class="sep">/</span>
+      <a href="/?cat=notes">笔记杂谈</a>
+      <span class="sep">/</span>
+      <span class="current">油猴脚本</span>
+    </nav>
+
+    <!-- Hero Script Card -->
+    <section class="card hero-card">
+      <div class="hero-head">
+        <div class="script-icon" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+        </div>
+        <div class="hero-meta-col">
+          <h1 class="hero-title">超星满分助手 · DeepSeek 答题版</h1>
+          <p class="hero-subtitle">🤖超星满分助手·DeepSeek答题版 | 看题推演后再填答案 | 章节测验、作业、考试通用</p>
+          <div class="badge-row">
+            <span class="badge badge-version">v2.4.2</span>
+            <span class="badge badge-type">油猴脚本 (.user.js)</span>
+            <span class="badge badge-direct">本机直连 DeepSeek</span>
+            <span class="badge">作者：shushoujiu</span>
+            <span class="badge">完整 4,666 行 · 约 220 KB</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="hero-desc">
+        原「一之题库」接口已替换为本机直连 DeepSeek：脚本将题干与选项直接发送至官方 DeepSeek 接口（或自定义兼容中转站），由模型逐行推演后自动填写答案。内置三判复核、后台音频保活、C 语言运算符修复及代码题防变量名误导规则，API Key 仅保存在本机浏览器中。
+      </p>
+
+      <div class="action-bar">
+        <a class="btn btn-primary" href="./chaoxing-deepseek.user.js" id="installBtn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <path d="M5 21h14"></path>
+          </svg>
+          一键安装脚本（油猴）
+        </a>
+
+        <a class="btn btn-secondary" href="./chaoxing-deepseek.user.js" download="chaoxing-deepseek-v2.4.2.user.js">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+          下载 .user.js
+        </a>
+
+        <button type="button" class="btn btn-secondary" id="copyBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          一键复制源码
+        </button>
+
+        <button type="button" class="btn btn-secondary" id="toggleSourceBtn" aria-expanded="false" aria-controls="sourcePanel">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+          <span id="toggleSourceText">展开源码预览</span>
+        </button>
+      </div>
+
+      <div class="install-tip">
+        提示：已安装 <strong>Tampermonkey（篡改猴）</strong>、<strong>ScriptCat（脚本猫）</strong> 或 <strong>Violentmonkey（暴力猴）</strong> 后，点击上方「一键安装脚本（油猴）」将自动弹出安装确认页。若浏览器直接显示代码文本，请使用「一键复制源码」后在扩展中新建脚本粘贴保存。
+      </div>
+
+      <div class="source-panel" id="sourcePanel" hidden>
+        <div class="source-panel-head">
+          <span>源码文件：<code>chaoxing-deepseek.user.js</code> <span id="sourceStats"></span></span>
+          <button type="button" class="source-mini-btn" id="copyBtnInner">复制全部代码</button>
+        </div>
+        <pre class="source-pre"><code id="sourceCode">正在加载脚本源码...</code></pre>
+      </div>
+    </section>
+
+    <!-- 3-Step Installation & Setup Guide -->
+    <section class="card section-card">
+      <div class="section-head">
+        <span class="twin-dots" aria-hidden="true"><i></i><i></i></span>
+        <h2 class="section-title">三步安装与配置</h2>
+      </div>
+      <div class="steps-grid">
+        <div class="step-box">
+          <div class="step-num">1</div>
+          <h3>安装脚本管理器扩展</h3>
+          <p>在 Chrome / Edge / Firefox 扩展商店安装 <strong>Tampermonkey（篡改猴）</strong> 或 <strong>ScriptCat（脚本猫）</strong>。新版 Chrome / Edge 需在浏览器「扩展程序」页面右上角开启<strong>开发者模式</strong>，并在扩展详情里打开「允许运行用户脚本」。</p>
+        </div>
+        <div class="step-box">
+          <div class="step-num">2</div>
+          <h3>点击「一键安装脚本」</h3>
+          <p>点击本页绿色按钮 <strong>一键安装脚本（油猴）</strong>，脚本管理器会自动识别 <code>.user.js</code> 后缀并弹出安装界面，点击「安装」即可。后续如需更新，可通过 <code>@updateURL</code> 自动检测本页最新版本。</p>
+        </div>
+        <div class="step-box">
+          <div class="step-num">3</div>
+          <h3>填入自己的 DeepSeek API Key</h3>
+          <p>打开超星学习通章节测验、作业或考试页面，点击右侧悬浮「满分助手」→「设置 / 授权码」，粘贴从 <code>platform.deepseek.com</code> 获取的 <code>sk-</code> 开头 Key，修改会自动保存，刷新页面即可生效。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features & Metadata -->
+    <div class="info-grid">
+      <section class="card section-card">
+        <div class="section-head">
+          <span class="twin-dots" aria-hidden="true"><i></i><i></i></span>
+          <h2 class="section-title">核心功能与特性</h2>
+        </div>
+        <ul class="feature-list">
+          <li class="feature-item">
+            <span class="feature-dot" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </span>
+            <div>
+              <strong>本机直连 DeepSeek，模型灵活切换</strong>
+              <span>默认使用 <code>deepseek-flash</code>，也可填 <code>deepseek-v4-pro</code>；支持自定义兼容接口地址 <code>dsBaseUrl</code>。API Key 仅存浏览器本地，不经过任何第三方中转题库。</span>
+            </div>
+          </li>
+          <li class="feature-item">
+            <span class="feature-dot" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </span>
+            <div>
+              <strong>思考开关与推理强度可调</strong>
+              <span>支持切换「开启思考」，并配置 <code>reasoning_effort</code>（<code>low</code> / <code>high</code> / <code>max</code>），思考模式下自动给足 <code>max_tokens</code> 避免空答案。</span>
+            </div>
+          </li>
+          <li class="feature-item">
+            <span class="feature-dot" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </span>
+            <div>
+              <strong>重复作答 · 三判复核机制</strong>
+              <span>开启「重复作答」后，同一题独立推理两遍，结果一致才落笔；若两遍不一致则自动触发第三遍裁决，显著降低偶发误判。</span>
+            </div>
+          </li>
+          <li class="feature-item">
+            <span class="feature-dot" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </span>
+            <div>
+              <strong>代码题防误导与运算符修复</strong>
+              <span>去 HTML 标签时保留比较运算符（如 <code>&lt;</code>、<code>&gt;</code>）与代码缩进，自动修复被拆开的 C 运算符（如 <code>&lt; =</code> → <code>&lt;=</code>）。</span>
+            </div>
+          </li>
+          <li class="feature-item">
+            <span class="feature-dot" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </span>
+            <div>
+              <strong>后台保持运行 &amp; 全场景覆盖</strong>
+              <span>通过静音振荡器与 Worker 定时器避免切到后台被浏览器强节流；兼容章节测验、作业、考试以及自动看视频/切换章节。</span>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="card section-card">
+        <div class="section-head">
+          <span class="twin-dots" aria-hidden="true"><i></i><i></i></span>
+          <h2 class="section-title">脚本元数据</h2>
+        </div>
+        <table class="meta-table">
+          <tbody>
+            <tr>
+              <th>@name</th>
+              <td>🤖超星满分助手·DeepSeek答题版|看题推演后再填答案|章节测验、作业、考试通用</td>
+            </tr>
+            <tr>
+              <th>@version</th>
+              <td><code>2.4.2</code></td>
+            </tr>
+            <tr>
+              <th>@author</th>
+              <td><code>shushoujiu</code></td>
+            </tr>
+            <tr>
+              <th>@namespace</th>
+              <td><code>askAuto.deepseek</code></td>
+            </tr>
+            <tr>
+              <th>匹配站点</th>
+              <td>
+                <div class="domain-chips">
+                  <span class="domain-chip">*.chaoxing.com</span>
+                  <span class="domain-chip">*.edu.cn</span>
+                  <span class="domain-chip">*.nbdlib.cn</span>
+                  <span class="domain-chip">*.hnsyu.net</span>
+                  <span class="domain-chip">*.gdhkmooc.com</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <th>直连接口</th>
+              <td><code>api.deepseek.com</code>（可在设置中自定义根地址）</td>
+            </tr>
+            <tr>
+              <th>@downloadURL</th>
+              <td><code>https://pyxcn.dpdns.org/scripts/chaoxing-deepseek.user.js</code></td>
+            </tr>
+            <tr>
+              <th>@updateURL</th>
+              <td><code>https://pyxcn.dpdns.org/scripts/chaoxing-deepseek.user.js</code></td>
+            </tr>
+            <tr>
+              <th>默认参数</th>
+              <td>模型 <code>deepseek-flash</code> · 思考 <code>high</code> · 三判复核默认开启</td>
+            </tr>
+            <tr>
+              <th>隐私说明</th>
+              <td>脚本不含任何内置个人 API Key；所有配置保存在本机油猴存储中</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <!-- Disclaimer -->
+    <section class="card disclaimer-card">
+      <strong>使用说明与免责声明：</strong>
+      本脚本仅用于技术学习与交流，请勿用于任何违规或非法用途。脚本中的 DeepSeek API Key 需由使用者自行申请并填写，仅保存在本地浏览器，本站不收集、不上传、不存储任何个人密钥或答题记录。
+    </section>
+  </main>
+
+  <footer class="gh-footer">
+    <div class="container">
+      <div>
+        <a href="/">首页</a>
+        <a href="/public/politics/">思想政治</a>
+        <a href="/scripts/">油猴脚本</a>
+        <a href="/note/">云记事本</a>
+      </div>
+      <p>© 2026 pyxcn.dpdns.org · 纯静态托管，零广告零追踪 · 按 <code>T</code> 切换深浅色</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var SCRIPT_URL = './chaoxing-deepseek.user.js';
+      var THEME_KEY = 'pyxcn_theme';
+      var cachedSource = null;
+      var toastTimer = null;
+
+      function $(id) { return document.getElementById(id); }
+
+      function showToast(msg) {
+        var el = $('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('visible');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove('visible'); }, 2200);
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        var meta = $('themeColorMeta');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#262628' : '#FFFFFF');
+        try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+      }
+
+      function toggleTheme() {
+        var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+      }
+
+      var themeBtn = $('themeBtn');
+      if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
+
+      document.addEventListener('keydown', function (e) {
+        var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === 't' || e.key === 'T') {
+          toggleTheme();
+        }
+      });
+
+      function fetchScriptSource() {
+        if (cachedSource !== null) return Promise.resolve(cachedSource);
+        return fetch(SCRIPT_URL, { cache: 'no-cache' })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.text();
+          })
+          .then(function (text) {
+            cachedSource = text;
+            return text;
+          });
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        ta.style.top = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function copySource(btn) {
+        var original = btn ? btn.textContent : '';
+        fetchScriptSource()
+          .then(function (text) {
+            if (navigator.clipboard && window.isSecureContext) {
+              return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallbackCopy(text); });
+            }
+            return fallbackCopy(text);
+          })
+          .then(function (ok) {
+            if (ok) {
+              showToast('已复制完整脚本源码（v2.4.2）');
+              if (btn && btn.id === 'copyBtnInner') {
+                btn.textContent = '已复制';
+                setTimeout(function () { btn.textContent = original; }, 1600);
+              }
+            } else {
+              showToast('复制失败，请点击「下载 .user.js」或展开源码手动复制');
+            }
+          })
+          .catch(function () {
+            showToast('源码加载失败，请直接点击「下载 .user.js」');
+          });
+      }
+
+      var copyBtn = $('copyBtn');
+      var copyBtnInner = $('copyBtnInner');
+      if (copyBtn) copyBtn.addEventListener('click', function () { copySource(copyBtn); });
+      if (copyBtnInner) copyBtnInner.addEventListener('click', function () { copySource(copyBtnInner); });
+
+      var toggleBtn = $('toggleSourceBtn');
+      var toggleText = $('toggleSourceText');
+      var sourcePanel = $('sourcePanel');
+      var sourceCode = $('sourceCode');
+      var sourceStats = $('sourceStats');
+      var loaded = false;
+
+      if (toggleBtn && sourcePanel) {
+        toggleBtn.addEventListener('click', function () {
+          var isHidden = sourcePanel.hasAttribute('hidden');
+          if (isHidden) {
+            sourcePanel.removeAttribute('hidden');
+            toggleBtn.setAttribute('aria-expanded', 'true');
+            if (toggleText) toggleText.textContent = '收起源码预览';
+            if (!loaded) {
+              fetchScriptSource()
+                .then(function (text) {
+                  loaded = true;
+                  if (sourceCode) sourceCode.textContent = text;
+                  if (sourceStats) {
+                    var lines = text.split(/\r?\n/).length;
+                    var kb = (new Blob([text]).size / 1024).toFixed(1);
+                    sourceStats.textContent = '· ' + lines + ' 行 · ' + kb + ' KB';
+                  }
+                })
+                .catch(function () {
+                  if (sourceCode) sourceCode.textContent = '加载失败，请刷新重试或直接下载 chaoxing-deepseek.user.js。';
+                });
+            }
+          } else {
+            sourcePanel.setAttribute('hidden', '');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+            if (toggleText) toggleText.textContent = '展开源码预览';
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
