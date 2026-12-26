@@ -1,9 +1,9 @@
-const CACHE_NAME = 'pyxcn-v20261226m';
+const CACHE_NAME = 'pyxcn-v20261226n';
 const PRECACHE_URLS = [
   '/',
-  '/styles.css?v=20261226m',
-  '/data.js?v=20261226m',
-  '/app.js?v=20261226m',
+  '/styles.css?v=20261226n',
+  '/data.js?v=20261226n',
+  '/app.js?v=20261226n',
   '/public/politics/',
   '/sixiu.css?v=20261226h',
   '/sixiu-data.js?v=20261226h',
@@ -13,7 +13,7 @@ const PRECACHE_URLS = [
   '/scripts/',
   '/2fa/',
   '/play/',
-  '/search/',
+  // 暂时隐藏谷歌测速搜入口 '/search/',
 ];
 
 self.addEventListener('install', (event) => {

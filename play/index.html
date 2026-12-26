@@ -189,7 +189,7 @@
 
     /* Overlay */
     .overlay {
-      position: absolute; inset: 0; border-radius: 14px;
+      position: absolute; inset: 0; border-radius: 14px; z-index: 10;
       background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(4px);
       display: none; flex-direction: column; align-items: center; justify-content: center;
       padding: 20px; text-align: center; gap: 12px;
@@ -262,7 +262,7 @@
           <a href="/public/politics/">思想政治</a>
           <a href="/scripts/">油猴脚本</a>
           <a href="/2fa/">2FA</a>
-          <a href="/search/">谷歌测速搜</a>
+          <!-- 暂时隐藏谷歌测速搜入口 <a href="/search/">谷歌测速搜</a> -->
           <a href="/play/" class="is-active">2048</a>
           <a href="/note/">云记事本</a>
         </nav>
@@ -286,7 +286,7 @@
 
   <nav class="mobile-subnav" aria-label="快捷导航">
     <a href="/">首页</a>
-    <a href="/search/">谷歌测速搜</a>
+    <!-- 暂时隐藏谷歌测速搜入口 <a href="/search/">谷歌测速搜</a> -->
     <a href="/play/" class="is-active">2048</a>
     <a href="/2fa/">2FA</a>
     <a href="/scripts/">油猴脚本</a>
@@ -345,7 +345,7 @@
   <footer class="gh-footer">
     <div class="container">
       <a href="/">首页</a>
-      <a href="/search/">谷歌测速搜</a>
+      <!-- 暂时隐藏谷歌测速搜入口 <a href="/search/">谷歌测速搜</a> -->
       <a href="/2fa/">2FA</a>
       <a href="/scripts/">油猴脚本</a>
       <a href="/note/">云记事本</a>
@@ -359,6 +359,7 @@
       'use strict';
       var BEST_KEY = 'pyxcn_2048_best';
       var NAME_KEY = 'pyxcn_2048_name';
+      var STATE_KEY = 'pyxcn_2048_state_v1';
       var THEME_KEY = 'pyxcn_theme';
       var tileLayer = document.getElementById('tileLayer');
       var scoreEl = document.getElementById('scoreVal');
@@ -431,11 +432,100 @@
         return wrap;
       }
 
-      function rebuildDomAll() {
+      function rebuildDomAll(animClass) {
         flushGhosts();
         tileLayer.innerHTML = '';
         tileEls.clear();
-        tiles.forEach(function (t) { createTileEl(t, 'spawn'); });
+        tiles.forEach(function (t) { createTileEl(t, animClass === undefined ? 'spawn' : animClass); });
+      }
+
+      function normalizeTileList(list, fallbackIdStart) {
+        if (!Array.isArray(list) || !list.length || list.length > 16) return null;
+        var seenPos = new Set();
+        var seenId = new Set();
+        var maxId = fallbackIdStart - 1;
+        var out = [];
+        for (var i = 0; i < list.length; i++) {
+          var t = list[i];
+          if (!t || typeof t !== 'object') return null;
+          var r = Number(t.r);
+          var c = Number(t.c);
+          var val = Number(t.val);
+          if (!Number.isInteger(r) || r < 0 || r > 3) return null;
+          if (!Number.isInteger(c) || c < 0 || c > 3) return null;
+          if (!Number.isFinite(val) || val < 2) return null;
+          var posKey = r + ',' + c;
+          if (seenPos.has(posKey)) return null;
+          seenPos.add(posKey);
+          var id = Number(t.id);
+          if (!Number.isInteger(id) || id <= 0 || seenId.has(id)) {
+            maxId += 1;
+            id = maxId;
+          } else if (id > maxId) {
+            maxId = id;
+          }
+          seenId.add(id);
+          out.push({ id: id, val: Math.floor(val), r: r, c: c });
+        }
+        return { tiles: out, maxId: maxId };
+      }
+
+      function saveState() {
+        try {
+          var payload = {
+            tiles: cloneTiles(tiles),
+            score: score,
+            prevState: prevState ? { tiles: cloneTiles(prevState.tiles), score: prevState.score } : null,
+            wonShown: wonShown,
+            nextTileId: nextTileId,
+          };
+          localStorage.setItem(STATE_KEY, JSON.stringify(payload));
+        } catch (_) {}
+      }
+
+      function restoreState() {
+        try {
+          var raw = localStorage.getItem(STATE_KEY);
+          if (!raw) return false;
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return false;
+          var norm = normalizeTileList(parsed.tiles, 1);
+          if (!norm) return false;
+          var restoredScore = Number(parsed.score);
+          if (!Number.isFinite(restoredScore) || restoredScore < 0) restoredScore = 0;
+          var maxId = norm.maxId;
+          var restoredPrev = null;
+          if (parsed.prevState && typeof parsed.prevState === 'object') {
+            var normPrev = normalizeTileList(parsed.prevState.tiles, maxId + 1);
+            if (normPrev) {
+              var prevScore = Number(parsed.prevState.score);
+              restoredPrev = {
+                tiles: normPrev.tiles,
+                score: (Number.isFinite(prevScore) && prevScore >= 0) ? Math.floor(prevScore) : 0,
+              };
+              if (normPrev.maxId > maxId) maxId = normPrev.maxId;
+            }
+          }
+          tiles = norm.tiles;
+          score = Math.floor(restoredScore);
+          prevState = restoredPrev;
+          wonShown = Boolean(parsed.wonShown);
+          var savedNext = Number(parsed.nextTileId);
+          nextTileId = Math.max(Number.isInteger(savedNext) && savedNext > 0 ? savedNext : 1, maxId + 1);
+          submittedScore = -1;
+          overlay.classList.remove('show');
+          rebuildDomAll('');
+          updateScoreUi();
+          if (!canMove()) {
+            overlayTitle.textContent = '游戏结束';
+            overlaySub.textContent = '本局得分 ' + score + ' · 最大方块 ' + getMaxTile();
+            continueBtn.style.display = 'none';
+            overlay.classList.add('show');
+          }
+          return true;
+        } catch (_) {
+          return false;
+        }
       }
 
       function updateScoreUi() {
@@ -565,12 +655,14 @@
 
         if (!wonShown && getMaxTile() >= 2048) {
           wonShown = true;
+          saveState();
           overlayTitle.textContent = '恭喜合成 2048！';
           overlaySub.textContent = '当前得分 ' + score + '，你可以继续挑战或提交成绩。';
           continueBtn.style.display = '';
           overlay.classList.add('show');
           return;
         }
+        saveState();
         if (!canMove()) {
           overlayTitle.textContent = '游戏结束';
           overlaySub.textContent = '本局得分 ' + score + ' · 最大方块 ' + getMaxTile();
@@ -592,6 +684,7 @@
         spawnTile();
         spawnTile();
         updateScoreUi();
+        saveState();
       }
 
       undoBtn.addEventListener('click', function () {
@@ -602,10 +695,14 @@
         overlay.classList.remove('show');
         rebuildDomAll();
         updateScoreUi();
+        saveState();
       });
       document.getElementById('restartBtn').addEventListener('click', restart);
       document.getElementById('overlayRestartBtn').addEventListener('click', restart);
-      continueBtn.addEventListener('click', function () { overlay.classList.remove('show'); });
+      continueBtn.addEventListener('click', function () {
+        overlay.classList.remove('show');
+        saveState();
+      });
 
       document.addEventListener('keydown', function (e) {
         var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
@@ -694,7 +791,7 @@
       });
       document.getElementById('refreshLbBtn').addEventListener('click', loadLeaderboard);
 
-      restart();
+      if (!restoreState()) restart();
       loadLeaderboard();
 
       try {

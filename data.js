@@ -120,6 +120,7 @@ window.PYXCN_DATA = {
       avatarBg: '#E63946',
       avatarText: '文',
     },
+    /* 暂时隐藏谷歌测速搜入口（保留 /search/ 与 functions/api/search.js 代码）
     {
       user: '新功能',
       date: '12月27日',
@@ -128,6 +129,7 @@ window.PYXCN_DATA = {
       avatarBg: '#165DFF',
       avatarText: '搜',
     },
+    */
     {
       user: '小游戏',
       date: '12月27日',
@@ -193,6 +195,7 @@ window.PYXCN_DATA = {
       url: './articles/cyber-museum-zihan-meng/',
       markdown: '',
     },
+    /* 暂时隐藏谷歌测速搜入口（保留 /search/ 与 functions/api/search.js 代码）
     {
       id: 'tool-google-search',
       title: '谷歌搜索 · 国内直连延迟检测（/search/）',
@@ -207,6 +210,7 @@ window.PYXCN_DATA = {
       url: './search/',
       markdown: '',
     },
+    */
     {
       id: 'game-2048',
       title: '2048 小游戏（手机滑动 + 全站真实排行榜）',
