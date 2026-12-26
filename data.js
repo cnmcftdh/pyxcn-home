@@ -112,6 +112,14 @@ window.PYXCN_DATA = {
 
   updates: [
     {
+      user: '在线工具',
+      date: '12月27日',
+      text: '已上线 2FA 动态验证码生成器 /2fa/，纯浏览器本地计算 30 秒验证码并预览下一组，密钥绝不上传。',
+      postId: 'tool-2fa-totp',
+      avatarBg: '#16856c',
+      avatarText: '2',
+    },
+    {
       user: '油猴脚本',
       date: '12月26日',
       text: '已上线 U校园 AI 助手（防判0优化版）及超星满分助手作者署名更新，均支持 /scripts/ 一键安装。',
@@ -146,6 +154,20 @@ window.PYXCN_DATA = {
   ],
 
   posts: [
+    {
+      id: 'tool-2fa-totp',
+      title: '2FA 动态验证码生成器（TOTP 30 秒实时预览 · 纯本地计算）',
+      category: 'notes',
+      pinned: true,
+      date: '2026-12-27',
+      views: 0,
+      likes: 0,
+      summary: '输入 Base32 密钥或 otpauth:// 链接，纯浏览器本地实时计算 30 秒动态验证码并预览下一组。支持 6/8 位、SHA-1/256/512、本机列表保存与手机端适配，密钥绝不上传。',
+      thumbStyle: { label: '2FA 工具', sub: 'TOTP 30s', color: '#16856c', bgTint: '#ECFDF5', icon: 'clock' },
+      tags: ['2FA', 'TOTP', '验证码', '工具', '安全'],
+      url: './2fa/',
+      markdown: '',
+    },
     {
       id: 'unipus-ai-helper-script',
       title: 'UnipusAI-Helper · U校园 AI 助手（防判0优化版，一键安装）',

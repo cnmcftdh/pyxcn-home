@@ -55,6 +55,8 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 body {
@@ -65,6 +67,8 @@ body {
   font-size: 14px;
   line-height: 1.58;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  max-width: 100%;
   transition: background-color var(--ease), color var(--ease);
 }
 
@@ -103,6 +107,8 @@ svg {
 .gh-header {
   position: sticky;
   top: 0;
+  width: 100%;
+  max-width: 100%;
   z-index: 40;
   height: var(--header-h);
   background: var(--bg-header);
@@ -1923,7 +1929,16 @@ svg {
 /* ============ Responsive ============ */
 @media (max-width: 1024px) {
   .gh-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .main-col,
+  .side-col,
+  .feed-card-shell,
+  .gh-slider,
+  .strip-banner,
+  .side-widget {
+    min-width: 0;
+    max-width: 100%;
   }
   .side-col {
     display: grid;
@@ -1954,22 +1969,44 @@ svg {
 }
 
 @media (max-width: 640px) {
-  .container { padding: 0 12px; }
+  .container { padding: 0 12px; max-width: 100%; }
   .header-right { gap: 4px; }
   .header-pill-btn { display: none; }
   .icon-action { width: 36px; height: 36px; }
-  .gh-slider { height: auto; min-height: 205px; }
+  .gh-slider { height: auto; min-height: 0; width: 100%; }
   .slider-arrow { display: none; }
-  .slide { padding: 20px 16px 34px; }
+  .slide {
+    position: relative;
+    inset: auto;
+    display: none;
+    width: 100%;
+    padding: 20px 16px 38px;
+  }
+  .slide.active {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .slide-text { width: 100%; max-width: 100%; }
   .slide-title { font-size: 22px; }
-  .slide-highlight { font-size: 18px; }
-  .slide-subtitle { font-size: 13px; }
+  .slide-highlight { font-size: 19px; }
+  .slide-sub { font-size: 13px; margin-top: 8px; }
+  .slide-cta-row { margin-top: 14px; gap: 8px; }
   .strip-banner {
     flex-direction: column;
     align-items: flex-start;
+    gap: 10px;
     padding: 14px 16px;
+    width: 100%;
+  }
+  .strip-title { font-size: 15px; }
+  .strip-go { align-self: flex-start; }
+  .feed-header {
+    flex-direction: column;
+    align-items: stretch;
   }
   .pill-tabs {
+    width: 100%;
     flex-wrap: nowrap;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -1978,15 +2015,15 @@ svg {
   }
   .pill-tabs::-webkit-scrollbar { display: none; }
   .pill-tab { flex-shrink: 0; white-space: nowrap; }
+  .sort-bar { align-self: flex-start; }
   .post-row {
     flex-direction: column;
     gap: 12px;
   }
   .post-thumb {
     width: 100%;
-    height: auto;
-    max-height: 156px;
-    aspect-ratio: 230 / 144;
+    height: 148px;
+    aspect-ratio: auto;
   }
   .like-btn {
     min-height: 30px;

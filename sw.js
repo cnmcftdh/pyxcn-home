@@ -1,9 +1,9 @@
-const CACHE_NAME = 'pyxcn-v20261226i';
+const CACHE_NAME = 'pyxcn-v20261226j';
 const PRECACHE_URLS = [
   '/',
-  '/styles.css?v=20261226i',
-  '/data.js?v=20261226i',
-  '/app.js?v=20261226i',
+  '/styles.css?v=20261226j',
+  '/data.js?v=20261226j',
+  '/app.js?v=20261226j',
   '/public/politics/',
   '/sixiu.css?v=20261226h',
   '/sixiu-data.js?v=20261226h',
@@ -11,6 +11,7 @@ const PRECACHE_URLS = [
   '/assets/book-sixiu-2023.jpg',
   '/assets/pwa-icon.svg',
   '/scripts/',
+  '/2fa/',
 ];
 
 self.addEventListener('install', (event) => {
