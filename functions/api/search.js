@@ -1,4 +1,6 @@
 const MAX_RESULTS = 15;
+const BROWSER_UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const SEARX_INSTANCES = [
   'https://searx.be/search',
   'https://searx.tiekoetter.com/search',
@@ -19,6 +21,7 @@ function jsonResponse(payload, status = 200) {
 
 function decodeHtmlEntities(str) {
   return String(str || '')
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
@@ -98,68 +101,76 @@ async function searchSearxng(query, page) {
     pageno: String(page),
   }).toString();
 
-  for (const base of SEARX_INSTANCES) {
-    try {
-      const res = await fetchWithTimeout(
-        `${base}?${qs}`,
-        {
-          headers: {
-            'User-Agent': 'Mozilla/5.0 (compatible; pyxcn-search/1.0)',
-            'Accept': 'application/json',
-          },
+  const tasks = SEARX_INSTANCES.map(async (base) => {
+    const res = await fetchWithTimeout(
+      `${base}?${qs}`,
+      {
+        headers: {
+          'User-Agent': BROWSER_UA,
+          'Accept': 'application/json',
+          'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
         },
-        4500,
-      );
-      if (!res.ok) continue;
-      const data = await res.json();
-      const list = Array.isArray(data.results) ? data.results : [];
-      const normalized = normalizeResults(
-        list.map((r) => ({ title: r.title, url: r.url, snippet: r.content })),
-      );
-      if (normalized.length > 0) return normalized;
-    } catch (_) {
-      // Try next instance
-    }
+      },
+      3500,
+    );
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const list = Array.isArray(data.results) ? data.results : [];
+    const normalized = normalizeResults(
+      list.map((r) => ({ title: r.title, url: r.url, snippet: r.content })),
+    );
+    if (!normalized.length) throw new Error('empty');
+    return normalized;
+  });
+
+  try {
+    return await Promise.any(tasks);
+  } catch (_) {
+    return [];
   }
-  return [];
 }
 
-async function searchDuckDuckGo(query) {
-  const body = new URLSearchParams({ q: query, kl: 'cn-zh' }).toString();
-  const res = await fetchWithTimeout(
-    'https://html.duckduckgo.com/html/',
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+async function searchBingRss(query) {
+  const qs = new URLSearchParams({
+    q: query,
+    format: 'rss',
+    count: String(MAX_RESULTS),
+    setlang: 'zh-CN',
+  }).toString();
+
+  try {
+    const res = await fetchWithTimeout(
+      `https://www.bing.com/search?${qs}`,
+      {
+        headers: {
+          'User-Agent': BROWSER_UA,
+          'Accept': 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8',
+          'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
+        },
       },
-      body,
-    },
-    5500,
-  );
-  if (!res.ok) return [];
-  const html = await res.text();
-  const results = [];
-  const blockRe = /<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>[\s\S]*?(?:<a[^>]*class="result__snippet"[^>]*>([\s\S]*?)<\/a>|<div[^>]*class="result__snippet"[^>]*>([\s\S]*?)<\/div>)?/gi;
-  let m;
-  while ((m = blockRe.exec(html)) !== null && results.length < MAX_RESULTS) {
-    let href = decodeHtmlEntities(m[1]);
-    if (href.startsWith('//')) href = 'https:' + href;
-    try {
-      const u = new URL(href);
-      const uddg = u.searchParams.get('uddg');
-      if (uddg) href = uddg;
-    } catch (_) {
-      continue;
+      5500,
+    );
+    if (!res.ok) return [];
+    const xml = await res.text();
+    const items = [];
+    const itemRe = /<item>([\s\S]*?)<\/item>/gi;
+    let m;
+    while ((m = itemRe.exec(xml)) !== null && items.length < MAX_RESULTS) {
+      const block = m[1];
+      const titleMatch = block.match(/<title>([\s\S]*?)<\/title>/i);
+      const linkMatch = block.match(/<link>([\s\S]*?)<\/link>/i);
+      const descMatch = block.match(/<description>([\s\S]*?)<\/description>/i);
+      if (!linkMatch) continue;
+      items.push({
+        title: titleMatch ? decodeHtmlEntities(titleMatch[1]) : '',
+        url: decodeHtmlEntities(linkMatch[1]).trim(),
+        snippet: descMatch ? decodeHtmlEntities(descMatch[1]) : '',
+      });
     }
-    results.push({
-      title: m[2],
-      url: href,
-      snippet: m[3] || m[4] || '',
-    });
+    return normalizeResults(items);
+  } catch (_) {
+    return [];
   }
-  return normalizeResults(results);
 }
 
 export async function onRequestGet({ request }) {
@@ -186,10 +197,13 @@ export async function onRequestGet({ request }) {
     return jsonResponse({ ok: true, query, source: 'Google (SearXNG)', results: googleResults }, 200);
   }
 
-  const ddgResults = await searchDuckDuckGo(query);
-  if (ddgResults.length > 0) {
-    return jsonResponse({ ok: true, query, source: 'DuckDuckGo 备用', results: ddgResults }, 200);
+  const bingResults = await searchBingRss(query);
+  if (bingResults.length > 0) {
+    return jsonResponse({ ok: true, query, source: 'Bing RSS 备用', results: bingResults }, 200);
   }
 
-  return jsonResponse({ ok: false, error: '当前公开搜索节点繁忙，请稍后再试或在设置中填入 Serper API Key', results: [] }, 503);
+  return jsonResponse(
+    { ok: false, error: '当前公开搜索节点繁忙，请稍后再试或在设置中填入 Serper API Key', results: [] },
+    503,
+  );
 }
