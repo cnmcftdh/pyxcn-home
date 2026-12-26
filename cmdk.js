@@ -3,7 +3,7 @@
   'use strict';
   if (window.PYXCN_CMDK) return;
 
-  var DATA_VER = '20261226o';
+  var DATA_VER = '20261226p';
   var THEME_KEY = 'pyxcn_theme';
 
   // ---------------- Safe Recursive-Descent Math Evaluator (NO eval/Function) ----------------
@@ -240,7 +240,9 @@
 
   var QUICK_ROUTES = [
     { title: '首页', sub: '返回 pyxcn 主页', badge: '页面', url: '/', kw: 'home 首页 index' },
-    { title: 'Drop 跨设备快传', sub: '取件码隔离 · 文字永久 · 文件 30 分钟', badge: '工具', url: '/drop/', kw: 'drop 快传 文件 传字' },
+    { title: 'Drop 跨设备快传', sub: '微软风格对话流 · 文字永久 · 文件 30 分钟', badge: '工具', url: '/drop/', kw: 'drop 快传 文件 传字' },
+    { title: 'MC 专区（集美中学 & 厦门二中）', sub: '3D WebGL 体素投影与 2D 坐标地图', badge: '专区', url: '/mc/', kw: 'mc minecraft 集美 厦门 二中 3d 地图' },
+    { title: 'WoWS 专区（查水表 & 录像复盘）', sub: '国服战绩 · .wowsreplay 时间轴 · 舰船对比', badge: '专区', url: '/wows/', kw: 'wows 战舰世界 水表 录像 复盘 浩舰' },
     { title: '在线云记事本', sub: '/note/ 免登录多端同步传字', badge: '工具', url: '/note/', kw: 'note 记事本 剪贴板 同步' },
     { title: '2FA 动态验证码', sub: 'TOTP 30 秒本地计算，密钥不上传', badge: '工具', url: '/2fa/', kw: '2fa totp 验证码 令牌' },
     { title: '2048 小游戏', sub: '本地自动存档 + 全站排行榜', badge: '游戏', url: '/play/', kw: '2048 play 游戏' },
@@ -373,7 +375,7 @@
     var host = document.querySelector('.header-right');
     var prepend = true;
     if (!host) {
-      host = document.querySelector('.header-inner');
+      host = document.querySelector('.header-inner') || document.querySelector('.top-inner');
       prepend = false;
     }
     if (!host) return;

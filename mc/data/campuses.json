@@ -1,0 +1,40 @@
+{
+  "campuses": [
+    {
+      "id": "clusterA",
+      "name": "集美中学",
+      "file": "./data/clusterA.bin",
+      "gw": 217,
+      "gh": 134,
+      "step": 3,
+      "minX": -11,
+      "maxX": 637,
+      "minZ": 0,
+      "maxZ": 399,
+      "baseY": -56,
+      "minY": -57,
+      "maxY": 45,
+      "yOffset": 16,
+      "builtCols": 169941,
+      "signs": []
+    },
+    {
+      "id": "clusterB",
+      "name": "厦门二中",
+      "file": "./data/clusterB.bin",
+      "gw": 221,
+      "gh": 152,
+      "step": 3,
+      "minX": 2590,
+      "maxX": 3250,
+      "minZ": -12,
+      "maxZ": 442,
+      "baseY": -56,
+      "minY": -56,
+      "maxY": 46,
+      "yOffset": 16,
+      "builtCols": 254908,
+      "signs": []
+    }
+  ]
+}

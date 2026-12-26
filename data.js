@@ -113,11 +113,19 @@ window.PYXCN_DATA = {
 
   updates: [
     {
-      user: '新功能',
+      user: '专区上线',
       date: '12月27日',
-      text: '已上线 Drop 跨设备快传 /drop/ 与全局 Ctrl+K 命令面板：取件码严格隔离，纯文字 ≤ 1MB 永久保存，文件保存 30 分钟。',
+      text: '已上线 WoWS 专区 /wows/（国服查水表 · .wowsreplay 本地时间轴复盘 · 945 艘舰船对比）与 MC 专区 /mc/（集美中学 & 厦门二中 3D 模拟投影）。',
+      postId: 'zone-wows',
+      avatarBg: '#0284c7',
+      avatarText: '舰',
+    },
+    {
+      user: '界面升级',
+      date: '12月27日',
+      text: 'Drop 快传已还原微软 Edge Drop 对话流界面（右对齐蓝气泡 · 日期分割线 · 拖拽/贴图上传），纯文字 ≤ 1MB 永久保存、文件 30 分钟销毁。',
       postId: 'tool-drop',
-      avatarBg: '#165DFF',
+      avatarBg: '#0078D4',
       avatarText: '传',
     },
     {
@@ -189,6 +197,34 @@ window.PYXCN_DATA = {
   ],
 
   posts: [
+    {
+      id: 'zone-wows',
+      title: 'WoWS 专区 — 国服 360 查水表 · 录像复盘 · 浩舰舰船图鉴',
+      category: 'notes',
+      pinned: false,
+      date: '2026-12-27',
+      views: 0,
+      likes: 0,
+      summary: '集成国服 360 玩家战绩查询（vortex API）、纯浏览器本地解密复盘 .wowsreplay 走位时间轴（拖动进度条看位置、航向、轨迹与炮击事件）及 945 艘中文舰船图鉴与双船对比。',
+      thumbStyle: { label: 'WoWS 专区', sub: '复盘 / 水表', color: '#0284c7', bgTint: '#E0F2FE', icon: 'layers' },
+      tags: ['WoWS', '战舰世界', '查水表', '录像复盘', '浩舰'],
+      url: './wows/',
+      markdown: '',
+    },
+    {
+      id: 'zone-mc',
+      title: 'MC 专区 — 集美中学 & 厦门二中 3D 模拟投影与交互地图',
+      category: 'notes',
+      pinned: false,
+      date: '2026-12-27',
+      views: 0,
+      likes: 0,
+      summary: '从 Minecraft 1.21.4 双校区存档直接提取烘焙，在浏览器中用原生 WebGL 1.0 实时 360° 投影漫游集美中学与厦门二中校园，支持日夜光照、高度调节与 2D 坐标小地图。',
+      thumbStyle: { label: 'MC 专区', sub: '3D 校园投影', color: '#16a34a', bgTint: '#DCFCE7', icon: 'code' },
+      tags: ['MC', 'Minecraft', '集美中学', '厦门二中', '3D'],
+      url: './mc/',
+      markdown: '',
+    },
     {
       id: 'tool-drop',
       title: 'Drop 跨设备私密快传（/drop/）— 文字永久 · 文件 30 分钟',
