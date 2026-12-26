@@ -1,9 +1,9 @@
-const CACHE_NAME = 'pyxcn-v20261226k';
+const CACHE_NAME = 'pyxcn-v20261226l';
 const PRECACHE_URLS = [
   '/',
-  '/styles.css?v=20261226k',
-  '/data.js?v=20261226k',
-  '/app.js?v=20261226k',
+  '/styles.css?v=20261226l',
+  '/data.js?v=20261226l',
+  '/app.js?v=20261226l',
   '/public/politics/',
   '/sixiu.css?v=20261226h',
   '/sixiu-data.js?v=20261226h',
