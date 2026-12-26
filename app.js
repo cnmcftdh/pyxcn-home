@@ -110,6 +110,7 @@
 
   const state = {
     category: 'all',
+    sort: 'default',
     query: '',
     visibleCount: PAGE_STEP,
     slideIndex: 0,
@@ -543,6 +544,12 @@
       }
       return true;
     });
+    if (state.sort === 'views') {
+      return list.sort((a, b) => (b.views || 0) - (a.views || 0) || b.date.localeCompare(a.date));
+    }
+    if (state.sort === 'likes') {
+      return list.sort((a, b) => (b.likes || 0) - (a.likes || 0) || b.date.localeCompare(a.date));
+    }
     return list.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.date.localeCompare(a.date));
   }
 
@@ -817,12 +824,31 @@
       : [];
 
     container.classList.add('visible');
-    if (!postMatches.length && !qMatches.length) {
-      container.innerHTML = `<div class="ssr-empty">未找到与 “${escapeHtml(rawQuery)}” 匹配的文章、题目或知识点</div>`;
+    if (!postMatches.length && !qMatches.length && !(Array.isArray(DATA.scriptsCatalog) && DATA.scriptsCatalog.some((s) => tokens.every((t) => `${s.name} ${s.version} ${s.author} ${s.summary} ${(s.keywords || []).join(' ')}`.toLowerCase().includes(t))))) {
+      container.innerHTML = `<div class="ssr-empty">未找到与 “${escapeHtml(rawQuery)}” 匹配的脚本、文章、题目或知识点</div>`;
       return;
     }
 
     const parts = [];
+    const scripts = Array.isArray(DATA.scriptsCatalog)
+      ? DATA.scriptsCatalog.filter((s) => {
+          const hay = `${s.name} ${s.version} ${s.author} ${s.summary} ${(s.keywords || []).join(' ')}`.toLowerCase();
+          return tokens.every((t) => hay.includes(t));
+        })
+      : [];
+    if (scripts.length) {
+      parts.push(`<div class="ssr-group-label">油猴脚本（${scripts.length}）</div>`);
+      scripts.forEach((s) => {
+        parts.push(`
+          <div class="ssr-script-row">
+            <a class="ssr-script-main" href="${escapeHtml(s.detailUrl)}">
+              <span class="ssr-title">${escapeHtml(s.name)} <small style="color:var(--text-3);font-weight:500">${escapeHtml(s.version)}</small></span>
+              <span class="ssr-sub">${escapeHtml(s.summary)}</span>
+            </a>
+            <a class="ssr-install-pill" href="${escapeHtml(s.installUrl)}">一键安装</a>
+          </div>`);
+      });
+    }
     if (postMatches.length) {
       parts.push(`<div class="ssr-group-label">站内文章（${postMatches.length}）</div>`);
       postMatches.slice(0, 5).forEach((p) => {
@@ -915,12 +941,42 @@
     startSlider();
     loadRealStats();
 
-    // Slider events
+    // Slider events (desktop hover + mobile touch swipe)
     const slider = $('heroSlider');
     slider.addEventListener('mouseenter', () => { if (slideTimer) clearInterval(slideTimer); });
     slider.addEventListener('mouseleave', startSlider);
+    let swipeX = 0;
+    let swipeY = 0;
+    slider.addEventListener('touchstart', (e) => {
+      const t = e.touches && e.touches[0];
+      if (!t) return;
+      swipeX = t.clientX;
+      swipeY = t.clientY;
+    }, { passive: true });
+    slider.addEventListener('touchend', (e) => {
+      const t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      const dx = t.clientX - swipeX;
+      const dy = t.clientY - swipeY;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+        goSlide(state.slideIndex + (dx < 0 ? 1 : -1));
+        startSlider();
+      }
+    }, { passive: true });
     $('sliderPrev').addEventListener('click', () => goSlide(state.slideIndex - 1));
     $('sliderNext').addEventListener('click', () => goSlide(state.slideIndex + 1));
+
+    // Sort buttons
+    const sortBar = $('sortBar');
+    if (sortBar) {
+      sortBar.querySelectorAll('[data-sort]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.sort = btn.getAttribute('data-sort') || 'default';
+          sortBar.querySelectorAll('[data-sort]').forEach((b) => b.classList.toggle('active', b === btn));
+          renderFeed();
+        });
+      });
+    }
 
     // Strip banner
     $('stripBanner').addEventListener('click', () => setCategory('all', true));

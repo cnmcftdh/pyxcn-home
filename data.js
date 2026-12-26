@@ -7,6 +7,29 @@ window.PYXCN_DATA = {
     about: '个人学习资料与实用工具站，界面纯净无广告。',
   },
 
+  scriptsCatalog: [
+    {
+      id: 'chaoxing-deepseek',
+      name: '超星满分助手 · DeepSeek 答题版',
+      version: 'v2.4.2',
+      author: 'pyxcn（基于 shushoujiu 改造修复）',
+      keywords: ['超星', '学习通', 'chaoxing', 'deepseek', '答题', '三判', '油猴', '脚本', 'shushoujiu'],
+      summary: '本机直连 DeepSeek 逐行推演作答，移除第三方付费题库，修复代码题运算符与多项 Bug。',
+      detailUrl: './scripts/chaoxing-deepseek/',
+      installUrl: './scripts/chaoxing-deepseek/chaoxing-deepseek.user.js',
+    },
+    {
+      id: 'unipus-ai-helper',
+      name: 'UnipusAI-Helper · U校园 AI 助手（防判0优化版）',
+      version: 'v1.0.0-rc.1-pyxcn.1',
+      author: 'YSJohnson / pyxcn 魔改',
+      keywords: ['u校园', 'unipus', '判0', '防判0', '限流', '冷却', '600001', '600002', '油猴', '脚本'],
+      summary: '新增提交前最少停留（15s）、任务间隔冷却（12s）与限流自动冷却重试（90s）。',
+      detailUrl: './scripts/unipus-ai-helper/',
+      installUrl: './scripts/unipus-ai-helper/unipus-ai-helper.user.js',
+    },
+  ],
+
   categories: [
     { id: 'all', name: '最新文章', navName: '最新', icon: 'plus', color: '#7ED321' },
     { id: 'math', name: '数学', navName: '数学', icon: 'layers', color: '#165DFF' },

@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="pyxcn — 个人学习资料、油猴脚本与在线云记事本。" />
+  <link rel="canonical" href="https://pyxcn.dpdns.org/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="pyxcn" />
+  <meta property="og:title" content="pyxcn — 学习资料、油猴脚本与在线云记事本" />
+  <meta property="og:description" content="个人学习资料、油猴脚本（一键安装）与在线云记事本，纯净无广告。" />
+  <meta property="og:url" content="https://pyxcn.dpdns.org/" />
+  <meta property="og:image" content="https://pyxcn.dpdns.org/assets/pwa-icon.svg" />
+  <meta name="twitter:card" content="summary" />
   <meta name="theme-color" content="#FFFFFF" id="themeColorMeta" />
   <title>pyxcn — 复习资料与学习笔记</title>
   <link rel="manifest" href="/manifest.webmanifest" />
@@ -22,10 +30,10 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=20261226h" />
-  <script src="./sixiu-data.js?v=20261226h" defer></script>
-  <script src="./data.js?v=20261226h" defer></script>
-  <script src="./app.js?v=20261226h" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=20261226i" />
+  <script src="./sixiu-data.js?v=20261226i" defer></script>
+  <script src="./data.js?v=20261226i" defer></script>
+  <script src="./app.js?v=20261226i" defer></script>
 </head>
 <body>
   <!-- 56px White Sticky Header (ghxi.com style) -->
@@ -126,6 +134,11 @@
         <section class="feed-card-shell" id="feedSection" aria-label="资料列表">
           <div class="feed-header">
             <div class="pill-tabs" id="pillTabs"></div>
+            <div class="sort-bar" id="sortBar" role="group" aria-label="排序方式">
+              <button type="button" class="sort-btn active" data-sort="default">默认</button>
+              <button type="button" class="sort-btn" data-sort="views">最多阅读</button>
+              <button type="button" class="sort-btn" data-sort="likes">最多点赞</button>
+            </div>
             <div class="filter-indicator" id="filterIndicator">
               <span id="filterText"></span>
               <button type="button" class="filter-reset-btn" id="resetFilterBtn">重置</button>

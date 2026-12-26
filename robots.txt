@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /note/
+Disallow: /api/
+
+Sitemap: https://pyxcn.dpdns.org/sitemap.xml

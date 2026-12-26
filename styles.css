@@ -837,6 +837,39 @@ svg {
   border-bottom: 1px solid var(--border-color);
 }
 
+.sort-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+}
+
+.sort-btn {
+  border: none;
+  background: transparent;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-2);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--ease), color var(--ease);
+}
+
+.sort-btn.active {
+  background: var(--bg-card);
+  color: var(--theme-color-dark);
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="dark"] .sort-btn.active {
+  color: var(--theme-color);
+}
+
 .pill-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -1530,6 +1563,34 @@ svg {
   color: var(--text-3);
   margin: 4px 2px 2px;
 }
+.ssr-script-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+}
+.ssr-script-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ssr-script-main:hover .ssr-title { color: var(--theme-color-dark); }
+.ssr-install-pill {
+  flex-shrink: 0;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--theme-color);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ssr-install-pill:hover { background: var(--theme-color-dark); }
 .ssr-item {
   display: flex;
   flex-direction: column;
