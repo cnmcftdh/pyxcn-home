@@ -135,20 +135,45 @@
       aspect-ratio: 1 / 1; padding: 10px; border-radius: 14px;
       background: var(--board-bg); touch-action: none; user-select: none; -webkit-user-select: none;
     }
-    .grid {
+    .grid-bg {
       width: 100%; height: 100%; display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       grid-template-rows: repeat(4, minmax(0, 1fr));
       gap: 10px;
     }
-    .tile {
-      border-radius: 9px; display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: clamp(22px, 7vw, 34px); background: var(--cell-bg);
-      color: #776e65; font-variant-numeric: tabular-nums;
-      transition: transform 0.12s ease, background-color 0.12s ease;
+    .cell-bg { border-radius: 9px; background: var(--cell-bg); }
+    .tile-layer {
+      position: absolute; inset: 10px; pointer-events: none;
+      --gap: 10px;
     }
-    .tile.pop { animation: pop 0.16s ease; }
-    @keyframes pop { 0% { transform: scale(0.86); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+    .tile-wrap {
+      position: absolute; top: 0; left: 0;
+      width: calc((100% - 30px) / 4);
+      height: calc((100% - 30px) / 4);
+      transition: transform 135ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      z-index: 2;
+    }
+    .tile-wrap.is-ghost { z-index: 1; }
+    .tile-wrap.is-merged { z-index: 3; }
+    .tile-inner {
+      width: 100%; height: 100%; border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: clamp(22px, 7vw, 34px);
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+    .tile-inner.spawn { animation: spawnPop 140ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .tile-inner.merge-pop { animation: mergePop 170ms cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes spawnPop {
+      0% { transform: scale(0.15); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes mergePop {
+      0% { transform: scale(0.85); }
+      55% { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
     .t-2 { background: #eee4da; color: #776e65; }
     .t-4 { background: #ede0c8; color: #776e65; }
     .t-8 { background: #f2b179; color: #f9f6f2; }
@@ -287,7 +312,13 @@
     </div>
 
     <div class="board-wrap" id="boardWrap">
-      <div class="grid" id="grid"></div>
+      <div class="grid-bg" id="gridBg">
+        <div class="cell-bg"></div><div class="cell-bg"></div><div class="cell-bg"></div><div class="cell-bg"></div>
+        <div class="cell-bg"></div><div class="cell-bg"></div><div class="cell-bg"></div><div class="cell-bg"></div>
+        <div class="cell-bg"></div><div class="cell-bg"></div><div class="cell-bg"></div><div class="cell-bg"></div>
+        <div class="cell-bg"></div><div class="cell-bg"></div><div class="cell-bg"></div><div class="cell-bg"></div>
+      </div>
+      <div class="tile-layer" id="tileLayer"></div>
       <div class="overlay" id="overlay">
         <h2 id="overlayTitle">游戏结束</h2>
         <p id="overlaySub">本局得分 0</p>
@@ -329,7 +360,7 @@
       var BEST_KEY = 'pyxcn_2048_best';
       var NAME_KEY = 'pyxcn_2048_name';
       var THEME_KEY = 'pyxcn_theme';
-      var gridEl = document.getElementById('grid');
+      var tileLayer = document.getElementById('tileLayer');
       var scoreEl = document.getElementById('scoreVal');
       var bestEl = document.getElementById('bestVal');
       var undoBtn = document.getElementById('undoBtn');
@@ -339,7 +370,11 @@
       var continueBtn = document.getElementById('continueBtn');
       var playerName = document.getElementById('playerName');
       var toastEl = document.getElementById('toast');
-      var board = [];
+      var tiles = []; // [{ id, val, r, c }]
+      var tileEls = new Map(); // id -> HTMLElement
+      var ghostEls = [];
+      var ghostTimer = null;
+      var nextTileId = 1;
       var score = 0;
       var best = 0;
       var prevState = null;
@@ -366,41 +401,44 @@
         try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
       });
 
-      function emptyBoard() {
-        return [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
-      }
-      function cloneBoard(b) { return b.map(function (r) { return r.slice(); }); }
-      function getMaxTile() {
-        var max = 0;
-        for (var r = 0; r < 4; r++) for (var c = 0; c < 4; c++) if (board[r][c] > max) max = board[r][c];
-        return max;
-      }
-
-      function spawnTile(b) {
-        var empties = [];
-        for (var r = 0; r < 4; r++) for (var c = 0; c < 4; c++) if (b[r][c] === 0) empties.push([r, c]);
-        if (!empties.length) return null;
-        var pick = empties[Math.floor(Math.random() * empties.length)];
-        b[pick[0]][pick[1]] = Math.random() < 0.9 ? 2 : 4;
-        return pick[0] + ',' + pick[1];
-      }
-
       function tileClass(v) {
-        if (v === 0) return 'tile';
-        if (v <= 2048) return 'tile t-' + v;
-        return 'tile t-high';
+        if (v <= 2048) return 'tile-inner t-' + v;
+        return 'tile-inner t-high';
       }
 
-      function render(popKey) {
-        var html = [];
-        for (var r = 0; r < 4; r++) {
-          for (var c = 0; c < 4; c++) {
-            var v = board[r][c];
-            var cls = tileClass(v) + (popKey === r + ',' + c ? ' pop' : '');
-            html.push('<div class="' + cls + '">' + (v || '') + '</div>');
-          }
+      function setPos(el, r, c) {
+        el.style.transform = 'translate3d(calc(' + c + ' * (100% + var(--gap))), calc(' + r + ' * (100% + var(--gap))), 0)';
+      }
+
+      function flushGhosts() {
+        if (ghostTimer) { clearTimeout(ghostTimer); ghostTimer = null; }
+        for (var i = 0; i < ghostEls.length; i++) {
+          if (ghostEls[i].parentNode) ghostEls[i].parentNode.removeChild(ghostEls[i]);
         }
-        gridEl.innerHTML = html.join('');
+        ghostEls = [];
+      }
+
+      function createTileEl(tile, animClass) {
+        var wrap = document.createElement('div');
+        wrap.className = animClass === 'merge-pop' ? 'tile-wrap is-merged' : 'tile-wrap';
+        setPos(wrap, tile.r, tile.c);
+        var inner = document.createElement('div');
+        inner.className = tileClass(tile.val) + (animClass ? ' ' + animClass : '');
+        inner.textContent = String(tile.val);
+        wrap.appendChild(inner);
+        tileLayer.appendChild(wrap);
+        tileEls.set(tile.id, wrap);
+        return wrap;
+      }
+
+      function rebuildDomAll() {
+        flushGhosts();
+        tileLayer.innerHTML = '';
+        tileEls.clear();
+        tiles.forEach(function (t) { createTileEl(t, 'spawn'); });
+      }
+
+      function updateScoreUi() {
         scoreEl.textContent = String(score);
         if (score > best) {
           best = score;
@@ -410,26 +448,42 @@
         undoBtn.disabled = !prevState;
       }
 
-      function slideLine(line) {
-        var arr = line.filter(function (v) { return v !== 0; });
-        var gained = 0;
-        for (var i = 0; i < arr.length - 1; i++) {
-          if (arr[i] === arr[i + 1]) {
-            arr[i] *= 2;
-            gained += arr[i];
-            arr.splice(i + 1, 1);
-          }
-        }
-        while (arr.length < 4) arr.push(0);
-        return { line: arr, gained: gained };
+      function cloneTiles(list) {
+        return list.map(function (t) { return { id: t.id, val: t.val, r: t.r, c: t.c }; });
+      }
+
+      function toGrid() {
+        var g = [[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]];
+        tiles.forEach(function (t) { g[t.r][t.c] = t; });
+        return g;
+      }
+
+      function getMaxTile() {
+        var max = 0;
+        for (var i = 0; i < tiles.length; i++) if (tiles[i].val > max) max = tiles[i].val;
+        return max;
+      }
+
+      function spawnTile() {
+        var g = toGrid();
+        var empties = [];
+        for (var r = 0; r < 4; r++) for (var c = 0; c < 4; c++) if (!g[r][c]) empties.push([r, c]);
+        if (!empties.length) return null;
+        var pick = empties[Math.floor(Math.random() * empties.length)];
+        var t = { id: nextTileId++, val: Math.random() < 0.9 ? 2 : 4, r: pick[0], c: pick[1] };
+        tiles.push(t);
+        createTileEl(t, 'spawn');
+        return t;
       }
 
       function canMove() {
+        if (tiles.length < 16) return true;
+        var g = toGrid();
         for (var r = 0; r < 4; r++) {
           for (var c = 0; c < 4; c++) {
-            if (board[r][c] === 0) return true;
-            if (c < 3 && board[r][c] === board[r][c + 1]) return true;
-            if (r < 3 && board[r][c] === board[r + 1][c]) return true;
+            var v = g[r][c].val;
+            if (c < 3 && g[r][c + 1].val === v) return true;
+            if (r < 3 && g[r + 1][c].val === v) return true;
           }
         }
         return false;
@@ -437,39 +491,77 @@
 
       function move(dir) {
         if (overlay.classList.contains('show')) return;
-        var next = cloneBoard(board);
+        flushGhosts();
+        var g = toGrid();
+        var snapshotTiles = cloneTiles(tiles);
+        var snapshotScore = score;
+        var nextTiles = [];
         var gained = 0;
         var changed = false;
+        var mergedPairs = []; // [{ consumed: [t1, t2], created: newTile }]
 
-        if (dir === 'left' || dir === 'right') {
-          for (var r = 0; r < 4; r++) {
-            var line = dir === 'right' ? next[r].slice().reverse() : next[r].slice();
-            var res = slideLine(line);
-            var out = dir === 'right' ? res.line.reverse() : res.line;
-            if (out.join(',') !== next[r].join(',')) changed = true;
-            next[r] = out;
-            gained += res.gained;
+        for (var i = 0; i < 4; i++) {
+          var line = [];
+          for (var j = 0; j < 4; j++) {
+            var rr = dir === 'up' ? j : (dir === 'down' ? 3 - j : i);
+            var cc = dir === 'left' ? j : (dir === 'right' ? 3 - j : i);
+            if (g[rr][cc]) line.push(g[rr][cc]);
           }
-        } else {
-          for (var c = 0; c < 4; c++) {
-            var col = [next[0][c], next[1][c], next[2][c], next[3][c]];
-            var inCol = dir === 'down' ? col.slice().reverse() : col;
-            var res2 = slideLine(inCol);
-            var outCol = dir === 'down' ? res2.line.reverse() : res2.line;
-            for (var r2 = 0; r2 < 4; r2++) {
-              if (next[r2][c] !== outCol[r2]) changed = true;
-              next[r2][c] = outCol[r2];
+          var targetIdx = 0;
+          for (var k = 0; k < line.length; k++) {
+            var tr = dir === 'up' ? targetIdx : (dir === 'down' ? 3 - targetIdx : i);
+            var tc = dir === 'left' ? targetIdx : (dir === 'right' ? 3 - targetIdx : i);
+            var a = line[k];
+            var b = line[k + 1];
+            if (b && a.val === b.val) {
+              var merged = { id: nextTileId++, val: a.val * 2, r: tr, c: tc };
+              gained += merged.val;
+              changed = true;
+              mergedPairs.push({ consumed: [a, b], created: merged });
+              nextTiles.push(merged);
+              k += 1;
+            } else {
+              if (a.r !== tr || a.c !== tc) changed = true;
+              nextTiles.push({ id: a.id, val: a.val, r: tr, c: tc });
             }
-            gained += res2.gained;
+            targetIdx += 1;
           }
         }
 
         if (!changed) return;
-        prevState = { board: cloneBoard(board), score: score };
-        board = next;
+        prevState = { tiles: snapshotTiles, score: snapshotScore };
         score += gained;
-        var popKey = spawnTile(board);
-        render(popKey);
+
+        // 1. Slide surviving tiles via GPU translate3d
+        var survivingMap = new Map();
+        nextTiles.forEach(function (t) {
+          survivingMap.set(t.id, t);
+          var el = tileEls.get(t.id);
+          if (el) setPos(el, t.r, t.c);
+        });
+
+        // 2. Slide consumed tiles into merge target & fade behind the popping merged tile
+        var consumedGhosts = [];
+        mergedPairs.forEach(function (pair) {
+          pair.consumed.forEach(function (oldT) {
+            var el = tileEls.get(oldT.id);
+            if (el) {
+              el.classList.add('is-ghost');
+              setPos(el, pair.created.r, pair.created.c);
+              tileEls.delete(oldT.id);
+              consumedGhosts.push(el);
+            }
+          });
+          createTileEl(pair.created, 'merge-pop');
+        });
+        ghostEls = consumedGhosts;
+        if (ghostEls.length) {
+          ghostTimer = setTimeout(flushGhosts, 145);
+        }
+
+        tiles = nextTiles;
+        spawnTile();
+        updateScoreUi();
 
         if (!wonShown && getMaxTile() >= 2048) {
           wonShown = true;
@@ -488,24 +580,28 @@
       }
 
       function restart() {
-        board = emptyBoard();
+        tiles = [];
         score = 0;
         prevState = null;
         wonShown = false;
         submittedScore = -1;
         overlay.classList.remove('show');
-        spawnTile(board);
-        var popKey = spawnTile(board);
-        render(popKey);
+        flushGhosts();
+        tileLayer.innerHTML = '';
+        tileEls.clear();
+        spawnTile();
+        spawnTile();
+        updateScoreUi();
       }
 
       undoBtn.addEventListener('click', function () {
         if (!prevState) return;
-        board = prevState.board;
+        tiles = cloneTiles(prevState.tiles);
         score = prevState.score;
         prevState = null;
         overlay.classList.remove('show');
-        render('');
+        rebuildDomAll();
+        updateScoreUi();
       });
       document.getElementById('restartBtn').addEventListener('click', restart);
       document.getElementById('overlayRestartBtn').addEventListener('click', restart);
