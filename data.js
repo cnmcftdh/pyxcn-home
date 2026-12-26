@@ -113,6 +113,14 @@ window.PYXCN_DATA = {
 
   updates: [
     {
+      user: '新功能',
+      date: '12月27日',
+      text: '已上线 Drop 跨设备快传 /drop/ 与全局 Ctrl+K 命令面板：取件码严格隔离，纯文字 ≤ 1MB 永久保存，文件保存 30 分钟。',
+      postId: 'tool-drop',
+      avatarBg: '#165DFF',
+      avatarText: '传',
+    },
+    {
       user: '文章专栏',
       date: '12月27日',
       text: '已上线「赛博博物馆展品——孟子涵」资料汇编专栏，含完整图文与图片放大预览。',
@@ -181,6 +189,20 @@ window.PYXCN_DATA = {
   ],
 
   posts: [
+    {
+      id: 'tool-drop',
+      title: 'Drop 跨设备私密快传（/drop/）— 文字永久 · 文件 30 分钟',
+      category: 'notes',
+      pinned: false,
+      date: '2026-12-27',
+      views: 0,
+      likes: 0,
+      summary: '复活微软 Drop 体验：输入专属取件码隔离个人空间，纯文字 ≤ 1 MB 永久保存，文件/截图（含粘贴与拖拽上传）保存 30 分钟后自动销毁。',
+      thumbStyle: { label: 'Drop 快传', sub: '30m / 永久', color: '#165DFF', bgTint: '#EFF6FF', icon: 'layers' },
+      tags: ['Drop', '快传', '跨设备', '取件码', '工具'],
+      url: './drop/',
+      markdown: '',
+    },
     {
       id: 'article-cyber-museum-zihan-meng',
       title: '赛博博物馆展品——孟子涵（相关材料汇编）',

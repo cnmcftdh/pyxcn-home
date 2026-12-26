@@ -1,9 +1,10 @@
-const CACHE_NAME = 'pyxcn-v20261226n';
+const CACHE_NAME = 'pyxcn-v20261226o';
 const PRECACHE_URLS = [
   '/',
-  '/styles.css?v=20261226n',
-  '/data.js?v=20261226n',
-  '/app.js?v=20261226n',
+  '/styles.css?v=20261226o',
+  '/data.js?v=20261226o',
+  '/app.js?v=20261226o',
+  '/cmdk.js?v=20261226o',
   '/public/politics/',
   '/sixiu.css?v=20261226h',
   '/sixiu-data.js?v=20261226h',
@@ -12,6 +13,7 @@ const PRECACHE_URLS = [
   '/assets/pwa-icon.svg',
   '/scripts/',
   '/2fa/',
+  '/drop/',
   '/play/',
   // 暂时隐藏谷歌测速搜入口 '/search/',
 ];

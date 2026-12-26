@@ -450,6 +450,7 @@
       const quickHtml = `
         <div class="mobile-quick-divider">快捷入口</div>
         <a class="mobile-quick-link is-script" href="/scripts/">油猴脚本</a>
+        <a class="mobile-quick-link" href="/drop/">Drop 快传</a>
         <a class="mobile-quick-link is-note" href="/note/">云记事本</a>
         <!-- 暂时隐藏谷歌测速搜入口 <a class="mobile-quick-link" href="/search/">谷歌测速搜</a> -->
         <a class="mobile-quick-link" href="/play/">2048 小游戏</a>
