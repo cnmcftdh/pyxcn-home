@@ -2,7 +2,7 @@
 // @name         🤖超星满分助手·DeepSeek答题版|看题推演后再填答案|章节测验、作业、考试通用
 // @namespace    askAuto.deepseek
 // @version      2.4.2
-// @author       shushoujiu
+// @author       pyxcn (基于 shushoujiu 原版改造修复)
 // @description  💯超星学习通满分助手 DeepSeek 版：原「一之题库」接口已换成本地直连 DeepSeek，脚本把题干与选项发给 DeepSeek，由模型逐行推演后给出答案再自动填写；内置三判复核与代码题防变量名误导规则。
 // @icon         https://vitejs.dev/logo.svg
 // @match        *://*.chaoxing.com/*

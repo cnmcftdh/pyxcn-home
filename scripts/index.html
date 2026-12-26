@@ -503,7 +503,7 @@
       <div>
         <h1>
           油猴脚本目录
-          <span class="dir-count" id="scriptCount">共 1 个</span>
+          <span class="dir-count" id="scriptCount">共 2 个</span>
         </h1>
         <p>每个脚本独立存放在 <code>/scripts/&lt;脚本名&gt;/</code> 子目录中，点击即可查看说明、源码或通过 Tampermonkey 一键安装。</p>
       </div>
@@ -517,7 +517,7 @@
     </section>
 
     <section class="script-list" id="scriptList" aria-label="脚本列表">
-      <article class="script-card" data-keywords="超星 学习通 满分助手 deepseek 答题 shushoujiu chaoxing edu.cn v2.4.2 chaoxing-deepseek">
+      <article class="script-card" data-keywords="超星 学习通 满分助手 deepseek 答题 pyxcn shushoujiu chaoxing edu.cn v2.4.2 chaoxing-deepseek">
         <div class="script-icon" aria-hidden="true">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="16 18 22 12 16 6"></polyline>
@@ -531,7 +531,7 @@
           </div>
           <div class="badge-row">
             <span class="badge badge-version">v2.4.2</span>
-            <span class="badge">作者：shushoujiu</span>
+            <span class="badge">作者：pyxcn（基于 shushoujiu 改造修复）</span>
             <span class="badge badge-match">*.chaoxing.com</span>
             <span class="badge">直连 DeepSeek · 4,666 行</span>
           </div>
@@ -541,6 +541,35 @@
           <div class="script-actions">
             <a class="btn btn-primary" href="./chaoxing-deepseek/">查看详情与安装 →</a>
             <a class="btn btn-secondary" href="./chaoxing-deepseek/chaoxing-deepseek.user.js">一键安装 (.user.js)</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="script-card" data-keywords="u校园 unipus ai 助手 自动答题 防判0 防限流 冷却 ysJohnson pyxcn unipus-ai-helper">
+        <div class="script-icon" style="background:linear-gradient(135deg,#165DFF 0%,#0FC6C2 100%);box-shadow:0 5px 14px rgba(22,93,255,0.22)" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+          </svg>
+        </div>
+        <div class="script-body">
+          <div class="script-title-row">
+            <a class="script-title" href="./unipus-ai-helper/">UnipusAI-Helper · U校园 AI 助手（防判0优化版）</a>
+            <span class="slug-path">/scripts/unipus-ai-helper/</span>
+          </div>
+          <div class="badge-row">
+            <span class="badge badge-version">v1.0.0-rc.1-pyxcn.1</span>
+            <span class="badge">作者：YSJohnson / pyxcn 魔改</span>
+            <span class="badge badge-match">*.unipus.cn</span>
+            <span class="badge">防过快判0分 · 自动冷却重试</span>
+          </div>
+          <p class="script-desc">
+            基于 YSJohnson/UnipusAI-Helper (AGPL-3.0) 优化改造：新增提交前最少停留时间（默认 15s）、批量任务间隔冷却（默认 12s）及 600001/600002 限流自动冷却重试（默认 90s），降低秒交判 0 分与触发频率限制的风险。
+          </p>
+          <div class="script-actions">
+            <a class="btn btn-primary" href="./unipus-ai-helper/">查看详情与安装 →</a>
+            <a class="btn btn-secondary" href="./unipus-ai-helper/unipus-ai-helper.user.js">一键安装 (.user.js)</a>
           </div>
         </div>
       </article>

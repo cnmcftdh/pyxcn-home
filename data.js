@@ -91,6 +91,14 @@ window.PYXCN_DATA = {
     {
       user: '油猴脚本',
       date: '12月26日',
+      text: '已上线 U校园 AI 助手（防判0优化版）及超星满分助手作者署名更新，均支持 /scripts/ 一键安装。',
+      postId: 'unipus-ai-helper-script',
+      avatarBg: '#165DFF',
+      avatarText: 'U',
+    },
+    {
+      user: '油猴脚本',
+      date: '12月26日',
       text: '已上线油猴脚本目录 /scripts/ 及「超星满分助手 · DeepSeek 答题版 v2.4.2」独立安装页。',
       postId: 'chaoxing-deepseek-script',
       avatarBg: '#722ED1',
@@ -123,6 +131,20 @@ window.PYXCN_DATA = {
   ],
 
   posts: [
+    {
+      id: 'unipus-ai-helper-script',
+      title: 'UnipusAI-Helper · U校园 AI 助手（防判0优化版，一键安装）',
+      category: 'notes',
+      pinned: true,
+      date: '2026-12-26',
+      views: 0,
+      likes: 0,
+      summary: '基于 YSJohnson/UnipusAI-Helper 改造：新增提交前最少停留时间（默认 15s）、批量任务间隔冷却（默认 12s）与限流自动冷却重试（默认 90s），降低过快判 0 分与限流风险。',
+      thumbStyle: { label: 'U校园助手', sub: '防判0优化版', color: '#165DFF', bgTint: '#EFF6FF', icon: 'layers' },
+      tags: ['油猴脚本', 'U校园', 'UnipusAI-Helper', '防判0'],
+      url: './scripts/unipus-ai-helper/',
+      markdown: '',
+    },
     {
       id: 'chaoxing-deepseek-script',
       title: '超星满分助手 · DeepSeek 答题版 v2.4.2（油猴脚本一键安装）',
