@@ -1,6 +1,17 @@
 const MAX_TEXT_BYTES = 512 * 1024; // 512 KB per note
 const MAX_SLUG_LEN = 120;
 const KV_PREFIX = 'note:';
+const ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
+
+function randomSlug(len = 4) {
+  const bytes = new Uint8Array(len);
+  crypto.getRandomValues(bytes);
+  let out = '';
+  for (let i = 0; i < len; i += 1) {
+    out += ALPHABET[bytes[i] % ALPHABET.length];
+  }
+  return out;
+}
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -476,7 +487,7 @@ export async function onRequest(context) {
 
   const slug = normalizeSlug(params && params.path);
   if (!slug) {
-    return Response.redirect(new URL('/note/', url.origin).toString(), 302);
+    return Response.redirect(new URL(`/note/${randomSlug(4)}`, url.origin).toString(), 302);
   }
 
   if (!env || !env.NOTE_KV) {
