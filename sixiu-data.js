@@ -8,7 +8,7 @@ window.SIXIU_DATA = {
     publisher: '高等教育出版社',
     edition: '2023年2月第2版',
     isbn: '978-7-04-059902-2',
-    cover: 'assets/book-sixiu-2023.svg',
+    cover: 'assets/book-sixiu-2023.jpg',
   },
   storageKey: 'pyxcn_sixiu_mastered_v1',
 

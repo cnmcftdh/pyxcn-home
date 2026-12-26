@@ -152,7 +152,7 @@ window.PYXCN_DATA = {
       likes: 41,
       summary: '按绪论至第六章分题整理的独立复习页面（配套 2023 年版教材，ISBN 978-7-04-059902-2），支持单题精读、遮挡自测、知识点搜索与一键复制题目和答案。',
       thumbStyle: { label: '思想政治', sub: '2023年版教材', color: '#15803d', bgTint: '#F0FDF4', icon: 'book' },
-      coverImage: './assets/book-sixiu-2023.svg',
+      coverImage: './assets/book-sixiu-2023.jpg',
       tags: ['公共课', '思想政治', '思想道德与法治', '期末复习'],
       url: './public/politics/',
       markdown: '',
