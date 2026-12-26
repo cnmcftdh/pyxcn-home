@@ -33,9 +33,9 @@
 // @grant        unsafeWindow
 // @run-at       document-end
 // @antifeature  none     本版本已移除第三方题库接口，仅直连 DeepSeek
-// @homepageURL  https://pyxcn.dpdns.org/scripts/
-// @downloadURL  https://pyxcn.dpdns.org/scripts/chaoxing-deepseek.user.js
-// @updateURL    https://pyxcn.dpdns.org/scripts/chaoxing-deepseek.user.js
+// @homepageURL  https://pyxcn.dpdns.org/scripts/chaoxing-deepseek/
+// @downloadURL  https://pyxcn.dpdns.org/scripts/chaoxing-deepseek/chaoxing-deepseek.user.js
+// @updateURL    https://pyxcn.dpdns.org/scripts/chaoxing-deepseek/chaoxing-deepseek.user.js
 // ==/UserScript==
 
 (async function(vue, pinia, element_plus, jquery, blueimp_md5) {

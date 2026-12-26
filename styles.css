@@ -1021,6 +1021,33 @@ svg {
   height: 14px;
 }
 
+.like-btn {
+  border: none;
+  background: transparent;
+  padding: 2px 6px;
+  margin: -2px -6px -2px 0;
+  border-radius: 6px;
+  color: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  transition: background var(--ease), color var(--ease);
+}
+
+.like-btn:hover {
+  background: var(--theme-color-soft);
+  color: var(--theme-color-dark);
+}
+
+.like-btn.is-liked {
+  color: var(--theme-color-dark);
+  font-weight: 600;
+}
+
+[data-theme="dark"] .like-btn:hover,
+[data-theme="dark"] .like-btn.is-liked {
+  color: var(--theme-color);
+}
+
 .empty-feed {
   padding: 48px 16px;
   text-align: center;

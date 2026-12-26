@@ -155,5 +155,23 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    (function () {
+      try {
+        var pid = 'sixiu-material-analysis-29';
+        var vk = 'pyxcn_v_' + pid;
+        var last = parseInt(sessionStorage.getItem(vk) || '0', 10);
+        if (!last || Date.now() - last > 5000) {
+          sessionStorage.setItem(vk, String(Date.now()));
+          var payload = JSON.stringify({ id: pid, action: 'view' });
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon('/api/stats', new Blob([payload], { type: 'text/plain' }));
+          } else {
+            fetch('/api/stats', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true }).catch(function () {});
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
 </body>
 </html>

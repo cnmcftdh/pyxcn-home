@@ -5,7 +5,102 @@
   if (!DATA) return;
 
   const THEME_KEY = 'pyxcn_theme';
+  const LIKED_KEY = 'pyxcn_liked_posts';
   const PAGE_STEP = 6;
+
+  function getLikedSet() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(LIKED_KEY) || '[]');
+      return new Set(Array.isArray(raw) ? raw : []);
+    } catch (_) {
+      return new Set();
+    }
+  }
+
+  function saveLikedSet(set) {
+    try {
+      localStorage.setItem(LIKED_KEY, JSON.stringify([...set]));
+    } catch (_) {}
+  }
+
+  async function loadRealStats() {
+    try {
+      const res = await fetch('/api/stats', { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data || !data.ok || !data.stats) return;
+      DATA.posts.forEach((p) => {
+        const s = data.stats[p.id];
+        if (s && typeof s === 'object') {
+          p.views = Number.isFinite(s.views) && s.views >= 0 ? Math.floor(s.views) : 0;
+          p.likes = Number.isFinite(s.likes) && s.likes >= 0 ? Math.floor(s.likes) : 0;
+        } else {
+          p.views = 0;
+          p.likes = 0;
+        }
+      });
+      renderFeed();
+      renderSidebar();
+    } catch (_) {}
+  }
+
+  function sendStatBeacon(payload) {
+    const body = JSON.stringify(payload);
+    try {
+      if (navigator.sendBeacon) {
+        const ok = navigator.sendBeacon('/api/stats', new Blob([body], { type: 'text/plain' }));
+        if (ok) return;
+      }
+    } catch (_) {}
+    try {
+      fetch('/api/stats', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body,
+        keepalive: true,
+      }).catch(() => {});
+    } catch (_) {}
+  }
+
+  function trackView(id) {
+    const post = DATA.posts.find((p) => p.id === id);
+    if (!post) return;
+    post.views = (post.views || 0) + 1;
+    try {
+      sessionStorage.setItem(`pyxcn_v_${id}`, String(Date.now()));
+    } catch (_) {}
+    sendStatBeacon({ id, action: 'view' });
+  }
+
+  async function toggleLike(id) {
+    const post = DATA.posts.find((p) => p.id === id);
+    if (!post) return;
+    const likedSet = getLikedSet();
+    const willLike = !likedSet.has(id);
+    if (willLike) {
+      likedSet.add(id);
+      post.likes = (post.likes || 0) + 1;
+    } else {
+      likedSet.delete(id);
+      post.likes = Math.max(0, (post.likes || 0) - 1);
+    }
+    saveLikedSet(likedSet);
+    renderFeed();
+    try {
+      const res = await fetch('/api/stats', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, action: willLike ? 'like' : 'unlike' }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.ok && Number.isFinite(data.likes)) {
+          post.likes = Math.max(0, Math.floor(data.likes));
+          renderFeed();
+        }
+      }
+    } catch (_) {}
+  }
 
   const state = {
     category: 'all',
@@ -452,8 +547,10 @@
     if (!showing.length) {
       listEl.innerHTML = `<div class="empty-feed">暂时没有找到匹配 “${escapeHtml(state.query)}” 的资料，点击右上角「重置」查看全部。</div>`;
     } else {
+      const likedSet = getLikedSet();
       listEl.innerHTML = showing.map((p) => {
         const cat = getCategory(p.category);
+        const isLiked = likedSet.has(p.id);
         return `
           <article class="post-row" data-open-id="${escapeHtml(p.id)}">
             <div class="post-thumb${p.coverImage ? ' has-book' : ''}">${p.coverImage ? `<img class="book-thumb-img" src="${escapeHtml(p.coverImage)}" alt="${escapeHtml(p.title)}教材封面" />` : buildWatermarkThumb(p.thumbStyle, p.id)}</div>
@@ -468,18 +565,14 @@
               <div class="post-meta-bar">
                 <span>${escapeHtml(p.date)}</span>
                 <div class="meta-stats">
-                  <span class="meta-stat" title="阅读">
+                  <span class="meta-stat" title="真实阅读量">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                    ${p.views}
+                    ${p.views || 0}
                   </span>
-                  <span class="meta-stat" title="笔记记录">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-                    ${p.comments}
-                  </span>
-                  <span class="meta-stat" title="有用">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"></path><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
-                    ${p.likes}
-                  </span>
+                  <button type="button" class="meta-stat like-btn${isLiked ? ' is-liked' : ''}" data-like-id="${escapeHtml(p.id)}" title="${isLiked ? '取消点赞' : '点赞'}" aria-pressed="${isLiked ? 'true' : 'false'}">
+                    <svg viewBox="0 0 24 24" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"></path><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
+                    ${p.likes || 0}
+                  </button>
                 </div>
               </div>
             </div>
@@ -488,6 +581,12 @@
 
       listEl.querySelectorAll('[data-open-id]').forEach((el) => {
         el.addEventListener('click', () => openPost(el.getAttribute('data-open-id')));
+      });
+      listEl.querySelectorAll('[data-like-id]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleLike(btn.getAttribute('data-like-id'));
+        });
       });
     }
 
@@ -588,10 +687,13 @@
   async function openPost(id, updateHash = true) {
     const post = DATA.posts.find((p) => p.id === id);
     if (!post) return;
+    trackView(id);
     if (post.url) {
       window.location.href = post.url;
       return;
     }
+    renderFeed();
+    renderSidebar();
     const cat = getCategory(post.category);
     const modal = $('readerModal');
     const body = $('readerBody');
@@ -761,6 +863,7 @@
     renderFeed();
     renderSidebar();
     startSlider();
+    loadRealStats();
 
     // Slider events
     const slider = $('heroSlider');
