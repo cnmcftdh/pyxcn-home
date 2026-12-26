@@ -29,6 +29,8 @@
       if (!res.ok) return;
       const data = await res.json();
       if (!data || !data.ok || !data.stats) return;
+      let totalViews = 0;
+      let totalLikes = 0;
       DATA.posts.forEach((p) => {
         const s = data.stats[p.id];
         if (s && typeof s === 'object') {
@@ -38,7 +40,11 @@
           p.views = 0;
           p.likes = 0;
         }
+        totalViews += p.views;
+        totalLikes += p.likes;
       });
+      const totalEl = $('siteTotalStats');
+      if (totalEl) totalEl.textContent = `全站累计：${totalViews} 次阅读 · ${totalLikes} 次点赞`;
       renderFeed();
       renderSidebar();
     } catch (_) {}

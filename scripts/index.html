@@ -6,6 +6,7 @@
   <meta name="description" content="pyxcn 油猴脚本目录 — 收录自用与整理的 Tampermonkey / ScriptCat 实用用户脚本，每个脚本独立子目录。" />
   <meta name="theme-color" content="#FFFFFF" id="themeColorMeta" />
   <title>油猴脚本目录 | pyxcn</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23FF9A2E' stroke='%231D2129' stroke-width='3'/%3E%3Cline x1='15' y1='15' x2='49' y2='49' stroke='%231D2129' stroke-width='3'/%3E%3Cpath d='M32 32 L54 18 A26 26 0 0 1 56 38 Z' fill='%237ED321' opacity='0.88'/%3E%3C/svg%3E" />
   <script>
     (function () {
@@ -677,6 +678,9 @@
         });
       }
     })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); }); }
   </script>
 </body>
 </html>

@@ -183,6 +183,35 @@ function renderHtml(slug, text, updatedAt, origin) {
       tab-size: 2;
     }
     #editor::placeholder { color: var(--muted); opacity: 0.7; }
+    #preview {
+      flex: 1;
+      width: 100%;
+      overflow-y: auto;
+      padding: 24px 28px;
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.75;
+      word-break: break-word;
+    }
+    #preview[hidden], #editor[hidden] { display: none; }
+    #preview h1, #preview h2, #preview h3, #preview h4 { margin: 18px 0 8px; line-height: 1.35; font-weight: 700; }
+    #preview h1 { font-size: 22px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    #preview h2 { font-size: 18px; padding-left: 9px; border-left: 3px solid var(--accent); }
+    #preview h3 { font-size: 16px; }
+    #preview p { margin: 8px 0; }
+    #preview blockquote { margin: 10px 0; padding: 8px 14px; border-left: 3px solid var(--accent); background: var(--btn-bg); border-radius: 0 6px 6px 0; color: var(--muted); }
+    #preview ul, #preview ol { margin: 8px 0 8px 22px; }
+    #preview li { margin: 3px 0; }
+    #preview code { font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 13px; background: var(--btn-bg); padding: 1px 5px; border-radius: 4px; }
+    #preview pre { margin: 12px 0; padding: 12px 14px; border-radius: 8px; background: #1d2129; color: #f2f3f5; overflow-x: auto; font-size: 13px; line-height: 1.6; }
+    #preview pre code { background: none; padding: 0; color: inherit; }
+    #preview hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+    #preview a { color: var(--accent); text-decoration: underline; }
+    #preview table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13.5px; }
+    #preview th, #preview td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; }
+    #preview th { background: var(--btn-bg); font-weight: 700; }
+    .md-table-wrap { overflow-x: auto; }
+    .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
     .bar {
       display: flex;
       flex-wrap: wrap;
@@ -288,7 +317,8 @@ function renderHtml(slug, text, updatedAt, origin) {
 <body>
   <div class="shell">
     <div class="paper-wrap">
-      <textarea id="editor" spellcheck="false" autofocus placeholder="在这里输入或粘贴内容，自动云端保存（同网址手机/电脑实时同步）...">${escapeHtml(text)}</textarea>
+      <textarea id="editor" spellcheck="false" autofocus placeholder="在这里输入或粘贴内容，自动云端保存（同网址手机/电脑实时同步，支持 Markdown 预览与导出）...">${escapeHtml(text)}</textarea>
+      <article id="preview" hidden></article>
     </div>
     <footer class="bar">
       <div class="bar-left">
@@ -297,9 +327,12 @@ function renderHtml(slug, text, updatedAt, origin) {
           <i class="status-dot" id="statusDot"></i>
           <span id="statusText">已保存</span>
         </span>
-        <span id="charCount">0 字</span>
+        <span id="charCount">0 字 · 1 行</span>
       </div>
       <div class="bar-right">
+        <button type="button" class="btn" id="previewBtn" title="预览 / 编辑 (Ctrl+P)">预览</button>
+        <button type="button" class="btn" id="exportMdBtn">导出 .md</button>
+        <button type="button" class="btn" id="exportTxtBtn">导出 .txt</button>
         <button type="button" class="btn" id="copyTextBtn">复制全文</button>
         <a class="btn" href="${escapeHtml(rawUrl)}" target="_blank" rel="noopener">纯文本</a>
         <a class="btn" href="/note/">新随机页</a>
@@ -332,8 +365,122 @@ function renderHtml(slug, text, updatedAt, origin) {
         toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
       }
       function updateCount() {
-        charCount.textContent = editor.value.length + ' 字';
+        const val = editor.value || '';
+        const lines = val ? val.split(/\\r?\\n/).length : 1;
+        charCount.textContent = val.length + ' 字 · ' + lines + ' 行';
       }
+
+      function escMd(s) {
+        return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function inlineMd(s) {
+        let h = escMd(s);
+        h = h.replace(/\`([^\`]+)\`/g, '<code>$1</code>');
+        h = h.replace(/\\*\\*([^*]+)\\*\\*/g, '<strong>$1</strong>');
+        h = h.replace(/\\*([^*]+)\\*/g, '<em>$1</em>');
+        h = h.replace(/\\[([^\\]]+)\\]\\((https?:\\/\\/[^\\s)]+)\\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+        return h;
+      }
+      function renderMd(src) {
+        const lines = String(src || '').replace(/\\r\\n/g, '\\n').split('\\n');
+        const out = [];
+        let i = 0;
+        while (i < lines.length) {
+          const line = lines[i];
+          if (/^\`\`\`/.test(line.trim())) {
+            const buf = [];
+            i += 1;
+            while (i < lines.length && !/^\`\`\`/.test(lines[i].trim())) { buf.push(lines[i]); i += 1; }
+            i += 1;
+            out.push('<pre><code>' + escMd(buf.join('\\n')) + '</code></pre>');
+            continue;
+          }
+          if (!line.trim()) { i += 1; continue; }
+          if (/^---+$/.test(line.trim())) { out.push('<hr />'); i += 1; continue; }
+          const hm = line.match(/^(#{1,4})\\s+(.+)$/);
+          if (hm) { const lvl = hm[1].length; out.push('<h' + lvl + '>' + inlineMd(hm[2]) + '</h' + lvl + '>'); i += 1; continue; }
+          if (/^>\\s?/.test(line)) {
+            const qb = [];
+            while (i < lines.length && /^>\\s?/.test(lines[i])) { qb.push(inlineMd(lines[i].replace(/^>\\s?/, ''))); i += 1; }
+            out.push('<blockquote>' + qb.join('<br>') + '</blockquote>');
+            continue;
+          }
+          if (line.includes('|') && i + 1 < lines.length && /^\\s*\\|?[\\s:-]+\\|[\\s|:-]+\\s*$/.test(lines[i + 1])) {
+            const splitRow = (r) => r.trim().replace(/^\\||\\|$/g, '').split('|').map((c) => c.trim());
+            const th = splitRow(line).map((c) => '<th>' + inlineMd(c) + '</th>').join('');
+            i += 2;
+            const rows = [];
+            while (i < lines.length && lines[i].includes('|') && lines[i].trim()) {
+              rows.push('<tr>' + splitRow(lines[i]).map((c) => '<td>' + inlineMd(c) + '</td>').join('') + '</tr>');
+              i += 1;
+            }
+            out.push('<div class="md-table-wrap"><table><thead><tr>' + th + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>');
+            continue;
+          }
+          if (/^[-*]\\s+/.test(line)) {
+            const items = [];
+            while (i < lines.length && /^[-*]\\s+/.test(lines[i])) { items.push('<li>' + inlineMd(lines[i].replace(/^[-*]\\s+/, '')) + '</li>'); i += 1; }
+            out.push('<ul>' + items.join('') + '</ul>');
+            continue;
+          }
+          if (/^\\d+\\.\\s+/.test(line)) {
+            const items = [];
+            while (i < lines.length && /^\\d+\\.\\s+/.test(lines[i])) { items.push('<li>' + inlineMd(lines[i].replace(/^\\d+\\.\\s+/, '')) + '</li>'); i += 1; }
+            out.push('<ol>' + items.join('') + '</ol>');
+            continue;
+          }
+          const pb = [];
+          while (i < lines.length && lines[i].trim() && !/^(#{1,4}\\s|>|[-*]\\s|\\d+\\.\\s|\`\`\`|---+$)/.test(lines[i])) {
+            pb.push(inlineMd(lines[i]));
+            i += 1;
+          }
+          out.push('<p>' + pb.join('<br>') + '</p>');
+        }
+        return out.join('\\n') || '<p style="color:var(--muted)">（暂无内容）</p>';
+      }
+
+      const previewEl = document.getElementById('preview');
+      const previewBtn = document.getElementById('previewBtn');
+      let previewOn = false;
+      function setPreview(on) {
+        previewOn = !!on;
+        if (previewOn) {
+          previewEl.innerHTML = renderMd(editor.value);
+          editor.setAttribute('hidden', '');
+          previewEl.removeAttribute('hidden');
+          previewBtn.textContent = '编辑';
+          previewBtn.classList.add('active');
+        } else {
+          previewEl.setAttribute('hidden', '');
+          editor.removeAttribute('hidden');
+          previewBtn.textContent = '预览';
+          previewBtn.classList.remove('active');
+          editor.focus();
+        }
+      }
+      previewBtn.addEventListener('click', () => setPreview(!previewOn));
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
+          e.preventDefault();
+          setPreview(!previewOn);
+        }
+      });
+
+      function downloadFile(ext, mime) {
+        const safeName = (INIT.slug || 'note').replace(/[^a-zA-Z0-9_\\-\\u4e00-\\u9fa5]+/g, '_') + '.' + ext;
+        const blob = new Blob([editor.value || ''], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = safeName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast('已导出 ' + safeName);
+      }
+      document.getElementById('exportMdBtn').addEventListener('click', () => downloadFile('md', 'text/markdown;charset=utf-8'));
+      document.getElementById('exportTxtBtn').addEventListener('click', () => downloadFile('txt', 'text/plain;charset=utf-8'));
       function setStatus(state, label) {
         statusDot.className = 'status-dot' + (state ? ' ' + state : '');
         statusText.textContent = label;

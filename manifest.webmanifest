@@ -1,0 +1,19 @@
+{
+  "name": "pyxcn — 学习资料与实用工具",
+  "short_name": "pyxcn",
+  "description": "个人学习资料、油猴脚本与在线云记事本，纯净无广告。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F7F8FA",
+  "theme_color": "#7ED321",
+  "icons": [
+    {
+      "src": "/assets/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

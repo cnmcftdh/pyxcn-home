@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>页面未找到 (404) | pyxcn</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/assets/pwa-icon.svg" />
+  <script>
+    (function () {
+      try {
+        var s = localStorage.getItem('pyxcn_theme');
+        var d = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = (s === 'dark' || s === 'light') ? s : (d ? 'dark' : 'light');
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #F7F8FA; --card: #FFFFFF; --border: #EDF0F5;
+      --text-1: #1D2129; --text-2: #4E5969; --accent: #7ED321; --accent-dark: #69b814;
+      color-scheme: light;
+    }
+    [data-theme="dark"] {
+      --bg: #17171A; --card: #232326; --border: rgba(255,255,255,0.08);
+      --text-1: rgba(255,255,255,0.92); --text-2: rgba(255,255,255,0.68);
+      color-scheme: dark;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; min-height: 100dvh;
+      display: grid; place-items: center; padding: 20px;
+      background: var(--bg); color: var(--text-1);
+      font-family: "MiSans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .box {
+      width: 100%; max-width: 480px; text-align: center;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 36px 28px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.06);
+    }
+    .code {
+      font-size: 64px; font-weight: 900; line-height: 1;
+      background: linear-gradient(135deg, #FF9A2E 0%, #7ED321 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    h1 { margin-top: 12px; font-size: 20px; font-weight: 700; }
+    p { margin-top: 8px; font-size: 14px; color: var(--text-2); line-height: 1.65; }
+    .links {
+      margin-top: 24px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 40px; border-radius: 9px; text-decoration: none;
+      font-size: 13.5px; font-weight: 600;
+      background: var(--bg); color: var(--text-1); border: 1px solid var(--border);
+    }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover { background: var(--accent-dark); }
+    .btn:hover { border-color: var(--accent); }
+    @media (max-width: 420px) { .links { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="box">
+    <div class="code">404</div>
+    <h1>这个页面不存在</h1>
+    <p>可能网址拼写有误，或该页面已经移动。你可以直接前往以下入口：</p>
+    <div class="links">
+      <a class="btn primary" href="/">返回首页</a>
+      <a class="btn" href="/public/politics/">思想政治复习</a>
+      <a class="btn" href="/scripts/">油猴脚本目录</a>
+      <a class="btn" href="/note/">在线云记事本</a>
+    </div>
+  </main>
+</body>
+</html>

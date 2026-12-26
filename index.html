@@ -6,6 +6,7 @@
   <meta name="description" content="pyxcn — 个人学习资料、油猴脚本与在线云记事本。" />
   <meta name="theme-color" content="#FFFFFF" id="themeColorMeta" />
   <title>pyxcn — 复习资料与学习笔记</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23FF9A2E' stroke='%231D2129' stroke-width='3'/%3E%3Cline x1='15' y1='15' x2='49' y2='49' stroke='%231D2129' stroke-width='3'/%3E%3Cpath d='M32 32 L54 18 A26 26 0 0 1 56 38 Z' fill='%237ED321' opacity='0.88'/%3E%3C/svg%3E" />
   <script>
     (function () {
@@ -21,10 +22,10 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=20261226g" />
-  <script src="./sixiu-data.js?v=20261226g" defer></script>
-  <script src="./data.js?v=20261226g" defer></script>
-  <script src="./app.js?v=20261226g" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=20261226h" />
+  <script src="./sixiu-data.js?v=20261226h" defer></script>
+  <script src="./data.js?v=20261226h" defer></script>
+  <script src="./app.js?v=20261226h" defer></script>
 </head>
 <body>
   <!-- 56px White Sticky Header (ghxi.com style) -->
@@ -199,6 +200,7 @@
       <div class="footer-copy">
         <p>pyxcn.dpdns.org · 零广告、零追踪、云端托管。</p>
         <p>© <span id="yearText">2026</span> pyxcn.dpdns.org · 快捷键：<code>/</code> 搜索 · <code>T</code> 护眼模式 · <code>Esc</code> 关闭弹窗</p>
+        <p id="siteTotalStats" style="margin-top:4px;opacity:0.8"></p>
       </div>
     </div>
   </footer>
@@ -240,5 +242,6 @@
   </button>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); }); }</script>
 </body>
 </html>

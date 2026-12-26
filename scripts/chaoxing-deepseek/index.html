@@ -802,6 +802,14 @@
           </svg>
           <span id="toggleSourceText">展开源码预览</span>
         </button>
+
+        <button type="button" class="btn btn-secondary" id="scriptLikeBtn" aria-pressed="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"></path>
+            <path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
+          </svg>
+          <span id="scriptLikeText">点赞 0</span>
+        </button>
       </div>
 
       <div class="install-tip">
@@ -959,6 +967,17 @@
     </div>
 
     <!-- Disclaimer -->
+    <section class="card section-card" style="padding:18px 24px">
+      <details>
+        <summary style="cursor:pointer;font-weight:700;font-size:14px">常见问题与排错（点击展开）</summary>
+        <ul style="margin:12px 0 0 18px;font-size:13px;color:var(--text-2);line-height:1.78">
+          <li><strong>点了安装只显示代码文本？</strong>先确认浏览器已安装 Tampermonkey（篡改猴）或 ScriptCat（脚本猫），或点击「一键复制源码」后在扩展中新建脚本粘贴保存。</li>
+          <li><strong>装好了但页面没出现悬浮球？</strong>在 Chrome / Edge 扩展管理页右上角打开「开发者模式」，并进入篡改猴详情开启「允许运行用户脚本」，然后刷新学习通页面。</li>
+          <li><strong>同时装了旧版脚本冲突怎么办？</strong>请先在篡改猴仪表盘关闭同名的旧脚本，只保留本版本即可。</li>
+        </ul>
+      </details>
+    </section>
+
     <section class="card disclaimer-card">
       <strong>使用说明与免责声明：</strong>
       本脚本仅用于技术学习与交流，请勿用于任何违规或非法用途。脚本中的 DeepSeek API Key 需由使用者自行申请并填写，仅保存在本地浏览器，本站不收集、不上传、不存储任何个人密钥或答题记录。
@@ -1132,6 +1151,48 @@
           }
         }
       } catch (e) {}
+
+      // Live like button synced with /api/stats
+      (function () {
+        var pid = 'chaoxing-deepseek-script';
+        var LIKED_KEY = 'pyxcn_liked_posts';
+        var btn = $('scriptLikeBtn');
+        var label = $('scriptLikeText');
+        if (!btn || !label) return;
+        function getLiked() {
+          try { var a = JSON.parse(localStorage.getItem(LIKED_KEY) || '[]'); return new Set(Array.isArray(a) ? a : []); } catch (_) { return new Set(); }
+        }
+        function saveLiked(s) {
+          try { localStorage.setItem(LIKED_KEY, JSON.stringify(Array.from(s))); } catch (_) {}
+        }
+        var count = 0;
+        function render() {
+          var on = getLiked().has(pid);
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          btn.style.borderColor = on ? 'var(--theme-color)' : '';
+          btn.style.color = on ? 'var(--theme-color-dark)' : '';
+          label.textContent = (on ? '已赞 ' : '点赞 ') + count;
+        }
+        render();
+        fetch('/api/stats', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+          if (d && d.ok && d.stats && d.stats[pid] && Number.isFinite(d.stats[pid].likes)) {
+            count = Math.max(0, Math.floor(d.stats[pid].likes));
+            render();
+          }
+        }).catch(function () {});
+        btn.addEventListener('click', function () {
+          var s = getLiked();
+          var willLike = !s.has(pid);
+          if (willLike) { s.add(pid); count += 1; } else { s.delete(pid); count = Math.max(0, count - 1); }
+          saveLiked(s); render();
+          fetch('/api/stats', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: pid, action: willLike ? 'like' : 'unlike' })
+          }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+            if (d && d.ok && Number.isFinite(d.likes)) { count = Math.max(0, Math.floor(d.likes)); render(); }
+          }).catch(function () {});
+        });
+      })();
     })();
   </script>
 </body>

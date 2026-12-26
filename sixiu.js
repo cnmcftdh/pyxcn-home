@@ -8,7 +8,7 @@
   const STORAGE_KEY = DATA.storageKey || 'pyxcn_sixiu_mastered_v1';
 
   const state = {
-    view: 'overview', // 'overview' | 'question' | 'all'
+    view: 'overview', // 'overview' | 'question' | 'all' | 'quiz'
     qId: 1,
     query: '',
     hlQuery: '',
@@ -17,6 +17,10 @@
     allMode: 'summary', // 'summary' | 'full'
     allChapter: -1, // -1 = all
     mastered: loadMastered(),
+    quizIds: [],
+    quizIdx: 0,
+    quizRevealed: false,
+    quizResults: {}, // { [id]: 'good' | 'fuzzy' | 'bad' }
   };
 
   let toastTimer = null;
@@ -143,6 +147,7 @@
     let h = '#overview';
     if (view === 'question') h = `#q=${qId}`;
     else if (view === 'all') h = '#all';
+    else if (view === 'quiz') h = '#quiz';
     if (hl && hl.trim()) h += `&hl=${encodeURIComponent(hl.trim())}`;
     return h;
   }
@@ -187,6 +192,8 @@
     const main = parts[0];
     if (main === 'all') {
       state.view = 'all';
+    } else if (main === 'quiz') {
+      state.view = 'quiz';
     } else if (main.startsWith('q=')) {
       const n = Number(main.slice(2));
       if (n >= 1 && n <= DATA.questions.length) {
@@ -463,6 +470,7 @@
             </p>
             <div class="q-tools" style="flex-wrap:wrap">
               <button type="button" class="copy-primary" id="ovStartBtn">从第 1 题开始 →</button>
+              <button type="button" class="copy-secondary" id="ovQuizBtn">随机抽题自测</button>
               <button type="button" class="copy-secondary" id="ovCopyAllQaBtn">一键复制全部题目和答案</button>
               <button type="button" class="copy-secondary" id="ovAllBtn">全部知识点汇总</button>
             </div>
@@ -484,6 +492,7 @@
       </section>`;
 
     $('ovStartBtn').addEventListener('click', () => navigate('question', 1));
+    $('ovQuizBtn').addEventListener('click', () => navigate('quiz'));
     $('ovCopyAllQaBtn').addEventListener('click', () => copyText(buildAllQaText(DATA.questions, 'plain'), `已复制全部 ${DATA.questions.length} 题题目和答案`));
     $('ovAllBtn').addEventListener('click', () => navigate('all'));
     $('mainSheet').querySelectorAll('[data-jump-q]').forEach((tr) => {
@@ -697,9 +706,184 @@
     });
   }
 
+  /* ============ View 4: Random Quiz & Self-Assessment ============ */
+  function shuffleArr(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function startQuiz(ids) {
+    if (!ids.length) {
+      showToast('没有符合条件的题目');
+      return;
+    }
+    state.quizIds = shuffleArr(ids);
+    state.quizIdx = 0;
+    state.quizRevealed = false;
+    state.quizResults = {};
+    renderQuizView();
+  }
+
+  function renderQuizView() {
+    $('crumbCurrent').textContent = '随机抽题自测';
+    const allIds = DATA.questions.map((q) => q.id);
+    const unmasteredIds = allIds.filter((id) => !state.mastered.has(id));
+
+    if (!state.quizIds.length) {
+      $('mainSheet').innerHTML = `
+        <section class="sheet-card quiz-card">
+          <h1 class="sheet-title">随机抽题自测</h1>
+          <p class="ov-book-meta">默认遮挡答案，先想要点再点击揭晓；自评结果会同步更新「已掌握」进度。</p>
+          <div class="quiz-mode-bar">
+            <button type="button" class="copy-primary" id="qz5Btn">随机 5 题</button>
+            <button type="button" class="copy-secondary" id="qz10Btn">随机 10 题</button>
+            <button type="button" class="copy-secondary" id="qzUnBtn" ${unmasteredIds.length ? '' : 'disabled'}>仅测未掌握（${unmasteredIds.length} 题）</button>
+            <button type="button" class="copy-secondary" id="qzAllBtn">全部 ${allIds.length} 题乱序</button>
+          </div>
+          <div class="quiz-sync-note">
+            当前已掌握 <b>${state.mastered.size} / ${allIds.length}</b> 题。可通过右侧「导出进度 / 导入进度」短码在手机与电脑之间同步。
+          </div>
+        </section>`;
+      $('qz5Btn').addEventListener('click', () => startQuiz(shuffleArr(allIds).slice(0, 5)));
+      $('qz10Btn').addEventListener('click', () => startQuiz(shuffleArr(allIds).slice(0, 10)));
+      $('qzUnBtn').addEventListener('click', () => startQuiz(unmasteredIds));
+      $('qzAllBtn').addEventListener('click', () => startQuiz(allIds));
+      return;
+    }
+
+    if (state.quizIdx >= state.quizIds.length) {
+      const good = [];
+      const weak = [];
+      state.quizIds.forEach((id) => {
+        if (state.quizResults[id] === 'good') good.push(id);
+        else weak.push(id);
+      });
+      $('mainSheet').innerHTML = `
+        <section class="sheet-card quiz-card">
+          <h1 class="sheet-title">本轮自测完成</h1>
+          <div class="quiz-summary">
+            <div class="quiz-stat"><b>${state.quizIds.length}</b><span>本轮题数</span></div>
+            <div class="quiz-stat ok"><b>${good.length}</b><span>已掌握</span></div>
+            <div class="quiz-stat warn"><b>${weak.length}</b><span>需加强 / 薄弱</span></div>
+          </div>
+          ${weak.length ? `
+            <h2 class="q-block-title" style="margin-top:16px">薄弱题清单（点击直达精读）</h2>
+            <div class="weak-list">
+              ${weak.map((id) => {
+                const q = getQuestion(id);
+                const label = state.quizResults[id] === 'fuzzy' ? '模糊' : '不会';
+                return `<button type="button" class="weak-item" data-weak-q="${id}">
+                  <span class="weak-tag ${esc(state.quizResults[id] || 'bad')}">${label}</span>
+                  <span>第 ${id} 题 · ${esc(q.title)}</span>
+                </button>`;
+              }).join('')}
+            </div>` : '<p class="ov-book-meta" style="margin-top:12px">全部掌握，考前保持节奏！</p>'}
+          <div class="quiz-mode-bar" style="margin-top:18px">
+            ${weak.length ? '<button type="button" class="copy-primary" id="qzRetryWeakBtn">只重测薄弱题</button>' : ''}
+            <button type="button" class="copy-secondary" id="qzNewBtn">再来一轮</button>
+            <button type="button" class="copy-secondary" id="qzBackBtn">返回总览</button>
+          </div>
+        </section>`;
+      const retryWeak = $('qzRetryWeakBtn');
+      if (retryWeak) retryWeak.addEventListener('click', () => startQuiz(weak));
+      $('qzNewBtn').addEventListener('click', () => { state.quizIds = []; renderQuizView(); });
+      $('qzBackBtn').addEventListener('click', () => navigate('overview'));
+      $('mainSheet').querySelectorAll('[data-weak-q]').forEach((btn) => {
+        btn.addEventListener('click', () => navigate('question', Number(btn.getAttribute('data-weak-q'))));
+      });
+      return;
+    }
+
+    const q = getQuestion(state.quizIds[state.quizIdx]);
+    const ch = getChapter(q.chapterIndex);
+    $('mainSheet').innerHTML = `
+      <article class="q-card quiz-card">
+        <div class="q-header-row">
+          <div class="q-badges">
+            <span class="badge-pill badge-ch">${esc(ch.name)}</span>
+            <span class="badge-pill badge-num">自测 ${state.quizIdx + 1} / ${state.quizIds.length} · 原第 ${q.id} 题</span>
+          </div>
+          <button type="button" class="mini-btn" id="qzExitBtn">结束本轮</button>
+        </div>
+        <h1 class="q-title">${esc(q.title)}</h1>
+        <section class="q-block">
+          <h2 class="q-block-title material">材料要点</h2>
+          <div class="q-material-box">${esc(q.material)}</div>
+        </section>
+        <section class="q-block">
+          <h2 class="q-block-title prompt">设问</h2>
+          <div class="q-prompt-box">${esc(q.prompt)}</div>
+        </section>
+        ${state.quizRevealed ? `
+          <section class="q-block">
+            <h2 class="q-block-title">答案要点</h2>
+            <div class="answer-list">
+              ${q.answers.map((a, idx) => `<div class="answer-item revealed"><span class="answer-num">${idx + 1}</span><div class="answer-text">${esc(a)}</div></div>`).join('')}
+            </div>
+            ${q.tip ? `<div class="q-tip"><b>提示：</b>${esc(q.tip)}</div>` : ''}
+          </section>
+          <div class="quiz-rate-row">
+            <button type="button" class="rate-btn bad" data-rate="bad">不会 ✗</button>
+            <button type="button" class="rate-btn fuzzy" data-rate="fuzzy">有点模糊 ~</button>
+            <button type="button" class="rate-btn good" data-rate="good">已掌握 ✓</button>
+          </div>` : `
+          <div class="quiz-reveal-wrap">
+            <button type="button" class="copy-primary" id="qzRevealBtn">揭晓答案</button>
+          </div>`}
+      </article>`;
+
+    $('qzExitBtn').addEventListener('click', () => { state.quizIds = []; renderQuizView(); });
+    const revBtn = $('qzRevealBtn');
+    if (revBtn) revBtn.addEventListener('click', () => { state.quizRevealed = true; renderQuizView(); });
+    $('mainSheet').querySelectorAll('[data-rate]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const rate = btn.getAttribute('data-rate');
+        state.quizResults[q.id] = rate;
+        if (rate === 'good') state.mastered.add(q.id);
+        else if (rate === 'bad') state.mastered.delete(q.id);
+        saveMastered();
+        renderSidebars();
+        state.quizIdx += 1;
+        state.quizRevealed = false;
+        renderQuizView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  }
+
+  function exportProgressCode() {
+    const ids = [...state.mastered].sort((a, b) => a - b);
+    const code = `SIXIU-V1:${ids.join(',')}`;
+    copyText(code, `已复制进度短码（${ids.length} 题已掌握）`);
+  }
+
+  function importProgressCode() {
+    const raw = window.prompt('粘贴之前导出的进度短码（格式如 SIXIU-V1:1,2,5）：');
+    if (!raw) return;
+    const m = raw.trim().match(/^SIXIU-V1:([0-9,\s]*)$/i);
+    if (!m) {
+      showToast('短码格式不正确');
+      return;
+    }
+    const maxId = DATA.questions.length;
+    const parsed = m[1]
+      .split(',')
+      .map((s) => Number(s.trim()))
+      .filter((n) => Number.isInteger(n) && n >= 1 && n <= maxId);
+    state.mastered = new Set(parsed);
+    saveMastered();
+    renderAll();
+    showToast(`已导入 ${state.mastered.size} 题掌握进度`);
+  }
+
   function renderMainOnly() {
     if (state.view === 'overview') renderOverviewView();
     else if (state.view === 'all') renderAllView();
+    else if (state.view === 'quiz') renderQuizView();
     else renderQuestionView();
   }
 
@@ -740,8 +924,14 @@
 
     // Right rail tools
     $('railCopyAllQaBtn').addEventListener('click', () => copyText(buildAllQaText(DATA.questions, 'plain'), `已复制全部 ${DATA.questions.length} 题题目和答案`));
+    const qzBtn = $('railQuizBtn');
+    if (qzBtn) qzBtn.addEventListener('click', () => { state.quizIds = []; navigate('quiz'); });
     $('railAllBtn').addEventListener('click', () => navigate('all'));
     $('railMaskBtn').addEventListener('click', toggleMaskAnswers);
+    const expBtn = $('railExportProgBtn');
+    if (expBtn) expBtn.addEventListener('click', exportProgressCode);
+    const impBtn = $('railImportProgBtn');
+    if (impBtn) impBtn.addEventListener('click', importProgressCode);
     $('railResetBtn').addEventListener('click', () => {
       state.mastered.clear();
       saveMastered();
