@@ -428,24 +428,6 @@
     }
     .empty-state.visible { display: block; }
 
-    .hint-box {
-      margin-top: 18px;
-      padding: 14px 18px;
-      border-radius: var(--radius);
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      font-size: 12.8px;
-      color: var(--text-2);
-    }
-    .hint-box strong { color: var(--text-1); }
-    .hint-box code {
-      font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace;
-      font-size: 12px;
-      background: var(--bg-subtle);
-      padding: 1px 5px;
-      border-radius: 4px;
-    }
-
     /* Footer */
     .gh-footer {
       border-top: 1px solid var(--border-color);
@@ -565,11 +547,6 @@
     </section>
 
     <div class="empty-state" id="emptyState">未找到匹配的脚本，请换个关键词试试。</div>
-
-    <div class="hint-box">
-      <strong>目录结构说明：</strong>
-      后续新增其他脚本时，只需在 <code>scripts/&lt;英文名&gt;/</code> 下放入独立的 <code>index.html</code> 与 <code>.user.js</code> 文件，并在本目录页追加一张卡片即可。
-    </div>
   </main>
 
   <footer class="gh-footer">
