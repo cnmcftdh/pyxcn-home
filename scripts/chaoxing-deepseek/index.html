@@ -630,17 +630,57 @@
       transform: translateX(-50%) translateY(0);
     }
 
+    /* Mobile subnav bar */
+    .mobile-subnav {
+      display: none;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 8px 16px;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .mobile-subnav::-webkit-scrollbar { display: none; }
+    .mobile-subnav a {
+      flex-shrink: 0;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-2);
+      background: var(--bg-subtle);
+      white-space: nowrap;
+    }
+    .mobile-subnav a.is-active {
+      background: var(--accent-violet-soft);
+      color: var(--accent-violet);
+      font-weight: 600;
+    }
+    [data-theme="dark"] .mobile-subnav a.is-active { color: #c4b5fd; }
+
     @media (max-width: 820px) {
       .info-grid { grid-template-columns: 1fr; }
       .steps-grid { grid-template-columns: 1fr; }
       .top-nav { display: none; }
+      .mobile-subnav { display: flex; }
     }
     @media (max-width: 540px) {
       .hero-card { padding: 20px; }
-      .section-card { padding: 18px 20px; }
+      .section-card { padding: 18px 16px; }
       .hero-head { flex-direction: column; gap: 12px; }
       .hero-title { font-size: 19.5px; }
-      .action-bar .btn { flex: 1 1 auto; }
+      .action-bar .btn { flex: 1 1 auto; min-height: 40px; }
+      .meta-table, .meta-table tbody, .meta-table tr, .meta-table th, .meta-table td { display: block; width: 100%; }
+      .meta-table th { padding: 10px 0 2px; border-top: none; }
+      .meta-table td { padding: 0 0 10px; border-top: none; }
+      .meta-table tr + tr { border-top: 1px solid var(--border-color); }
+      .meta-table tr + tr td, .meta-table tr + tr th { border-top: none; }
+      .gh-footer { padding-bottom: max(28px, env(safe-area-inset-bottom)); }
+      .toast { bottom: max(20px, env(safe-area-inset-bottom)); }
+    }
+    @media (max-width: 420px) {
+      .header-pill-btn { display: none; }
     }
   </style>
 </head>
@@ -687,6 +727,13 @@
       </div>
     </div>
   </header>
+
+  <nav class="mobile-subnav" aria-label="快捷导航">
+    <a href="/">首页</a>
+    <a href="/public/politics/">思想政治</a>
+    <a href="/scripts/" class="is-active">油猴脚本</a>
+    <a href="/note/">云记事本</a>
+  </nav>
 
   <main class="container page-main">
     <nav class="breadcrumb" aria-label="面包屑导航">

@@ -270,9 +270,18 @@ function renderHtml(slug, text, updatedAt, origin) {
     @media (max-width: 640px) {
       .shell { padding: 0; }
       .paper-wrap { border-radius: 0; border-left: none; border-right: none; }
-      .bar { border-radius: 0; margin-bottom: 0; border-left: none; border-right: none; }
-      #editor { padding: 16px; font-size: 15px; }
-      .url-pill { max-width: 190px; }
+      .bar {
+        border-radius: 0;
+        margin-bottom: 0;
+        border-left: none;
+        border-right: none;
+        padding: 8px 10px max(10px, env(safe-area-inset-bottom));
+        gap: 6px;
+      }
+      #editor { padding: 14px 14px 20px; font-size: 16px; }
+      .url-pill { height: 34px; max-width: 170px; font-size: 12px; }
+      .btn { height: 34px; padding: 0 11px; font-size: 12.5px; }
+      .toast { bottom: max(76px, calc(64px + env(safe-area-inset-bottom))); }
     }
   </style>
 </head>

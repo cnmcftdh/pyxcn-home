@@ -436,13 +436,30 @@
       });
     }
     if (mobGrid) {
-      mobGrid.innerHTML = DATA.categories.map((c) => `
+      const catHtml = DATA.categories.map((c) => `
         <button type="button" class="${state.category === c.id ? 'active' : ''}" data-mnav="${c.id}">
           ${escapeHtml(c.name)}
         </button>`).join('');
+      const quickHtml = `
+        <div class="mobile-quick-divider">快捷入口</div>
+        <a class="mobile-quick-link is-script" href="/scripts/">油猴脚本</a>
+        <a class="mobile-quick-link is-note" href="/note/">云记事本</a>
+        <a class="mobile-quick-link" href="/public/politics/">思想政治</a>
+        <button type="button" class="mobile-quick-link" data-mnav-about="1">关于本站</button>`;
+      mobGrid.innerHTML = catHtml + quickHtml;
       mobGrid.querySelectorAll('[data-mnav]').forEach((btn) => {
-        btn.addEventListener('click', () => setCategory(btn.getAttribute('data-mnav'), true));
+        btn.addEventListener('click', () => {
+          setCategory(btn.getAttribute('data-mnav'), true);
+          $('mobileDrawer').classList.remove('open');
+        });
       });
+      const aboutM = mobGrid.querySelector('[data-mnav-about]');
+      if (aboutM) {
+        aboutM.addEventListener('click', () => {
+          $('mobileDrawer').classList.remove('open');
+          openPost('site-welcome');
+        });
+      }
     }
   }
 

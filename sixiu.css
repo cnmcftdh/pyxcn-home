@@ -1059,8 +1059,41 @@ mark.hl.active-hl {
   .study-layout { grid-template-columns: 1fr; }
   .study-side { display: none; }
   .mobile-toc { display: block; }
-  .study-main { padding: 18px 14px 48px; }
+  .study-main { padding: 18px 14px max(48px, env(safe-area-inset-bottom)); }
   .q-card, .sheet-card { padding: 20px 18px; }
   .rail-sticky { grid-template-columns: 1fr; }
   .top-crumb { display: none; }
+}
+
+@media (max-width: 640px) {
+  .ov-hero {
+    flex-direction: column;
+    text-align: center;
+    gap: 12px;
+    padding: 16px 14px;
+  }
+  .ov-book-cover { width: 86px; }
+  .ov-hero-body > div,
+  .hero-actions,
+  .q-actions,
+  .q-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  .rail-search-input { font-size: 16px; }
+  .ov-table-wrap,
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .q-actions button,
+  .q-nav button,
+  .rail-tool-btn {
+    min-height: 38px;
+  }
+  .toast {
+    bottom: max(20px, env(safe-area-inset-bottom));
+  }
 }
