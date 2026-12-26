@@ -4,7 +4,7 @@ window.PYXCN_DATA = {
     name: 'pyxcn',
     domain: 'pyxcn.dpdns.org',
     slogan: '纯净整理 · 高效复习',
-    about: '个人学习与复习资料归档站，采用清爽简洁的博客列表排版，零广告、零追踪、免登录直读 Markdown 笔记。支持按数学、专业课、公共课与笔记杂谈分类归档。',
+    about: '个人学习资料与实用工具站，界面纯净无广告。',
   },
 
   categories: [
@@ -16,18 +16,6 @@ window.PYXCN_DATA = {
   ],
 
   slides: [
-    {
-      postId: 'site-welcome',
-      eyebrow: '使用说明 · 本站公告',
-      title: 'pyxcn 个人资料站',
-      highlight: '纯净整理 · 直接放 .md',
-      subtitle: '把复习用的 Markdown 文档放入 posts/ 目录并在配置中登记，即可在线按清爽博客样式阅读。',
-      cta: '查看归档指南',
-      priceTag: '纯静态',
-      priceSub: '秒开免登录',
-      theme: 'mint',
-      motif: 'markdown',
-    },
     {
       postId: 'sixiu-material-analysis-29',
       eyebrow: '公共课 · 专题整理',
@@ -41,14 +29,26 @@ window.PYXCN_DATA = {
       motif: 'framework',
     },
     {
-      postId: 'study-method-review',
-      eyebrow: '效率参考 · 复习技巧',
-      title: '高效复习与整理方法',
-      highlight: '极简排版 · 护眼直读',
-      subtitle: '记录实用的错题复盘思路、主动回忆与考前快速过筛清单，点击右上角可切换夜间模式。',
-      cta: '阅读笔记',
-      priceTag: '精简版',
-      priceSub: '持续补充',
+      postId: 'unipus-ai-helper-script',
+      eyebrow: '油猴脚本 · 防判0优化',
+      title: 'U校园 AI 助手',
+      highlight: '防过快判 0 分 · 自动冷却',
+      subtitle: '新增提交前最少停留时间、任务间隔冷却与限流自动冷却重试，支持一键安装。',
+      cta: '查看与一键安装',
+      priceTag: '防判0版',
+      priceSub: '云端直连安装',
+      theme: 'mint',
+      motif: 'markdown',
+    },
+    {
+      postId: 'cloud-note',
+      eyebrow: '在线工具 · 免登录同步',
+      title: '在线云记事本',
+      highlight: '/note/ 多端实时传字',
+      subtitle: '输入自定义后缀即可打开专属记事本，手机与电脑免登录实时云端同步。',
+      cta: '立即打开',
+      priceTag: '云端同步',
+      priceSub: '免登录秒开',
       theme: 'warm',
       motif: 'politics',
     },
@@ -56,22 +56,22 @@ window.PYXCN_DATA = {
 
   sidebarCards: [
     {
-      id: 'sc-archive',
-      tag: '科目索引',
-      title: '期末资料归档',
-      sub: '数学 · 专业课 · 公共课 · 笔记',
-      actionType: 'category',
-      actionValue: 'all',
+      id: 'sc-scripts',
+      tag: '油猴脚本',
+      title: '实用脚本目录',
+      sub: '超星 DeepSeek · U校园防判0版',
+      actionType: 'url',
+      actionValue: '/scripts/',
       bg: 'linear-gradient(125deg, #1a1f2c 0%, #2c3547 58%, #3c485e 100%)',
       accent: '#7ED321',
     },
     {
-      id: 'sc-md',
-      tag: '阅读体验',
-      title: 'Markdown 笔记直读',
-      sub: '支持标题 / 表格 / 引用 / 列表排版',
+      id: 'sc-sixiu',
+      tag: '公共课',
+      title: '思想政治复习',
+      sub: '《思想道德与法治》材料分析题',
       actionType: 'post',
-      actionValue: 'site-welcome',
+      actionValue: 'sixiu-material-analysis-29',
       bg: 'linear-gradient(125deg, #0ea5e9 0%, #2563eb 100%)',
       accent: '#ffffff',
     },
@@ -120,14 +120,6 @@ window.PYXCN_DATA = {
       avatarBg: '#FF7D00',
       avatarText: '公',
     },
-    {
-      user: '排版说明',
-      date: '12月26日',
-      text: '详情阅读器支持 Markdown 表格、代码块、加粗高亮、引用块与列表。',
-      postId: 'study-method-review',
-      avatarBg: '#165DFF',
-      avatarText: 'M',
-    },
   ],
 
   posts: [
@@ -172,31 +164,6 @@ window.PYXCN_DATA = {
       tags: ['云记事本', '工具', '同步', 'note'],
       url: '/note/',
       markdown: '',
-    },
-    {
-      id: 'site-welcome',
-      title: '本站说明与复习资料归档指南（支持直接放 Markdown 文件）',
-      category: 'notes',
-      pinned: true,
-      date: '2026-12-26',
-      views: 0,
-      likes: 0,
-      summary: '本站用于个人学习与复习资料归档，界面清爽无广告。本文介绍如何把写好的 .md 笔记快速挂到对应科目下在线阅读。',
-      thumbStyle: { label: '说明', sub: 'GUIDE', color: '#7ED321', bgTint: '#F6FCEE', icon: 'doc' },
-      tags: ['公告', 'Markdown', '归档指南'],
-      markdown: `## 关于本站
-
-这是一个轻量、纯净、免登录的**个人复习资料站**，按 \`数学\`、\`专业课\`、\`公共课\`、\`笔记杂谈\` 四个分类组织，方便电脑与手机随时打开查阅。
-
-- **零广告零追踪**：没有弹窗、没有外部 CDN 依赖，国内网络直连秒开。
-- **日间 / 夜间模式**：点击右上角小太阳按钮，或按键盘 \`T\` 键即可切换护眼深色模式。
-- **快速搜索**：点击右上角放大镜，或按键盘 \`/\` / \`Ctrl+K\` 即可检索标题与正文关键词。
-
-## 如何新增一份复习资料（.md）
-
-1. 把你的 \`.md\` 文件放到 \`D:\\deepseek\\pyxcn-home\\posts\\\` 目录下。
-2. 打开 \`data.js\`，在 \`posts\` 数组里新增一条记录并填写 \`mdPath: './posts/你的文件名.md'\`。
-3. 刷新浏览器，点击文章标题就能直接按排版好的网页样式阅读。`,
     },
     {
       id: 'sixiu-material-analysis-29',

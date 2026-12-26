@@ -457,7 +457,7 @@
       if (aboutM) {
         aboutM.addEventListener('click', () => {
           $('mobileDrawer').classList.remove('open');
-          openPost('site-welcome');
+          openAboutModal();
         });
       }
     }
@@ -636,6 +636,7 @@
           const val = card.getAttribute('data-act-val');
           if (type === 'category') setCategory(val, true);
           else if (type === 'post') openPost(val);
+          else if (type === 'url') window.location.href = val;
           else if (type === 'theme') toggleTheme();
         });
       });
@@ -869,6 +870,32 @@
     else closeReader(false);
   }
 
+  function openAboutModal() {
+    const modal = $('readerModal');
+    const body = $('readerBody');
+    const crumb = $('readerCrumb');
+    if (!modal || !body) return;
+    crumb.textContent = '首页 / 关于本站';
+    body.innerHTML = `
+      <h1 class="reader-title" id="readerTitle">关于 ${escapeHtml(DATA.site.name)}</h1>
+      <div class="reader-meta">
+        <span>${escapeHtml(DATA.site.domain)}</span>
+        <span>零广告 · 零追踪 · 云端托管</span>
+      </div>
+      <article class="md-body">
+        <p>${escapeHtml(DATA.site.about)}</p>
+        <ul>
+          <li><strong>公共课复习</strong>：<a href="/public/politics/">思想道德与法治 · 材料分析题复习整理</a></li>
+          <li><strong>油猴脚本</strong>：<a href="/scripts/">脚本目录与一键安装</a></li>
+          <li><strong>在线云记事本</strong>：<a href="/note/">免登录多端同步传字</a></li>
+        </ul>
+        <p>快捷键：<code>/</code> 搜索 · <code>T</code> 切换深浅色 · <code>Esc</code> 关闭弹窗</p>
+      </article>`;
+    body.scrollTop = 0;
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
   /* ============ Init ============ */
   function init() {
     $('yearText').textContent = String(new Date().getFullYear());
@@ -906,8 +933,8 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
     $('themeBtn').addEventListener('click', toggleTheme);
-    $('aboutBtn').addEventListener('click', () => openPost('site-welcome'));
-    $('footerAboutBtn').addEventListener('click', () => openPost('site-welcome'));
+    $('aboutBtn').addEventListener('click', openAboutModal);
+    $('footerAboutBtn').addEventListener('click', openAboutModal);
     $('mobileMenuBtn').addEventListener('click', () => $('mobileDrawer').classList.toggle('open'));
 
     // Sidebar cloud notepad quick jump
