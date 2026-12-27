@@ -2002,6 +2002,7 @@
     }
 
     let diffHtml = '';
+    let isPurePartial = false;
     if (isMulti) {
       const ansArr = [...String(q.answer || '')];
       const pickArr = [...String(picked || '')];
@@ -2010,7 +2011,8 @@
       const parts = [];
       if (missed.length) parts.push(`<span>漏选：<b>${esc(missed.join('、'))}</b></span>`);
       if (extra.length) parts.push(`<span>错选：<b>${esc(extra.join('、'))}</b></span>`);
-      if (parts.length) diffHtml = `<div class="mcq-explain-diff">${parts.join(' · ')}</div>`;
+      isPurePartial = extra.length === 0 && missed.length > 0;
+      if (parts.length) diffHtml = `<div class="mcq-explain-diff${isPurePartial ? ' partial' : ''}">${parts.join(' · ')}</div>`;
     } else if (isTf) {
       diffHtml = `<div class="mcq-explain-diff">本题陈述为<b>${q.answer === '对' ? '正确' : '错误'}</b>表述，注意核对题干中的关键限定词。</div>`;
     } else {
@@ -2023,7 +2025,7 @@
     const hasNext = state.mcqIdx < state.mcqOrder.length - 1;
 
     return `
-      <section class="mcq-explain-box" aria-label="答案解析">
+      <section class="mcq-explain-box${isPurePartial ? ' is-partial' : ''}" aria-label="答案解析">
         <div class="mcq-explain-head">
           <b>答案解析</b>
           <span class="mcq-topic-tag">${esc(ch.code)} · ${esc(q.topic)}</span>
@@ -2215,6 +2217,7 @@
 
     let doneCnt = 0;
     let rightCnt = 0;
+    let partialCnt = 0;
     let wrongCnt = 0;
     state.mcqOrder.forEach((id) => {
       const p = state.mcqPicked[id];
@@ -2222,6 +2225,7 @@
       doneCnt += 1;
       const item = getMcqById(id);
       if (item && p === item.answer) rightCnt += 1;
+      else if (item && item.type === '多选题' && gradeMcqMultiStatus(item, p) === 'partial') partialCnt += 1;
       else wrongCnt += 1;
     });
     const acc = doneCnt ? Math.round((rightCnt / doneCnt) * 100) : 0;
@@ -2302,7 +2306,11 @@
       const item = getMcqById(id);
       const cls = ['mcq-grid-btn'];
       if (idx === state.mcqIdx) cls.push('is-cur');
-      if (p) cls.push(item && p === item.answer ? 'ok' : 'err');
+      if (p) {
+        if (item && p === item.answer) cls.push('ok');
+        else if (item && item.type === '多选题' && gradeMcqMultiStatus(item, p) === 'partial') cls.push('partial');
+        else cls.push('err');
+      }
       return `<button type="button" class="${cls.join(' ')}" data-mcq-jump="${idx}" aria-label="第 ${idx + 1} 题">${idx + 1}</button>`;
     }).join('');
 
@@ -2314,6 +2322,7 @@
         <div class="mcq-stats" aria-live="polite">
           <span>已做 <b>${doneCnt} / ${state.mcqOrder.length}</b></span>
           <span class="st-ok">对 <b>${rightCnt}</b></span>
+          <span class="st-part">漏选 <b>${partialCnt}</b></span>
           <span class="st-err">错 <b>${wrongCnt}</b></span>
           <span>正确率 <b>${acc}%</b></span>
         </div>
