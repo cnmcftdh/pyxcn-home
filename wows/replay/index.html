@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="WoWS 本地 .wowsreplay 录像解密与时间轴复盘：可拖动进度条查看走位、航向、航迹与炮击事件。" />
+  <link rel="canonical" href="https://pyxcn.dpdns.org/wows/replay/" />
+  <meta name="theme-color" content="#FFFFFF" id="themeColorMeta" />
+  <title>录像复盘 · WoWS | pyxcn</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/assets/pwa-icon.svg" />
+  <script>
+    (function(){try{var s=localStorage.getItem('pyxcn_theme'),d=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches,t=(s==='dark'||s==='light')?s:(d?'dark':'light');document.documentElement.dataset.theme=t;var m=document.getElementById('themeColorMeta');if(m)m.setAttribute('content',t==='dark'?'#1E1F22':'#FFFFFF');}catch(e){document.documentElement.dataset.theme='light';}})();
+  </script>
+  <style>
+    :root{--accent:#0284c7;--accent-soft:rgba(2,132,199,.12);--bg-canvas:#F3F6FA;--bg-card:#FFF;--bg-header:rgba(255,255,255,.92);--bg-subtle:#EDF1F7;--border:#E2E8F0;--border-strong:#CBD5E1;--text-1:#0F172A;--text-2:#475569;--text-3:#64748B;--shadow:0 2px 12px rgba(15,23,42,.05);color-scheme:light}
+    [data-theme="dark"]{--accent:#38bdf8;--accent-soft:rgba(56,189,248,.16);--bg-canvas:#0f172a;--bg-card:#1e293b;--bg-header:rgba(30,41,59,.92);--bg-subtle:#283548;--border:rgba(255,255,255,.09);--border-strong:rgba(255,255,255,.18);--text-1:rgba(255,255,255,.94);--text-2:rgba(255,255,255,.72);--text-3:rgba(255,255,255,.50);--shadow:0 2px 16px rgba(0,0,0,.35);color-scheme:dark}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html,body{width:100%;max-width:100%;overflow-x:clip}
+    body{font-family:"MiSans",Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg-canvas);color:var(--text-1);font-size:14px;line-height:1.5;min-height:100dvh;display:flex;flex-direction:column}
+    a{color:inherit;text-decoration:none}button,input,select{font-family:inherit;color:inherit}button{cursor:pointer}svg{display:block;flex-shrink:0}
+    .gh-header{position:sticky;top:0;z-index:50;height:52px;background:var(--bg-header);backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid var(--border)}
+    .header-inner{height:100%;max-width:1200px;margin:0 auto;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .header-left{display:flex;align-items:center;gap:12px}.header-right{display:flex;align-items:center;gap:6px}
+    .gh-logo{display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:17px}
+    .top-nav{display:flex;align-items:center;gap:2px}.top-nav a{padding:5px 9px;border-radius:7px;font-size:13px;font-weight:500;color:var(--text-2);white-space:nowrap}
+    .top-nav a:hover{background:var(--bg-subtle);color:var(--text-1)}.top-nav a.is-active{background:var(--accent-soft);color:var(--accent);font-weight:700}
+    .icon-btn{width:34px;height:34px;border-radius:50%;border:none;background:transparent;color:var(--text-2);display:grid;place-items:center}.icon-btn:hover{background:var(--bg-subtle)}
+    .sun-btn .icon-moon{display:none}[data-theme="dark"] .sun-btn .icon-sun{display:none}[data-theme="dark"] .sun-btn .icon-moon{display:block}
+    .wrap{flex:1;max-width:1200px;width:100%;margin:0 auto;padding:14px 14px 40px;display:flex;flex-direction:column;gap:14px}
+    .crumb{font-size:12.5px;color:var(--text-3);display:flex;gap:6px;flex-wrap:wrap}.crumb a:hover{color:var(--text-1)}
+    .card{padding:16px;border-radius:14px;background:var(--bg-card);border:1px solid var(--border);box-shadow:var(--shadow)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 10px;border-radius:7px;border:1px solid var(--border-strong);background:var(--bg-card);font-size:12px;font-weight:700;white-space:nowrap}
+    .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}[data-theme="dark"] .btn.primary{color:#0b1120}
+    .select{height:30px;padding:0 6px;border-radius:7px;border:1px solid var(--border-strong);background:var(--bg-canvas);font-size:12px}
+    .dropzone{border:2px dashed var(--border-strong);border-radius:14px;padding:28px 18px;text-align:center;background:var(--bg-canvas);cursor:pointer;transition:.15s}
+    .dropzone:hover,.dropzone.drag{border-color:var(--accent);background:var(--accent-soft)}
+    .dropzone h1{font-size:17px;font-weight:800;margin-bottom:4px}.dropzone p{font-size:12.5px;color:var(--text-3)}
+    .replay-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.9fr);gap:14px;align-items:start}
+    .minimap-wrap{position:relative;width:100%;aspect-ratio:1/1;max-width:580px;margin:0 auto;border-radius:12px;overflow:hidden;border:1px solid var(--border-strong);background:#0b2540}
+    .minimap-wrap canvas{width:100%;height:100%;display:block;cursor:crosshair}
+    .timeline-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg-canvas);border:1px solid var(--border)}
+    .timeline-bar input[type="range"]{flex:1;min-width:140px;accent-color:var(--accent)}
+    .time-readout{font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:700;min-width:96px;text-align:center}
+    .roster-list{display:flex;flex-direction:column;gap:6px;max-height:460px;overflow-y:auto}
+    .roster-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:9px;background:var(--bg-canvas);border:1px solid var(--border);cursor:pointer;font-size:12.5px}
+    .roster-item:hover,.roster-item.selected{border-color:var(--accent);background:var(--accent-soft)}
+    .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}.dot.self{background:#facc15}.dot.ally{background:#22c55e}.dot.enemy{background:#ef4444}
+    .roster-main{flex:1;min-width:0}.roster-name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.roster-sub{font-size:11.5px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .selected-box{padding:10px 12px;border-radius:10px;background:var(--accent-soft);border:1px solid rgba(2,132,199,.25);font-size:12.5px;margin-bottom:10px}
+    .toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:rgba(15,23,42,.92);color:#fff;padding:8px 16px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:200}.toast.visible{opacity:1;transform:translateX(-50%) translateY(0)}
+    @media (max-width:860px){.replay-layout{grid-template-columns:1fr}}
+    @media (max-width:720px){.top-nav{display:none}}
+  </style>
+</head>
+<body>
+  <header class="gh-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a class="gh-logo" href="/"><svg viewBox="0 0 40 40" width="26" height="26"><circle cx="20" cy="20" r="18" fill="#FF9A2E" stroke="#1D2129" stroke-width="2"/><path d="M20 2 A18 18 0 0 1 38 20 L20 20 Z" fill="#7ED321" opacity="0.9"/><line x1="7" y1="7" x2="33" y2="33" stroke="#1D2129" stroke-width="2"/><circle cx="20" cy="20" r="18" fill="none" stroke="#1D2129" stroke-width="2"/></svg><span>pyxcn</span></a>
+        <nav class="top-nav"><a href="/">首页</a><a href="/mc/">Minecraft</a><a href="/wows/">WoWS</a><a href="/wows/stats/">查水表</a><a href="/wows/replay/" class="is-active">录像复盘</a><a href="/wows/ships/">舰船图鉴</a><a href="/drop/">Drop</a></nav>
+      </div>
+      <div class="header-right">
+        <button type="button" class="icon-btn sun-btn" id="themeBtn" aria-label="切换主题">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"></circle><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="5"></line><line x1="12" y1="19" x2="12" y2="22"></line><line x1="2" y1="12" x2="5" y2="12"></line><line x1="19" y1="12" x2="22" y2="12"></line><line x1="4.9" y1="4.9" x2="7.1" y2="7.1"></line><line x1="16.9" y1="16.9" x2="19.1" y2="19.1"></line><line x1="4.9" y1="19.1" x2="7.1" y2="16.9"></line><line x1="16.9" y1="7.1" x2="19.1" y2="4.9"></line></g></svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav class="crumb"><a href="/">首页</a><span>/</span><a href="/wows/">WoWS</a><span>/</span><b>录像复盘</b></nav>
+    <div class="card">
+      <input type="file" id="replayInput" accept=".wowsreplay" hidden />
+      <div class="dropzone" id="replayDropzone">
+        <h1>拖入本地 .wowsreplay 录像文件，或点击选择</h1>
+        <p>纯浏览器本地 Blowfish 解密 + zlib 解压（零上传），内置反和谐舰名，支持拖动进度条复盘走位、航向、航迹与炮击事件</p>
+      </div>
+    </div>
+    <div id="replayWorkspace" style="display:none;flex-direction:column;gap:14px">
+      <div class="card" id="replayMetaBar" style="font-size:13px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"></div>
+      <div class="replay-layout">
+        <div class="card">
+          <div class="minimap-wrap"><canvas id="minimapCanvas"></canvas></div>
+          <div class="timeline-bar">
+            <button type="button" class="btn primary" id="playPauseBtn">播放</button>
+            <input type="range" id="timeSlider" min="0" max="100" step="0.5" value="0" />
+            <span class="time-readout" id="timeReadout">00:00 / 00:00</span>
+            <select class="select" id="speedSel"><option value="1">1x</option><option value="2">2x</option><option value="5" selected>5x</option><option value="10">10x</option><option value="20">20x</option></select>
+          </div>
+          <div style="font-size:12px;color:var(--text-3);margin-top:8px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+            <span>● 黄=自己</span><span>● 绿=友军</span><span>● 红=敌军</span><span>○ 橙=炮击事件</span>
+            <label style="display:inline-flex;align-items:center;gap:4px"><input type="checkbox" id="trailToggle" checked /> 轨迹</label>
+            <label style="display:inline-flex;align-items:center;gap:4px"><input type="checkbox" id="shotToggle" checked /> 炮击</label>
+          </div>
+        </div>
+        <div class="card">
+          <div id="selectedShipBox" class="selected-box" style="display:none"></div>
+          <div style="font-weight:800;margin-bottom:8px;font-size:14px">参战实体 & 阵容（点击聚焦）</div>
+          <div class="roster-list" id="rosterList"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div class="toast" id="toast"></div>
+  <script src="../replay-engine.js?v=20261226q"></script>
+  <script>
+    (function(){
+      'use strict';
+      document.getElementById('themeBtn').addEventListener('click',function(){var n=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=n;var m=document.getElementById('themeColorMeta');if(m)m.setAttribute('content',n==='dark'?'#1E1F22':'#FFFFFF');try{localStorage.setItem('pyxcn_theme',n);}catch(_){}});
+      var toastEl=document.getElementById('toast'),tt;
+      function toast(m){toastEl.textContent=m;toastEl.classList.add('visible');clearTimeout(tt);tt=setTimeout(function(){toastEl.classList.remove('visible');},2200);}
+      function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+      function fmtClock(sec){sec=Math.max(0,Math.floor(sec||0));return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');}
+
+      var shipById=new Map();
+      var replayData=null,curT=0,playing=false,rafId=null,lastTs=0,selectedEid=null;
+      fetch('../data/ships.json?v=20261226q').then(function(r){return r.json();}).then(function(arr){
+        arr.forEach(function(s){shipById.set(Number(s.id),s);});
+        if(replayData){renderRoster();drawMinimap();}
+      }).catch(function(){});
+
+      var dropzone=document.getElementById('replayDropzone'),fileInput=document.getElementById('replayInput');
+      var workspace=document.getElementById('replayWorkspace'),canvas=document.getElementById('minimapCanvas'),ctx=canvas.getContext('2d');
+      var slider=document.getElementById('timeSlider'),timeOut=document.getElementById('timeReadout'),ppBtn=document.getElementById('playPauseBtn');
+      var speedSel=document.getElementById('speedSel'),trailToggle=document.getElementById('trailToggle'),shotToggle=document.getElementById('shotToggle');
+      var rosterList=document.getElementById('rosterList'),selBox=document.getElementById('selectedShipBox');
+
+      function worldToGrid(x,z,b){var nx=(x-b.minX)/(b.maxX-b.minX),nz=1-(z-b.minZ)/(b.maxZ-b.minZ);return String.fromCharCode(65+Math.max(0,Math.min(9,Math.floor(nz*10))))+Math.max(1,Math.min(10,Math.floor(nx*10)+1));}
+      function sampleAt(ent,t){var s=ent.samples;if(!s.length||t<ent.firstT-.5||t>ent.lastT+1.5)return null;var lo=0,hi=s.length-1;while(lo<hi){var mid=(lo+hi+1)>>1;if(s[mid][0]<=t)lo=mid;else hi=mid-1;}var a=s[lo],b=s[Math.min(lo+1,s.length-1)];if(b[0]===a[0]||t<=a[0])return{x:a[1],z:a[2],yaw:a[3]};var k=Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0])));return{x:a[1]+(b[1]-a[1])*k,z:a[2]+(b[2]-a[2])*k,yaw:a[3]};}
+
+      function drawMinimap(){
+        if(!replayData)return;
+        var dpr=Math.min(window.devicePixelRatio||1,2),size=Math.max(200,Math.floor(canvas.clientWidth*dpr));
+        if(canvas.width!==size||canvas.height!==size){canvas.width=size;canvas.height=size;}
+        var b=replayData.bounds,pad=22*dpr,mapS=size-pad*2;
+        function toPx(x,z){return[pad+((x-b.minX)/(b.maxX-b.minX))*mapS,pad+(1-(z-b.minZ)/(b.maxZ-b.minZ))*mapS];}
+        ctx.fillStyle='#0c233a';ctx.fillRect(0,0,size,size);
+        ctx.strokeStyle='rgba(148,197,255,.16)';ctx.lineWidth=Math.max(1,dpr*.8);
+        ctx.font='bold '+Math.round(10.5*dpr)+'px ui-monospace,Menlo,monospace';ctx.fillStyle='rgba(191,219,254,.65)';ctx.textAlign='center';ctx.textBaseline='middle';
+        for(var i=0;i<=10;i++){var p=pad+(mapS/10)*i;ctx.beginPath();ctx.moveTo(p,pad);ctx.lineTo(p,pad+mapS);ctx.stroke();ctx.beginPath();ctx.moveTo(pad,p);ctx.lineTo(pad+mapS,p);ctx.stroke();if(i<10){ctx.fillText(String(i+1),pad+(mapS/10)*(i+.5),pad*.5);ctx.fillText(String.fromCharCode(65+i),pad*.48,pad+(mapS/10)*(i+.5));}}
+        if(shotToggle.checked&&replayData.events.length){
+          for(var ei=0;ei<replayData.events.length;ei++){var ev=replayData.events[ei],age=curT-ev.t;if(age>=0&&age<=8){var ep=toPx(ev.x,ev.z);ctx.strokeStyle='rgba(251,146,60,'+Math.max(.15,1-age/8).toFixed(2)+')';ctx.lineWidth=2*dpr;ctx.beginPath();ctx.arc(ep[0],ep[1],(3+age*1.4)*dpr,0,Math.PI*2);ctx.stroke();}}
+        }
+        if(trailToggle.checked){
+          replayData.entities.forEach(function(ent){if(ent.samples.length<2)return;ctx.strokeStyle=ent.eid===selectedEid?'#38bdf8':(ent.isPlayer?'rgba(250,204,21,.55)':ent.relation===1?'rgba(34,197,94,.38)':'rgba(239,68,68,.32)');ctx.lineWidth=(ent.eid===selectedEid?2.4:1.3)*dpr;ctx.beginPath();var st=false;for(var k=0;k<ent.samples.length;k++){var pt=ent.samples[k];if(pt[0]>curT)break;var pp=toPx(pt[1],pt[2]);if(!st){ctx.moveTo(pp[0],pp[1]);st=true;}else ctx.lineTo(pp[0],pp[1]);}if(st)ctx.stroke();});
+        }
+        var selInfo=null;
+        replayData.entities.forEach(function(ent){
+          var st=sampleAt(ent,curT);if(!st)return;
+          var pos=toPx(st.x,st.z),r=(ent.isPlayer||ent.eid===selectedEid?7:5.2)*dpr;
+          ctx.save();ctx.translate(pos[0],pos[1]);
+          if(ent.eid===selectedEid){ctx.strokeStyle='#38bdf8';ctx.lineWidth=2.2*dpr;ctx.beginPath();ctx.arc(0,0,r+4*dpr,0,Math.PI*2);ctx.stroke();}
+          ctx.rotate(-st.yaw);ctx.fillStyle=ent.isPlayer?'#facc15':(ent.relation===1?'#22c55e':'#ef4444');ctx.strokeStyle='#0b1120';ctx.lineWidth=1.2*dpr;
+          ctx.beginPath();ctx.moveTo(0,-r*1.4);ctx.lineTo(r*.9,r);ctx.lineTo(0,r*.55);ctx.lineTo(-r*.9,r);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+          if(ent.isKnown||ent.eid===selectedEid){var m=ent.shipId?shipById.get(ent.shipId):null;var lbl=m?m.name:ent.name.slice(0,8);ctx.fillStyle='#f8fafc';ctx.font='bold '+Math.round(9.5*dpr)+'px sans-serif';ctx.fillText(lbl,pos[0],pos[1]-r-6*dpr);}
+          if(ent.eid===selectedEid)selInfo={ent:ent,st:st};
+        });
+        timeOut.textContent=fmtClock(curT)+' / '+fmtClock(replayData.duration);
+        if(selInfo){var meta=selInfo.ent.shipId?shipById.get(selInfo.ent.shipId):null;selBox.style.display='block';selBox.innerHTML='<b>'+esc(selInfo.ent.name)+'</b> '+(meta?('· T'+meta.tier+' '+esc(meta.name)):'')+'<br/>格位：<b>'+worldToGrid(selInfo.st.x,selInfo.st.z,b)+'</b> · 坐标：('+selInfo.st.x.toFixed(1)+', '+selInfo.st.z.toFixed(1)+') · 航向：'+Math.round(((selInfo.st.yaw*180/Math.PI)+360)%360)+'°<br/>航程：'+selInfo.ent.dist+(meta&&meta.hp?(' · HP '+meta.hp+' / 航速 '+meta.spd+' 节'):'');}
+      }
+      function renderRoster(){
+        rosterList.innerHTML=replayData.entities.map(function(ent){
+          var dot=ent.isPlayer?'self':(ent.relation===1?'ally':'enemy');
+          var m=ent.shipId?shipById.get(ent.shipId):null;
+          var sub=m?('T'+m.tier+' '+m.name):('出现 '+fmtClock(ent.firstT)+'–'+fmtClock(ent.lastT));
+          var canQ=ent.isKnown&&ent.name&&!ent.name.startsWith('IDS_OP_');
+          return '<div class="roster-item'+(ent.eid===selectedEid?' selected':'')+'" data-eid="'+ent.eid+'"><span class="dot '+dot+'"></span><div class="roster-main"><div class="roster-name">'+esc(ent.name)+'</div><div class="roster-sub">'+esc(sub)+' · '+ent.samples.length+' 帧</div></div>'+(canQ?'<a class="btn" href="/wows/stats/?q='+encodeURIComponent(ent.name)+'">查水表</a>':'')+'</div>';
+        }).join('');
+      }
+      function stepLoop(ts){if(!playing||!replayData)return;if(!lastTs)lastTs=ts;curT+=((ts-lastTs)/1000)*(Number(speedSel.value)||5);lastTs=ts;if(curT>=replayData.duration){curT=replayData.duration;playing=false;ppBtn.textContent='播放';}slider.value=String(curT);drawMinimap();if(playing)rafId=requestAnimationFrame(stepLoop);}
+      function loadFile(file){
+        if(!file)return;
+        dropzone.querySelector('h1').textContent='正在本地解密 '+file.name+' …';
+        file.arrayBuffer().then(function(buf){return window.WowsReplayEngine.parseReplay(buf);}).then(function(res){
+          replayData=res;curT=0;playing=false;ppBtn.textContent='播放';slider.max=String(Math.ceil(res.duration));slider.value='0';
+          selectedEid=(res.entities.find(function(e){return e.isPlayer;})||res.entities[0]||{}).eid||null;
+          dropzone.querySelector('h1').textContent='已加载：'+file.name+'（可拖入新录像切换）';
+          document.getElementById('replayMetaBar').innerHTML='<span><b>地图：</b>'+esc(res.meta.mapDisplayName||res.meta.mapName||'-')+'</span><span><b>版本：</b>'+esc(res.meta.clientVersionFromExe||'-')+'</span><span><b>时长：</b>'+fmtClock(res.duration)+'</span><span><b>实体：</b>'+res.entities.length+' · <b>坐标包：</b>'+res.posPackets.toLocaleString()+' · <b>炮击事件：</b>'+res.events.length+'</span>';
+          workspace.style.display='flex';renderRoster();drawMinimap();toast('录像解析完成');
+        }).catch(function(err){dropzone.querySelector('h1').textContent='解析失败：'+(err&&err.message||'未知错误');});
+      }
+      dropzone.addEventListener('click',function(){fileInput.click();});
+      fileInput.addEventListener('change',function(){loadFile(fileInput.files[0]);});
+      dropzone.addEventListener('dragover',function(e){e.preventDefault();dropzone.classList.add('drag');});
+      dropzone.addEventListener('dragleave',function(){dropzone.classList.remove('drag');});
+      dropzone.addEventListener('drop',function(e){e.preventDefault();dropzone.classList.remove('drag');if(e.dataTransfer&&e.dataTransfer.files[0])loadFile(e.dataTransfer.files[0]);});
+      slider.addEventListener('input',function(){curT=Number(slider.value)||0;drawMinimap();});
+      ppBtn.addEventListener('click',function(){if(!replayData)return;playing=!playing;ppBtn.textContent=playing?'暂停':'播放';if(playing){if(curT>=replayData.duration)curT=0;lastTs=0;rafId=requestAnimationFrame(stepLoop);}else if(rafId)cancelAnimationFrame(rafId);});
+      trailToggle.addEventListener('change',drawMinimap);shotToggle.addEventListener('change',drawMinimap);
+      rosterList.addEventListener('click',function(e){if(e.target.closest('a'))return;var r=e.target.closest('.roster-item[data-eid]');if(r){selectedEid=Number(r.getAttribute('data-eid'));renderRoster();drawMinimap();}});
+      window.addEventListener('resize',drawMinimap);
+      if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
+    })();
+  </script>
+  <script src="/cmdk.js?v=20261226q" defer></script>
+</body>
+</html>

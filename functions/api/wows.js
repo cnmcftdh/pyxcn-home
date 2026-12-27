@@ -16,25 +16,26 @@ function safeDiv(a, b, mult = 1, digits = 2) {
   return Math.round(v * f) / f;
 }
 
-function summarizePvp(pvp) {
-  if (!pvp || typeof pvp !== 'object') return null;
-  const battles = Number(pvp.battles_count) || 0;
-  const wins = Number(pvp.wins) || 0;
-  const survived = Number(pvp.survived_battles) || 0;
-  const frags = Number(pvp.frags) || 0;
-  const dmg = Number(pvp.damage_dealt) || 0;
-  const exp = Number(pvp.original_exp) || Number(pvp.exp) || 0;
-  const shots = Number(pvp.shots_by_main) || 0;
-  const hits = Number(pvp.hits_by_main) || 0;
+function summarizeStats(st) {
+  if (!st || typeof st !== 'object') return null;
+  const battles = Number(st.battles_count) || 0;
+  if (battles <= 0) return null;
+  const wins = Number(st.wins) || 0;
+  const survived = Number(st.survived_battles) || 0;
+  const frags = Number(st.frags) || 0;
+  const dmg = Number(st.damage_dealt) || 0;
+  const exp = Number(st.original_exp) || Number(st.exp) || 0;
+  const shots = Number(st.shots_by_main) || 0;
+  const hits = Number(st.hits_by_main) || 0;
   const deaths = Math.max(1, battles - survived);
-  const planes = Number(pvp.planes_killed) || 0;
-  const spotDmg = Number(pvp.scouting_damage) || 0;
-  const potDmg = Number(pvp.art_agro) || 0;
+  const planes = Number(st.planes_killed) || 0;
+  const spotDmg = Number(st.scouting_damage) || 0;
+  const potDmg = Number(st.art_agro) || 0;
 
   return {
     battles,
     wins,
-    losses: Number(pvp.losses) || 0,
+    losses: Number(st.losses) || 0,
     winRate: safeDiv(wins, battles, 100, 2),
     surviveRate: safeDiv(survived, battles, 100, 2),
     avgDmg: safeDiv(dmg, battles, 1, 0),
@@ -45,11 +46,26 @@ function summarizePvp(pvp) {
     avgSpotDmg: safeDiv(spotDmg, battles, 1, 0),
     avgPotDmg: safeDiv(potDmg, battles, 1, 0),
     avgPlanes: safeDiv(planes, battles, 1, 2),
-    maxDmg: Number(pvp.max_damage_dealt) || 0,
-    maxFrags: Number(pvp.max_frags) || 0,
-    maxExp: Number(pvp.max_exp) || 0,
-    maxPlanes: Number(pvp.max_planes_killed) || 0,
+    maxDmg: Number(st.max_damage_dealt) || 0,
+    maxFrags: Number(st.max_frags) || 0,
+    maxExp: Number(st.max_exp) || 0,
+    maxPlanes: Number(st.max_planes_killed) || 0,
   };
+}
+
+function parseModeShips(json, id, fieldKey) {
+  const out = [];
+  const shipMap = json && json.data && json.data[id] && json.data[id].statistics;
+  if (!shipMap || typeof shipMap !== 'object') return out;
+  for (const [shipId, entry] of Object.entries(shipMap)) {
+    const modeObj = entry && entry[fieldKey];
+    const s = summarizeStats(modeObj);
+    if (s && s.battles > 0) {
+      out.push({ shipId: Number(shipId), ...s });
+    }
+  }
+  out.sort((a, b) => b.battles - a.battles);
+  return out.slice(0, 250);
 }
 
 export async function onRequestGet({ request }) {
@@ -92,9 +108,11 @@ export async function onRequestGet({ request }) {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
         'Accept': 'application/json',
       };
-      const [accResp, shipsResp] = await Promise.all([
+      const [accResp, pvpResp, pveResp, rankResp] = await Promise.all([
         fetch(`${VORTEX_BASE}/accounts/${id}/`, { headers: hdr }),
         fetch(`${VORTEX_BASE}/accounts/${id}/ships/pvp/`, { headers: hdr }),
+        fetch(`${VORTEX_BASE}/accounts/${id}/ships/pve/`, { headers: hdr }),
+        fetch(`${VORTEX_BASE}/accounts/${id}/ships/rank_solo/`, { headers: hdr }),
       ]);
       if (!accResp.ok) {
         return jsonResponse({ ok: false, error: 'UPSTREAM_ERROR', message: `国服战绩接口返回 ${accResp.status}` }, 502);
@@ -105,24 +123,29 @@ export async function onRequestGet({ request }) {
         return jsonResponse({ ok: false, error: 'NOT_FOUND', message: '未找到该玩家数据' }, 404);
       }
       if (acc.hidden_profile) {
-        return jsonResponse({ ok: true, id, name: acc.name || '', hidden: true, overall: null, ships: [] }, 200, 60);
+        return jsonResponse({
+          ok: true, id, name: acc.name || '', hidden: true,
+          overall: { pvp: null, pve: null, rank: null },
+          shipsByMode: { pvp: [], pve: [], rank: [] },
+          ships: [],
+        }, 200, 60);
       }
-      const overall = summarizePvp(acc.statistics && acc.statistics.pvp);
-      const ships = [];
-      if (shipsResp.ok) {
-        const shipsJson = await shipsResp.json();
-        const shipMap = shipsJson && shipsJson.data && shipsJson.data[id] && shipsJson.data[id].statistics;
-        if (shipMap && typeof shipMap === 'object') {
-          for (const [shipId, entry] of Object.entries(shipMap)) {
-            const pvp = entry && entry.pvp;
-            const s = summarizePvp(pvp);
-            if (s && s.battles > 0) {
-              ships.push({ shipId: Number(shipId), ...s });
-            }
-          }
-          ships.sort((a, b) => b.battles - a.battles);
-        }
-      }
+      const statsAll = acc.statistics || {};
+      const overall = {
+        pvp: summarizeStats(statsAll.pvp),
+        pve: summarizeStats(statsAll.pve),
+        rank: summarizeStats(statsAll.rank_solo),
+      };
+      const [pvpJson, pveJson, rankJson] = await Promise.all([
+        pvpResp.ok ? pvpResp.json().catch(() => null) : Promise.resolve(null),
+        pveResp.ok ? pveResp.json().catch(() => null) : Promise.resolve(null),
+        rankResp.ok ? rankResp.json().catch(() => null) : Promise.resolve(null),
+      ]);
+      const shipsByMode = {
+        pvp: parseModeShips(pvpJson, id, 'pvp'),
+        pve: parseModeShips(pveJson, id, 'pve'),
+        rank: parseModeShips(rankJson, id, 'rank_solo'),
+      };
       return jsonResponse({
         ok: true,
         id,
@@ -130,7 +153,8 @@ export async function onRequestGet({ request }) {
         hidden: false,
         dogTag: acc.dog_tag || null,
         overall,
-        ships: ships.slice(0, 200),
+        shipsByMode,
+        ships: shipsByMode.pvp,
       }, 200, 120);
     }
 

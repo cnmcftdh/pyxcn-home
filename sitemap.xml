@@ -48,9 +48,34 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://pyxcn.dpdns.org/mc/world/jimei/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://pyxcn.dpdns.org/mc/world/xm2z/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://pyxcn.dpdns.org/wows/</loc>
     <lastmod>2026-12-27</lastmod>
     <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://pyxcn.dpdns.org/wows/stats/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://pyxcn.dpdns.org/wows/replay/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://pyxcn.dpdns.org/wows/ships/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://pyxcn.dpdns.org/play/</loc>
