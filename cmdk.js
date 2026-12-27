@@ -3,7 +3,7 @@
   'use strict';
   if (window.PYXCN_CMDK) return;
 
-  var DATA_VER = '20261226r';
+  var DATA_VER = '20261227e';
   var THEME_KEY = 'pyxcn_theme';
 
   // ---------------- Safe Recursive-Descent Math Evaluator (NO eval/Function) ----------------
@@ -227,11 +227,11 @@
   var dataLoading = false;
   function ensureDatasets() {
     if (dataLoading) return;
-    if (window.PYXCN_DATA && window.SIXIU_DATA) return;
+    if (window.PYXCN_DATA) return;
     dataLoading = true;
     Promise.all([
       loadScriptOnce('/data.js?v=' + DATA_VER, function () { return Boolean(window.PYXCN_DATA); }),
-      loadScriptOnce('/sixiu-data.js?v=' + DATA_VER, function () { return Boolean(window.SIXIU_DATA); }),
+      // 考试已结束，暂不加载思政题库: loadScriptOnce('/sixiu-data.js?v=' + DATA_VER, function () { return Boolean(window.SIXIU_DATA); }),
     ]).then(function () {
       dataLoading = false;
       if (isOpen) renderList();
@@ -252,7 +252,7 @@
     { title: '2FA 动态验证码', sub: 'TOTP 30 秒本地计算，密钥不上传', badge: '工具', url: '/2fa/', kw: '2fa totp 验证码 令牌' },
     { title: '2048 小游戏', sub: '本地自动存档 + 全站排行榜', badge: '游戏', url: '/play/', kw: '2048 play 游戏' },
     { title: '油猴脚本目录', sub: '超星 DeepSeek 版 · U校园防判0版', badge: '脚本', url: '/scripts/', kw: 'scripts 油猴 脚本' },
-    { title: '《思想道德与法治》复习专题', sub: '29 道材料分析题精读与遮挡自测', badge: '公共课', url: '/public/politics/', kw: '政治 思政 思修 politics' },
+    // 考试已结束，暂隐藏快捷入口: { title: '《思想道德与法治》复习专题', sub: '29 道材料分析题精读与遮挡自测', badge: '公共课', url: '/public/politics/', kw: '政治 思政 思修 politics' },
     { title: '赛博博物馆展品——孟子涵', sub: '相关材料汇编与图片预览', badge: '文章', url: '/articles/cyber-museum-zihan-meng/', kw: '文章 孟子涵 赛博博物馆' },
   ];
 
@@ -470,21 +470,21 @@
       if (scriptItems.length) groups.push({ label: '油猴脚本', items: scriptItems });
     }
 
-    // 5. Politics 29 questions
-    if (window.SIXIU_DATA && Array.isArray(window.SIXIU_DATA.questions) && q) {
-      var qItems = window.SIXIU_DATA.questions.filter(function (item) {
-        var hay = (item.title + ' ' + item.caseShort + ' ' + item.summaryPoint + ' ' + (item.keywords || []).join(' ') + ' ' + item.prompt).toLowerCase();
-        return hay.indexOf(ql) !== -1;
-      }).slice(0, 8).map(function (item) {
-        return {
-          title: '第 ' + item.id + ' 题 · ' + item.title,
-          sub: item.summaryPoint + '（' + item.caseShort + '）',
-          badge: '考点',
-          action: function () { window.location.href = '/public/politics/#q=' + item.id; },
-        };
-      });
-      if (qItems.length) groups.push({ label: '思政材料分析题（29 题）', items: qItems });
-    }
+    // 5. Politics questions (考试已结束，暂时隐藏快捷搜索入口，保留代码)
+    // if (window.SIXIU_DATA && Array.isArray(window.SIXIU_DATA.questions) && q) {
+    //   var qItems = window.SIXIU_DATA.questions.filter(function (item) {
+    //     var hay = (item.title + ' ' + item.caseShort + ' ' + item.summaryPoint + ' ' + (item.keywords || []).join(' ') + ' ' + item.prompt).toLowerCase();
+    //     return hay.indexOf(ql) !== -1;
+    //   }).slice(0, 8).map(function (item) {
+    //     return {
+    //       title: '第 ' + item.id + ' 题 · ' + item.title,
+    //       sub: item.summaryPoint + '（' + item.caseShort + '）',
+    //       badge: '考点',
+    //       action: function () { window.location.href = '/public/politics/#q=' + item.id; },
+    //     };
+    //   });
+    //   if (qItems.length) groups.push({ label: '思政材料分析题（29 题）', items: qItems });
+    // }
 
     return groups;
   }
