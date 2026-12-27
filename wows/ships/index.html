@@ -372,8 +372,8 @@
       }
       return null;
     }
-    function getHeDiv(s){
-      var cal = (s.arty && s.arty.cal) || 0;
+    function getHeDiv(s, calArg){
+      var cal = calArg || (s.arty && s.arty.cal) || 0;
       if (!cal) return 6;
       if (s.nation === 'germany' && (s.type === 'Battleship' || s.type === 'Cruiser')) return 4;
       if (s.nation === 'uk' && s.type === 'Battleship' && cal >= 300) return 4;
@@ -382,27 +382,27 @@
     }
 
     function calcShipStats(s, ex, fState, fData){
-      var a = s.arty || {};
+      var a = (s.arty && s.arty.cal) ? s.arty : ((ex && ex.arty) || s.arty || {});
       var barrels = parseBarrelCount(a.slots);
-      var cal = Number(a.cal) || 0;
-      var hp = Number(s.hp) || 0;
+      var cal = Number(a.cal || (ex && ex.cal) || 0);
+      var hp = Number(s.hp || (ex && ex.hp) || 0);
       var rld = Number(a.rld) || 0;
-      var rng = Number(a.rng) || 0;
+      var rng = Number(a.rng || (ex && ex.main) || 0);
       var rot = Number(a.rot) || 0;
       var disp = Number(a.disp) || 0;
       var ap = Number(a.ap) || 0;
       var he = Number(a.he) || 0;
       var sap = Number(a.sap) || 0;
-      var spd = Number(s.spd) || 0;
-      var rud = Number(s.rud) || 0;
-      var turn = Number(s.turn) || 0;
-      var detSea = Number(s.detSea) || 0;
-      var detAir = Number(s.detAir) || 0;
+      var spd = Number(s.spd || (ex && ex.spd) || 0);
+      var rud = Number(s.rud || (ex && ex.rud) || 0);
+      var turn = Number(s.turn || (ex && ex.turn) || 0);
+      var detSea = Number(s.detSea || (ex && ex.det) || 0);
+      var detAir = Number(s.detAir || (ex && ex.detAir) || 0);
       var sec = (ex && ex.sec) ? Number(ex.sec) : 0;
       var aaFar = (ex && ex.aa && ex.aa.far) ? Number(ex.aa.far.dps || 0) : 0;
       var aaMed = (ex && ex.aa && ex.aa.medium) ? Number(ex.aa.medium.dps || 0) : 0;
       var aaNear = (ex && ex.aa && ex.aa.near) ? Number(ex.aa.near.dps || 0) : 0;
-      var heDiv = getHeDiv(s);
+      var heDiv = getHeDiv(s, cal);
 
       // Apply fitting multipliers
       var hpAdd = 0, rldMul = 1, rngMul = 1, rotMul = 1, dispMul = 1;
@@ -702,8 +702,8 @@
                 '<div class="srow"><span>反潜空袭</span><b>'+esc(aswStr)+'</b></div>' +
               '</div>' +
               '<div class="stat-card"><h3>主炮火力</h3>' +
-                '<div class="srow"><span>炮塔 / 管数</span><b>'+esc((s.arty&&s.arty.slots?String(s.arty.slots).replace(/\t+/g,' + '):'—'))+'（'+cur.barrels+'管）</b></div>' +
-                '<div class="srow"><span>口径 / AP碾压</span><b>'+cur.cal+' mm / '+cur.overmatch+' mm</b></div>' +
+                '<div class="srow"><span>炮塔 / 管数</span><b>'+(function(){ var sl=(s.arty&&s.arty.slots)||(ex.arty&&ex.arty.slots); return sl ? esc(String(sl).replace(/\t+/g,' + '))+'（'+cur.barrels+'管）' : '—'; })()+'</b></div>' +
+                '<div class="srow"><span>口径 / AP碾压</span><b>'+(cur.cal ? (cur.cal+' mm / '+cur.overmatch+' mm') : '—')+'</b></div>' +
                 '<div class="srow"><span>HE穿深</span><b>'+fmtDelta(base.hePen, cur.hePen, false, ' mm')+'</b></div>' +
                 '<div class="srow"><span>装填时间</span><b>'+fmtDelta(base.rld, cur.rld, true, ' s')+'</b></div>' +
                 '<div class="srow"><span>AP DPM</span><b>'+fmtDelta(base.apDpm, cur.apDpm, false, '')+'</b></div>' +
@@ -721,7 +721,7 @@
               '<div class="stat-card"><h3>机动与隐蔽</h3>' +
                 '<div class="srow"><span>最高航速</span><b>'+fmtDelta(base.spd, cur.spd, false, ' 节')+'</b></div>' +
                 '<div class="srow"><span>转舵时间</span><b>'+fmtDelta(base.rud, cur.rud, true, ' s')+'</b></div>' +
-                '<div class="srow"><span>回转半径</span><b>'+fmtNum(cur.turn)+' m</b></div>' +
+                '<div class="srow"><span>回转半径</span><b>'+(cur.turn ? (fmtNum(cur.turn)+' m') : '—')+'</b></div>' +
                 '<div class="srow"><span>对海隐蔽</span><b>'+fmtDelta(base.detSea, cur.detSea, true, ' km')+'</b></div>' +
                 '<div class="srow"><span>对空隐蔽</span><b>'+fmtDelta(base.detAir, cur.detAir, true, ' km')+'</b></div>' +
               '</div>' +
@@ -874,7 +874,7 @@
     // Load all 4 local static catalogs in parallel
     Promise.all([
       fetch('../data/ships.json?v=20261226r').then(function(r){ return r.json(); }),
-      fetch('../data/ships-extra.json?v=20261227s').then(function(r){ return r.json(); }).catch(function(){ return {}; }),
+      fetch('../data/ships-extra.json?v=20261227t').then(function(r){ return r.json(); }).catch(function(){ return {}; }),
       fetch('../data/silhouettes.json?v=20261227n').then(function(r){ return r.json(); }).catch(function(){ return null; }),
       fetch('../data/fitting-data.json?v=20261227s').then(function(r){ return r.json(); }).catch(function(){ return null; }),
     ]).then(function(res){
