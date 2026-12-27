@@ -3,8 +3,15 @@
   'use strict';
   if (window.PYXCN_CMDK) return;
 
-  var DATA_VER = '20261227h';
+  var DATA_VER = '20261227r';
   var THEME_KEY = 'pyxcn_theme';
+  var DEFAULT_DISABLED = { 'tools-hub': true, 'calc-lab': true, 'tool-google-search': true, 'sixiu-material-analysis-29': true };
+  function isEntryEnabled(id) {
+    if (!id) return true;
+    var entries = window.PYXCN_DATA && window.PYXCN_DATA.entries;
+    if (entries && Object.prototype.hasOwnProperty.call(entries, id)) return entries[id] !== false;
+    return !DEFAULT_DISABLED[id];
+  }
 
   // ---------------- Safe Recursive-Descent Math Evaluator (NO eval/Function) ----------------
   function safeEvalMath(raw) {
@@ -240,23 +247,24 @@
 
   var QUICK_ROUTES = [
     { title: '首页', sub: '返回 pyxcn 主页', badge: '页面', url: '/', kw: 'home 首页 index' },
-    // 暂时关闭入口: { title: '理工科计算实验室', sub: '科学计算 · 矩阵/RREF · 积分求根 · 不确定度回归', badge: '数学', url: '/calc/', kw: 'calc math 计算器 矩阵 rref 积分 求根 不确定度 回归' },
-    { title: '元素周期表 & 摩尔质量', sub: '118 元素速查 · 支持结晶水摩尔质量计算', badge: '专业', url: '/periodic/', kw: 'periodic 化学 材料 元素 周期表 摩尔质量' },
-    { title: '实用百宝箱', sub: '番茄钟 · JSON/Base64/JWT · SHA-256 · 换算 · 对比', badge: '工具', url: '/tools/', kw: 'tools 工具 番茄钟 json base64 jwt sha256 哈希 换算 进制 密码 diff 对比 色彩' },
-    { title: 'Drop 跨设备快传', sub: '微软风格对话流 · 文字永久 · 文件 30 分钟', badge: '工具', url: '/drop/', kw: 'drop 快传 文件 传字' },
-    { title: 'Minecraft', sub: '集美中学 & 厦门二中 3D 模拟投影目录', badge: 'MC', url: '/mc/', kw: 'mc minecraft 校园' },
-    { title: '集美中学（Minecraft）', sub: '3D WebGL 体素投影与 2D 坐标地图', badge: 'MC', url: '/mc/world/jimei/', kw: 'mc minecraft 集美 3d' },
-    { title: '厦门二中（Minecraft）', sub: '3D WebGL 体素投影与 2D 坐标地图', badge: 'MC', url: '/mc/world/xm2z/', kw: 'mc minecraft 厦门 二中 3d' },
-    { title: 'WoWS', sub: '国服查水表 · 录像复盘 · 反和谐舰船图鉴', badge: 'WoWS', url: '/wows/', kw: 'wows 战舰世界' },
-    { title: 'WoWS 国服查水表', sub: '随机战（PvP）/ 联合作战（PvE）/ 排位赛', badge: 'WoWS', url: '/wows/stats/', kw: 'wows 水表 战绩 随机战 pvp pve 排位' },
-    { title: 'WoWS 录像复盘', sub: '.wowsreplay 本地解密时间轴复盘', badge: 'WoWS', url: '/wows/replay/', kw: 'wows 录像 replay 复盘' },
-    { title: 'WoWS 舰船图鉴 & 对比', sub: '1,058 艘反和谐真名图鉴与双船对比', badge: 'WoWS', url: '/wows/ships/', kw: 'wows 舰船 图鉴 对比 浩舰 大和 岛风' },
-    { title: '在线云记事本', sub: '/note/ 免登录多端同步传字', badge: '工具', url: '/note/', kw: 'note 记事本 剪贴板 同步' },
-    { title: '2FA 动态验证码', sub: 'TOTP 30 秒本地计算，密钥不上传', badge: '工具', url: '/2fa/', kw: '2fa totp 验证码 令牌' },
-    { title: '2048 小游戏', sub: '本地自动存档 + 全站排行榜', badge: '游戏', url: '/play/', kw: '2048 play 游戏' },
+    { entryId: 'calc-lab', title: '理工科计算实验室', sub: '科学计算 · 矩阵/RREF · 积分求根 · 不确定度回归', badge: '数学', url: '/calc/', kw: 'calc math 计算器 矩阵 rref 积分 求根 不确定度 回归' },
+    { entryId: 'periodic-table', title: '元素周期表 & 摩尔质量', sub: '118 元素速查 · 支持结晶水摩尔质量计算', badge: '专业', url: '/periodic/', kw: 'periodic 化学 材料 元素 周期表 摩尔质量' },
+    { entryId: 'tools-hub', title: '实用百宝箱', sub: '番茄钟 · JSON/Base64/JWT · SHA-256 · 换算 · 对比', badge: '工具', url: '/tools/', kw: 'tools 工具 番茄钟 json base64 jwt sha256 哈希 换算 进制 密码 diff 对比 色彩' },
+    { entryId: 'tool-drop', title: 'Drop 跨设备快传', sub: '微软风格对话流 · 文字永久 · 文件 30 分钟', badge: '工具', url: '/drop/', kw: 'drop 快传 文件 传字' },
+    { entryId: 'zone-mc', title: 'Minecraft', sub: '集美中学 & 厦门二中 3D 模拟投影目录', badge: 'MC', url: '/mc/', kw: 'mc minecraft 校园' },
+    { entryId: 'zone-mc', title: '集美中学（Minecraft）', sub: '3D WebGL 体素投影与 2D 坐标地图', badge: 'MC', url: '/mc/world/jimei/', kw: 'mc minecraft 集美 3d' },
+    { entryId: 'zone-mc', title: '厦门二中（Minecraft）', sub: '3D WebGL 体素投影与 2D 坐标地图', badge: 'MC', url: '/mc/world/xm2z/', kw: 'mc minecraft 厦门 二中 3d' },
+    { entryId: 'zone-wows', title: 'WoWS', sub: '国服查水表 · 录像复盘 · 反和谐舰船图鉴', badge: 'WoWS', url: '/wows/', kw: 'wows 战舰世界' },
+    { entryId: 'zone-wows', title: 'WoWS 国服查水表', sub: '随机战（PvP）/ 联合作战（PvE）/ 排位赛', badge: 'WoWS', url: '/wows/stats/', kw: 'wows 水表 战绩 随机战 pvp pve 排位' },
+    { entryId: 'zone-wows', title: 'WoWS 录像复盘', sub: '.wowsreplay 本地解密时间轴复盘', badge: 'WoWS', url: '/wows/replay/', kw: 'wows 录像 replay 复盘' },
+    { entryId: 'zone-wows', title: 'WoWS 舰船图鉴 & 对比', sub: '1,058 艘反和谐真名图鉴与双船对比', badge: 'WoWS', url: '/wows/ships/', kw: 'wows 舰船 图鉴 对比 浩舰 大和 岛风' },
+    { entryId: 'cloud-note', title: '在线云记事本', sub: '/note/ 免登录多端同步传字', badge: '工具', url: '/note/', kw: 'note 记事本 剪贴板 同步' },
+    { entryId: 'tool-2fa-totp', title: '2FA 动态验证码', sub: 'TOTP 30 秒本地计算，密钥不上传', badge: '工具', url: '/2fa/', kw: '2fa totp 验证码 令牌' },
+    { entryId: 'game-2048', title: '2048 小游戏', sub: '本地自动存档 + 全站排行榜', badge: '游戏', url: '/play/', kw: '2048 play 游戏' },
     { title: '油猴脚本目录', sub: '超星 DeepSeek 版 · U校园防判0版', badge: '脚本', url: '/scripts/', kw: 'scripts 油猴 脚本' },
-    // 考试已结束，暂隐藏快捷入口: { title: '《思想道德与法治》复习专题', sub: '29 道材料分析题精读与遮挡自测', badge: '公共课', url: '/public/politics/', kw: '政治 思政 思修 politics' },
-    { title: '赛博博物馆展品——孟子涵', sub: '相关材料汇编与图片预览', badge: '文章', url: '/articles/cyber-museum-zihan-meng/', kw: '文章 孟子涵 赛博博物馆' },
+    { entryId: 'tool-google-search', title: '谷歌测速搜', sub: '谷歌搜索 · 国内直连延迟检测', badge: '工具', url: '/search/', kw: 'google 谷歌 搜索 延迟 测速' },
+    { entryId: 'sixiu-material-analysis-29', title: '《思想道德与法治》复习专题', sub: '29 道材料分析题精读与遮挡自测', badge: '公共课', url: '/public/politics/', kw: '政治 思政 思修 politics' },
+    { entryId: 'article-cyber-museum-zihan-meng', title: '赛博博物馆展品——孟子涵', sub: '相关材料汇编与图片预览', badge: '文章', url: '/articles/cyber-museum-zihan-meng/', kw: '文章 孟子涵 赛博博物馆' },
   ];
 
   function injectStyles() {
@@ -431,6 +439,7 @@
 
     // 3. Quick Routes
     var routeMatches = QUICK_ROUTES.filter(function (r) {
+      if (!isEntryEnabled(r.entryId)) return false;
       if (!q) return true;
       return (r.title + ' ' + r.sub + ' ' + r.url + ' ' + r.kw).toLowerCase().indexOf(ql) !== -1;
     }).map(function (r) {
@@ -446,6 +455,7 @@
     // 4. Posts & Scripts from PYXCN_DATA
     if (window.PYXCN_DATA && q) {
       var postItems = (window.PYXCN_DATA.posts || []).filter(function (p) {
+        if (!isEntryEnabled(p.id)) return false;
         var hay = (p.title + ' ' + (p.summary || '') + ' ' + (p.tags || []).join(' ')).toLowerCase();
         return hay.indexOf(ql) !== -1;
       }).slice(0, 8).map(function (p) {

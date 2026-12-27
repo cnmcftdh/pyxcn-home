@@ -4,6 +4,16 @@
   const DATA = window.PYXCN_DATA;
   if (!DATA) return;
 
+  function isEntryEnabled(id) {
+    if (!id) return true;
+    return !DATA.entries || DATA.entries[id] !== false;
+  }
+
+  const POSTS = (DATA.posts || []).filter((p) => isEntryEnabled(p.id));
+  const SLIDES = (DATA.slides || []).filter((s) => isEntryEnabled(s.entryId || s.postId));
+  const SIDEBAR_CARDS = (DATA.sidebarCards || []).filter((c) => isEntryEnabled(c.entryId));
+  const UPDATES = (DATA.updates || []).filter((u) => isEntryEnabled(u.entryId || u.postId));
+
   const THEME_KEY = 'pyxcn_theme';
   const LIKED_KEY = 'pyxcn_liked_posts';
   const PAGE_STEP = 6;
@@ -31,7 +41,7 @@
       if (!data || !data.ok || !data.stats) return;
       let totalViews = 0;
       let totalLikes = 0;
-      DATA.posts.forEach((p) => {
+      POSTS.forEach((p) => {
         const s = data.stats[p.id];
         if (s && typeof s === 'object') {
           p.views = Number.isFinite(s.views) && s.views >= 0 ? Math.floor(s.views) : 0;
@@ -69,7 +79,7 @@
   }
 
   function trackView(id) {
-    const post = DATA.posts.find((p) => p.id === id);
+    const post = POSTS.find((p) => p.id === id);
     if (!post) return;
     post.views = (post.views || 0) + 1;
     try {
@@ -79,7 +89,7 @@
   }
 
   async function toggleLike(id) {
-    const post = DATA.posts.find((p) => p.id === id);
+    const post = POSTS.find((p) => p.id === id);
     if (!post) return;
     const likedSet = getLikedSet();
     const willLike = !likedSet.has(id);
@@ -447,17 +457,13 @@
         <button type="button" class="${state.category === c.id ? 'active' : ''}" data-mnav="${c.id}">
           ${escapeHtml(c.name)}
         </button>`).join('');
+      const linksHtml = (DATA.mobileQuickLinks || [])
+        .filter((l) => isEntryEnabled(l.entryId))
+        .map((l) => `<a class="mobile-quick-link${l.cls ? ' ' + escapeHtml(l.cls) : ''}" href="${escapeHtml(l.href)}">${escapeHtml(l.label)}</a>`)
+        .join('\n        ');
       const quickHtml = `
         <div class="mobile-quick-divider">快捷入口</div>
-        <a class="mobile-quick-link is-script" href="/scripts/">油猴脚本</a>
-        <a class="mobile-quick-link" href="/mc/">Minecraft</a>
-        <a class="mobile-quick-link" href="/wows/">WoWS</a>
-        <a class="mobile-quick-link" href="/drop/">Drop 快传</a>
-        <a class="mobile-quick-link is-note" href="/note/">云记事本</a>
-        <!-- 暂时隐藏谷歌测速搜入口 <a class="mobile-quick-link" href="/search/">谷歌测速搜</a> -->
-        <a class="mobile-quick-link" href="/play/">2048 小游戏</a>
-        <a class="mobile-quick-link" href="/2fa/">2FA 验证码</a>
-        <a class="mobile-quick-link" href="/public/politics/">思想政治</a>
+        ${linksHtml}
         <button type="button" class="mobile-quick-link" data-mnav-about="1">关于本站</button>`;
       mobGrid.innerHTML = catHtml + quickHtml;
       mobGrid.querySelectorAll('[data-mnav]').forEach((btn) => {
@@ -494,7 +500,7 @@
     const dots = $('sliderDots');
     if (!track || !dots) return;
 
-    track.innerHTML = DATA.slides.map((s, idx) => `
+    track.innerHTML = SLIDES.map((s, idx) => `
       <article class="slide theme-${s.theme}${idx === state.slideIndex ? ' active' : ''}" data-slide-id="${escapeHtml(s.postId)}">
         <div class="slide-text">
           <div class="slide-eyebrow">${escapeHtml(s.eyebrow)}</div>
@@ -512,7 +518,7 @@
         <div class="slide-art" aria-hidden="true">${buildSlideArt(s.motif)}</div>
       </article>`).join('');
 
-    dots.innerHTML = DATA.slides.map((_, idx) => `
+    dots.innerHTML = SLIDES.map((_, idx) => `
       <button type="button" class="slider-dot${idx === state.slideIndex ? ' active' : ''}" data-dot="${idx}" aria-label="第 ${idx + 1} 张"></button>`).join('');
 
     track.querySelectorAll('[data-slide-id]').forEach((el) => {
@@ -527,7 +533,8 @@
   }
 
   function goSlide(idx) {
-    const total = DATA.slides.length;
+    const total = SLIDES.length;
+    if (!total) return;
     state.slideIndex = ((idx % total) + total) % total;
     document.querySelectorAll('.slide').forEach((el, i) => el.classList.toggle('active', i === state.slideIndex));
     document.querySelectorAll('.slider-dot').forEach((el, i) => el.classList.toggle('active', i === state.slideIndex));
@@ -542,7 +549,7 @@
   function getFilteredPosts() {
     const q = state.query.trim().toLowerCase();
     const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
-    const list = DATA.posts.filter((p) => {
+    const list = POSTS.filter((p) => {
       if (state.category !== 'all' && p.category !== state.category) return false;
       if (tokens.length) {
         const hay = `${p.title} ${p.summary} ${(p.tags || []).join(' ')} ${p.markdown || ''}`.toLowerCase();
@@ -643,7 +650,7 @@
     // 3 Promo Cards
     const promo = $('promoStack');
     if (promo) {
-      promo.innerHTML = DATA.sidebarCards.map((c) => `
+      promo.innerHTML = SIDEBAR_CARDS.map((c) => `
         <div class="promo-card" style="background:${c.bg}" data-act-type="${c.actionType}" data-act-val="${escapeHtml(c.actionValue)}">
           <span class="promo-tag">${escapeHtml(c.tag)}</span>
           <div class="promo-title">${escapeHtml(c.title)}</div>
@@ -664,8 +671,8 @@
     // Twin-Dot Updates (mirrors 最新评论)
     const updateList = $('updateList');
     if (updateList) {
-      updateList.innerHTML = DATA.updates.map((u) => {
-        const ref = DATA.posts.find((p) => p.id === u.postId);
+      updateList.innerHTML = UPDATES.map((u) => {
+        const ref = POSTS.find((p) => p.id === u.postId);
         return `
           <div class="update-item">
             <div class="update-meta">
@@ -687,7 +694,7 @@
     // Twin-Dot Ranked Article List (mirrors 文章列表)
     const rankWidget = $('rankWidget');
     if (rankWidget) {
-      const ranked = [...DATA.posts].sort((a, b) => b.views - a.views).slice(0, 5);
+      const ranked = [...POSTS].sort((a, b) => b.views - a.views).slice(0, 5);
       const first = ranked[0];
       const rest = ranked.slice(1);
       const topHtml = first ? `
@@ -722,7 +729,7 @@
 
   /* ============ Markdown Article Reader Modal (or Standalone Page Jump) ============ */
   async function openPost(id, updateHash = true) {
-    const post = DATA.posts.find((p) => p.id === id);
+    const post = POSTS.find((p) => p.id === id);
     if (!post) return;
     trackView(id);
     if (post.url) {
@@ -815,7 +822,7 @@
     }
 
     const tokens = q.split(/\s+/).filter(Boolean);
-    const postMatches = DATA.posts.filter((p) => {
+    const postMatches = POSTS.filter((p) => {
       const hay = `${p.title} ${p.summary} ${(p.tags || []).join(' ')} ${p.markdown || ''}`.toLowerCase();
       return tokens.every((t) => hay.includes(t));
     });
@@ -923,7 +930,7 @@
       <article class="md-body">
         <p>${escapeHtml(DATA.site.about)}</p>
         <ul>
-          <li><strong>公共课复习</strong>：<a href="/public/politics/">思想道德与法治 · 材料分析题复习整理</a></li>
+          ${isEntryEnabled('sixiu-material-analysis-29') ? '<li><strong>公共课复习</strong>：<a href="/public/politics/">思想道德与法治 · 材料分析题复习整理</a></li>' : ''}
           <li><strong>油猴脚本</strong>：<a href="/scripts/">脚本目录与一键安装</a></li>
           <li><strong>在线云记事本</strong>：<a href="/note/">免登录多端同步传字</a></li>
         </ul>

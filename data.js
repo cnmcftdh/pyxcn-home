@@ -7,6 +7,40 @@ window.PYXCN_DATA = {
     about: '个人学习资料与实用工具站，界面纯净无广告。',
   },
 
+  /* 统一入口开关：只需改 true / false 即可显示或隐藏对应入口（页面与代码完整保留） */
+  entries: {
+    'tools-hub': false,                    // 实用百宝箱 / 番茄钟 (/tools/)
+    'calc-lab': false,                     // 理工科计算实验室 (/calc/)
+    'tool-google-search': false,           // 谷歌测速搜 (/search/)
+    'sixiu-material-analysis-29': false,   // 思想政治复习 (/public/politics/)
+    'periodic-table': true,                // 元素周期表 (/periodic/)
+    'zone-wows': true,                     // WoWS 专区 (/wows/)
+    'zone-mc': true,                       // Minecraft 专区 (/mc/)
+    'tool-drop': true,                     // Drop 快传 (/drop/)
+    'article-cyber-museum-zihan-meng': true, // 赛博博物馆专栏
+    'game-2048': true,                     // 2048 小游戏 (/play/)
+    'tool-2fa-totp': true,                 // 2FA 验证码 (/2fa/)
+    'unipus-ai-helper-script': true,       // U校园 AI 助手
+    'chaoxing-deepseek-script': true,      // 超星满分助手
+    'cloud-note': true,                    // 在线云记事本 (/note/)
+    'study-method-review': true,           // 复习方法整理
+  },
+
+  /* 手机端抽屉快捷入口（由 entries 开关自动控制显隐） */
+  mobileQuickLinks: [
+    { label: '油猴脚本', href: '/scripts/', cls: 'is-script' },
+    { label: 'Minecraft', href: '/mc/', entryId: 'zone-mc' },
+    { label: 'WoWS', href: '/wows/', entryId: 'zone-wows' },
+    { label: 'Drop 快传', href: '/drop/', entryId: 'tool-drop' },
+    { label: '云记事本', href: '/note/', cls: 'is-note', entryId: 'cloud-note' },
+    { label: '实用百宝箱', href: '/tools/', entryId: 'tools-hub' },
+    { label: '理工计算', href: '/calc/', entryId: 'calc-lab' },
+    { label: '谷歌测速搜', href: '/search/', entryId: 'tool-google-search' },
+    { label: '2048 小游戏', href: '/play/', entryId: 'game-2048' },
+    { label: '2FA 验证码', href: '/2fa/', entryId: 'tool-2fa-totp' },
+    { label: '思想政治', href: '/public/politics/', entryId: 'sixiu-material-analysis-29' },
+  ],
+
   scriptsCatalog: [
     {
       id: 'chaoxing-deepseek',
@@ -40,19 +74,18 @@ window.PYXCN_DATA = {
   ],
 
   slides: [
-    // 考试已结束，暂时下线思政入口（保留 /public/politics/ 页面与数据）
-    // {
-    //   postId: 'sixiu-material-analysis-29',
-    //   eyebrow: '公共课 · 专题整理',
-    //   title: '思想道德与法治',
-    //   highlight: '材料分析题复习整理',
-    //   subtitle: '独立分题精读页面，含速查总表、考点搜索、遮挡自测与全部知识点一键复制。',
-    //   cta: '进入专题页面',
-    //   priceTag: '分题精读',
-    //   priceSub: '支持一键复制',
-    //   theme: 'sky',
-    //   motif: 'framework',
-    // },
+    {
+      postId: 'sixiu-material-analysis-29',
+      eyebrow: '公共课 · 专题整理',
+      title: '思想道德与法治',
+      highlight: '材料分析题复习整理',
+      subtitle: '独立分题精读页面，含速查总表、考点搜索、遮挡自测与全部知识点一键复制。',
+      cta: '进入专题页面',
+      priceTag: '分题精读',
+      priceSub: '支持一键复制',
+      theme: 'sky',
+      motif: 'framework',
+    },
     {
       postId: 'unipus-ai-helper-script',
       eyebrow: '油猴脚本 · 防判0优化',
@@ -92,6 +125,7 @@ window.PYXCN_DATA = {
     },
     {
       id: 'sc-tools',
+      entryId: 'tools-hub',
       tag: '实用工具',
       title: '实用百宝箱',
       sub: '番茄钟 · JSON · SHA-256 · 换算',
@@ -137,7 +171,6 @@ window.PYXCN_DATA = {
       avatarBg: '#E63946',
       avatarText: '文',
     },
-    /* 暂时隐藏谷歌测速搜入口（保留 /search/ 与 functions/api/search.js 代码）
     {
       user: '新功能',
       date: '12月27日',
@@ -146,7 +179,6 @@ window.PYXCN_DATA = {
       avatarBg: '#165DFF',
       avatarText: '搜',
     },
-    */
     {
       user: '小游戏',
       date: '12月27日',
@@ -187,33 +219,31 @@ window.PYXCN_DATA = {
       avatarBg: '#16a34a',
       avatarText: '记',
     },
-    // 考试已结束，暂时下线思政入口
-    // {
-    //   user: '公共课区',
-    //   date: '12月26日',
-    //   text: '已上线《思想道德与法治》材料分析题复习整理独立页面，支持分题阅读、搜索与一键复制。',
-    //   postId: 'sixiu-material-analysis-29',
-    //   avatarBg: '#FF7D00',
-    //   avatarText: '公',
-    // },
+    {
+      user: '公共课区',
+      date: '12月26日',
+      text: '已上线《思想道德与法治》材料分析题复习整理独立页面，支持分题阅读、搜索与一键复制。',
+      postId: 'sixiu-material-analysis-29',
+      avatarBg: '#FF7D00',
+      avatarText: '公',
+    },
   ],
 
   posts: [
-    // 暂时关闭入口（保留 /calc/ 页面）
-    // {
-    //   id: 'calc-lab',
-    //   title: '理工科计算与实验数据实验室 — 矩阵/RREF · 积分求根 · 不确定度回归',
-    //   category: 'math',
-    //   pinned: false,
-    //   date: '2026-12-27',
-    //   views: 0,
-    //   likes: 0,
-    //   summary: '纯本地安全计算引擎（零 eval）：科学计算器、矩阵求逆/RREF/解方程组、函数图像与自适应 Simpson 数值积分/求根，以及大学物理/材料实验 A/B 类不确定度与最小二乘线性回归拟合。',
-    //   thumbStyle: { label: '理工计算', sub: 'MATH LAB', color: '#165DFF', bgTint: '#EEF4FF', icon: 'layers' },
-    //   tags: ['数学', '线性代数', '数值积分', '不确定度', '回归'],
-    //   url: '/calc/',
-    //   markdown: '',
-    // },
+    {
+      id: 'calc-lab',
+      title: '理工科计算与实验数据实验室 — 矩阵/RREF · 积分求根 · 不确定度回归',
+      category: 'math',
+      pinned: false,
+      date: '2026-12-27',
+      views: 0,
+      likes: 0,
+      summary: '纯本地安全计算引擎（零 eval）：科学计算器、矩阵求逆/RREF/解方程组、函数图像与自适应 Simpson 数值积分/求根，以及大学物理/材料实验 A/B 类不确定度与最小二乘线性回归拟合。',
+      thumbStyle: { label: '理工计算', sub: 'MATH LAB', color: '#165DFF', bgTint: '#EEF4FF', icon: 'layers' },
+      tags: ['数学', '线性代数', '数值积分', '不确定度', '回归'],
+      url: '/calc/',
+      markdown: '',
+    },
     {
       id: 'periodic-table',
       title: '交互式 118 元素周期表 & 化学式摩尔质量计算器',
@@ -298,7 +328,6 @@ window.PYXCN_DATA = {
       url: './articles/cyber-museum-zihan-meng/',
       markdown: '',
     },
-    /* 暂时隐藏谷歌测速搜入口（保留 /search/ 与 functions/api/search.js 代码）
     {
       id: 'tool-google-search',
       title: '谷歌搜索 · 国内直连延迟检测（/search/）',
@@ -313,7 +342,6 @@ window.PYXCN_DATA = {
       url: './search/',
       markdown: '',
     },
-    */
     {
       id: 'game-2048',
       title: '2048 小游戏（手机滑动 + 全站真实排行榜）',
@@ -384,22 +412,21 @@ window.PYXCN_DATA = {
       url: '/note/',
       markdown: '',
     },
-    // 考试已结束，暂时下线思政入口（保留 /public/politics/ 页面与数据）
-    // {
-    //   id: 'sixiu-material-analysis-29',
-    //   title: '《思想道德与法治》材料分析题复习整理',
-    //   category: 'public',
-    //   pinned: true,
-    //   date: '2026-12-26',
-    //   views: 0,
-    //   likes: 0,
-    //   summary: '按绪论至第六章分题整理的独立复习页面（配套 2023 年版教材，ISBN 978-7-04-059902-2），支持单题精读、遮挡自测、知识点搜索与一键复制题目和答案。',
-    //   thumbStyle: { label: '思想政治', sub: '2023年版教材', color: '#15803d', bgTint: '#F0FDF4', icon: 'book' },
-    //   coverImage: './assets/book-sixiu-2023.jpg',
-    //   tags: ['公共课', '思想政治', '思想道德与法治', '期末复习'],
-    //   url: './public/politics/',
-    //   markdown: '',
-    // },
+    {
+      id: 'sixiu-material-analysis-29',
+      title: '《思想道德与法治》材料分析题复习整理',
+      category: 'public',
+      pinned: true,
+      date: '2026-12-26',
+      views: 0,
+      likes: 0,
+      summary: '按绪论至第六章分题整理的独立复习页面（配套 2023 年版教材，ISBN 978-7-04-059902-2），支持单题精读、遮挡自测、知识点搜索与一键复制题目和答案。',
+      thumbStyle: { label: '思想政治', sub: '2023年版教材', color: '#15803d', bgTint: '#F0FDF4', icon: 'book' },
+      coverImage: './assets/book-sixiu-2023.jpg',
+      tags: ['公共课', '思想政治', '思想道德与法治', '期末复习'],
+      url: './public/politics/',
+      markdown: '',
+    },
     {
       id: 'study-method-review',
       title: '考前高效复习与错题复盘方法整理',

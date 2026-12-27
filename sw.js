@@ -1,12 +1,12 @@
-const CACHE_NAME = 'pyxcn-v20261227q';
+const CACHE_NAME = 'pyxcn-v20261227r';
 const PRECACHE_URLS = [
   '/',
   '/styles.css?v=20261226r',
-  '/data.js?v=20261227h',
-  '/app.js?v=20261226r',
-  '/cmdk.js?v=20261227h',
+  '/data.js?v=20261227r',
+  '/app.js?v=20261227r',
+  '/cmdk.js?v=20261227r',
   '/watch.css?v=20261227b',
-  '/tools/',
+  // 暂时关闭入口 '/tools/',
   // 暂时关闭入口 '/calc/',
   '/periodic/',
   // 考试已结束，暂不预缓存思政页面入口 '/public/politics/',
