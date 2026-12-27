@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="WoWSP Web 战舰世界全功能复盘与战绩工作台：3D 全息真实岛屿录像复盘、国服 360 查水表、1058 艘反和谐舰艇查询与对比、战后统计与 AI 战报。" />
+  <meta name="description" content="Replay Reviewer 战舰世界全功能复盘与战绩工作台：3D 全息真实岛屿与炮线录像复盘、行动任务 HUD、国服 360 查水表与 1058 艘反和谐舰艇查询。" />
   <link rel="canonical" href="https://pyxcn.dpdns.org/wows/replay/" />
   <meta name="theme-color" content="#0a1019" />
-  <title>WoWSP Web · 战舰世界录像复盘与战绩工作台 | pyxcn</title>
+  <title>Replay Reviewer · 战舰世界录像复盘工作台 | pyxcn</title>
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="/assets/pwa-icon.svg" />
   <style>
@@ -185,6 +185,27 @@
     .time-out{font-size:11px;font-weight:700;color:#cbd5e1;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:78px;text-align:center}
     .speed-sel{height:28px;padding:0 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg-0);color:var(--txt-1);font-size:11.5px;font-weight:700;outline:none;cursor:pointer}
 
+    /* Operations Task Panel */
+    .op-panel{position:absolute;top:58px;left:54px;z-index:16;width:276px;max-width:calc(100% - 76px);border-radius:10px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:var(--shadow);overflow:hidden;font-size:11.5px}
+    .op-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;cursor:pointer;border-bottom:1px solid var(--line);user-select:none}
+    .op-head b{font-size:12.5px;font-weight:800;color:var(--txt-1);display:flex;align-items:center;gap:6px}
+    .op-head .op-sub{color:var(--txt-3);font-weight:600;font-size:11.5px}
+    .op-body{padding:8px 11px;display:flex;flex-direction:column;gap:6px;max-height:280px;overflow-y:auto}
+    .op-panel.collapsed .op-body{display:none}
+    .op-panel.collapsed .op-head{border-bottom:none}
+    .op-sec{font-size:10.5px;font-weight:800;color:var(--txt-3);margin-top:2px}
+    .op-task{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;line-height:1.35}
+    .op-task-l{display:flex;align-items:flex-start;gap:6px;color:var(--txt-2);min-width:0}
+    .op-ico{width:13px;height:13px;flex:0 0 13px;margin-top:1px;border-radius:50%;display:grid;place-items:center;font-size:9px;font-weight:900}
+    .op-ico.done{color:#4ade80;border:1.5px solid #4ade80}
+    .op-ico.fail{color:#f87171;border:1.5px solid #f87171}
+    .op-ico.act{color:var(--cyan);border:1.5px solid var(--cyan)}
+    .op-ico.wait{color:var(--txt-3);border:1.5px solid rgba(148,163,184,.4)}
+    .op-task-r{font-size:10.5px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .op-task-r.done{color:#4ade80}.op-task-r.fail{color:#f87171}.op-task-r.act{color:#e2e8f0}.op-task-r.wait{color:var(--txt-3)}
+    .t-ico{width:22px;height:12px;opacity:.96;transition:.15s;cursor:pointer;display:block}
+    .t-ico.sunk{opacity:.82}
+
     /* Layer popover */
     .layer-pop{position:absolute;bottom:62px;left:50%;transform:translateX(-50%);z-index:24;display:none;flex-wrap:wrap;gap:6px;padding:10px 12px;border-radius:10px;background:var(--glass-strong);border:1px solid var(--line-hi);backdrop-filter:blur(14px);box-shadow:var(--shadow)}
     .layer-pop.open{display:flex}
@@ -286,8 +307,8 @@
           <path d="M12 7v10M8 12h8" stroke="#22d3ee" stroke-width="1.8" stroke-linecap="round"/>
           <circle cx="12" cy="12" r="2.2" fill="#22d3ee"/>
         </svg>
-        <span>WoWSP</span>
-        <span class="brand-pill">Web</span>
+        <span>Replay Reviewer</span>
+        <span class="brand-pill">WoWS</span>
       </a>
       <a class="tb-link" href="/">pyxcn 首页</a>
       <a class="tb-link" href="/wows/">WoWS 专区</a>
@@ -414,8 +435,8 @@
               <path d="M12 2L20 6v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6l8-4z" fill="rgba(34,211,238,.12)" stroke="#22d3ee" stroke-width="1.6"/>
               <path d="M4 13h16M8 10l4-3 4 3" stroke="#22d3ee" stroke-width="1.5" stroke-linecap="round"/>
             </svg>
-            <h2>WoWSP Web 3D 全息录像复盘</h2>
-            <p>已内置 <b>48+ 张官方地图真实岛屿轮廓</b>与 <b>1,058 艘反和谐舰船数据</b>。支持直接拖入 <code>.wowsreplay</code> 文件或整个录像文件夹，本地毫秒级解析走位、弹道、点亮与完整战后结算。</p>
+            <h2>Replay Reviewer 3D 全息录像复盘</h2>
+            <p>已内置 <b>49 张官方地图真实岛屿轮廓</b>与 <b>1,058 艘反和谐舰船数据</b>。支持直接拖入 <code>.wowsreplay</code> 或批量选择文件夹，本地解析真实 <b>3D 炮线</b>、<b>鱼雷</b>、<b>烟雾倒计时</b>、<b>实时血量</b>、<b>行动任务</b>与完整战后结算。</p>
             <div class="empty-actions">
               <button type="button" class="btn primary" id="stageImportBtn">+ 导入本地录像</button>
               <button type="button" class="btn" id="stageFolderBtn">选文件夹批量导入</button>
@@ -428,6 +449,13 @@
         <div id="replayHud" style="display:none">
           <div class="hud-top-left" id="hudMeta"></div>
           <div class="hud-team-strip" id="teamStrip"></div>
+          <div class="op-panel" id="opTaskPanel" style="display:none">
+            <div class="op-head" id="opTaskHead">
+              <b><span>▤</span> 任务 <span class="op-sub" id="opTaskTitle">行动</span></b>
+              <span id="opTaskChev" style="color:var(--txt-3);font-size:12px">⌃</span>
+            </div>
+            <div class="op-body" id="opTaskBody"></div>
+          </div>
 
           <div class="cam-tools">
             <button type="button" class="cam-btn" id="camResetBtn" title="重置视角 (⌖)">⌖</button>
@@ -472,7 +500,9 @@
             <button type="button" class="layer-chip on" data-layer="labels">🏷 铭牌</button>
             <button type="button" class="layer-chip on" data-layer="rings">◎ 射程圈</button>
             <button type="button" class="layer-chip on" data-layer="trails">〜 航迹</button>
-            <button type="button" class="layer-chip on" data-layer="shells">☄ 炮弹</button>
+            <button type="button" class="layer-chip on" data-layer="shells">☄ 炮线</button>
+            <button type="button" class="layer-chip on" data-layer="torps">⟿ 鱼雷</button>
+            <button type="button" class="layer-chip on" data-layer="smokes">☁ 烟雾</button>
           </div>
 
           <div class="hud-ctrl">
@@ -611,7 +641,7 @@
 <div class="modal-bg" id="helpModal">
   <div class="modal sm">
     <div class="modal-head">
-      <b>WoWSP Web 操作说明</b>
+      <b>Replay Reviewer 操作说明与致谢</b>
       <button type="button" class="ic-btn" data-close="helpModal">✕</button>
     </div>
     <div class="modal-body" style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:var(--txt-2)">
@@ -623,13 +653,18 @@
       <div>• <b style="color:var(--txt-1)">空格键 Space</b>：播放 / 暂停时间轴</div>
       <div>• <b style="color:var(--txt-1)">拖入文件</b>：支持批量拖入 <code>.wowsreplay</code> 或导入整个文件夹</div>
       <div style="margin-top:6px;padding:8px 10px;border-radius:8px;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.22);color:#86efac">所有录像解密与解析均在本机浏览器完成，不会上传任何文件。</div>
+      <div style="margin-top:6px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px">
+        <b style="color:var(--txt-1);font-size:12px">上游开源项目</b>
+        <div><a href="https://github.com/langyo/wowsp" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:700">langyo/wowsp (World of WarShip Panel)</a> <span style="color:var(--txt-3)">— 录像协议解码口径、舰种图标几何与全息复盘参考</span></div>
+        <div><a href="https://github.com/landaire/wows-replay-data" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:700">landaire/wows-replay-data</a> <span style="color:var(--txt-3)">— 49 张地图海岸线数据来源</span></div>
+      </div>
     </div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
-<script src="../replay-engine.js?v=20261227k"></script>
+<script src="../replay-engine.js?v=20261227l"></script>
 <script>
 (function(){
   'use strict';
@@ -669,32 +704,108 @@
     if (active) draw();
   }).catch(function(){});
 
-  // ===== Ship Class Icons & Side Silhouettes =====
-  function classIconSvg(type, cls){
-    var p = '';
-    if (type === 'Destroyer') p = '<path d="M2 10h16l4-3-4-3H4L2 7v3z" fill="currentColor"/>';
-    else if (type === 'Cruiser') p = '<path d="M2 11h17l4-4-4-4H5L2 7v4z" fill="currentColor"/><rect x="8" y="4" width="5" height="6" fill="currentColor" opacity=".6"/>';
-    else if (type === 'AirCarrier') p = '<path d="M2 5h20l-2 7H4L2 5z" fill="currentColor"/><rect x="13" y="3" width="4" height="3" fill="currentColor"/>';
-    else if (type === 'Submarine') p = '<path d="M2 9c2-3 6-4 11-4s8 2 9 4c-1 2-4 3-9 3S4 12 2 9z" fill="currentColor"/><rect x="10" y="2" width="3" height="4" fill="currentColor"/>';
-    else p = '<path d="M1 11h18l4-4-4-4H3L1 7v4z" fill="currentColor"/><rect x="6" y="4" width="9" height="6" fill="currentColor"/>';
-    return '<svg class="'+(cls||'')+'" viewBox="0 0 24 14">'+p+'</svg>';
-  }
+  // ===== Ship Class Icons (exact langyo/wowsp ship_class_glyphs.py 20x11 geometry) =====
+  var TIER_ROMAN = ['','I','II','III','IV','V','VI','VII','VIII','IX','X','★'];
+  function tierRoman(t){ return TIER_ROMAN[t] || (t ? String(t) : ''); }
+  var TYPE_CN = { Destroyer:'驱逐', Cruiser:'巡洋', Battleship:'战列', AirCarrier:'航母', Submarine:'潜艇', Auxiliary:'辅助' };
 
-  function sideSilhouetteSvg(type){
-    if (type === 'AirCarrier') {
-      return '<svg viewBox="0 0 260 44" fill="currentColor"><path d="M8 34 L250 34 L244 25 L254 22 L12 22 L6 26 Z" opacity=".95"/><rect x="148" y="13" width="30" height="9" rx="1"/><rect x="166" y="6" width="3" height="8"/><rect x="155" y="10" width="8" height="3"/><path d="M20 22 L42 19 L62 22" opacity=".7"/></svg>';
-    }
+  function classGlyphPaths(type){
+    var W=20, H=11, R=0.9, E=0.5;
     if (type === 'Destroyer') {
-      return '<svg viewBox="0 0 260 44" fill="currentColor"><path d="M18 35 L238 35 L250 24 L215 24 L208 26 L56 26 L44 23 L16 25 Z"/><rect x="138" y="16" width="24" height="10"/><rect x="104" y="18" width="14" height="8"/><rect x="170" y="20" width="12" height="6"/><rect x="150" y="7" width="2.5" height="10"/><rect x="112" y="11" width="2.5" height="8"/><line x1="200" y1="22" x2="216" y2="21" stroke="currentColor" stroke-width="2"/><line x1="60" y1="22" x2="44" y2="21" stroke="currentColor" stroke-width="2"/></svg>';
+      return { outer:'M'+E+' '+E+'L'+(W-E)+' '+(H/2)+'L'+E+' '+(H-E)+'Z', plate:'M'+(E+R)+' '+(E+R)+'L'+(W-E-R)+' '+(H/2)+'L'+(E+R)+' '+(H-E-R)+'Z', lines:[] };
     }
     if (type === 'Cruiser') {
-      return '<svg viewBox="0 0 260 44" fill="currentColor"><path d="M12 35 L242 35 L254 22 L212 23 L200 26 L48 26 L36 22 L10 25 Z"/><rect x="132" y="14" width="38" height="12"/><rect x="148" y="7" width="14" height="7"/><rect x="86" y="18" width="30" height="8"/><rect x="120" y="15" width="8" height="11"/><rect x="142" y="3" width="2.5" height="12"/><rect x="96" y="10" width="2.5" height="8"/><line x1="184" y1="22" x2="206" y2="20" stroke="currentColor" stroke-width="2.5"/><line x1="64" y1="22" x2="44" y2="20" stroke="currentColor" stroke-width="2.5"/></svg>';
+      // Single diagonal slash centered on area centroid
+      return { outer:'M0.5 0.5H12.4V10.5H0.5ZM12.4 0.5L19.5 5.5L12.4 10.5Z', plate:'M1.4 1.4H12.4V9.6H1.4ZM12.4 1.4L18.6 5.5L12.4 9.6Z', lines:['M11.15 0.75L5.15 10.25'] };
+    }
+    if (type === 'AirCarrier') {
+      // Two detached horizontal deck halves + detached bow chevron
+      return { outer:'M0.5 0.5H13.4V10.5H0.5ZM13.4 0.5L19.5 5.5L13.4 10.5Z', plate:'M1.4 1.4H11.6V9.6H1.4ZM12.6 1.4L18.6 5.5L12.6 9.6Z', lines:['M1.4 5.5L11.6 5.5'] };
     }
     if (type === 'Submarine') {
-      return '<svg viewBox="0 0 260 44" fill="currentColor"><path d="M16 32 Q42 22 104 22 L176 22 Q226 22 246 31 Q220 35 170 35 L58 35 Q28 35 16 32 Z"/><path d="M116 22 L124 11 L154 11 L158 22 Z"/><rect x="136" y="5" width="2" height="7"/><path d="M22 29 L12 21 L18 29 Z"/></svg>';
+      // Detached stern bar + open gap + bow wedge
+      return { outer:'M0.5 0.5H3.9V10.5H0.5ZM5.6 0.5L19.5 5.5L5.6 10.5Z', plate:'M1.4 1.4H3.0V9.6H1.4ZM6.5 1.4L18.6 5.5L6.5 9.6Z', lines:[] };
     }
-    // Battleship
-    return '<svg viewBox="0 0 260 44" fill="currentColor"><path d="M8 35 L244 35 L255 22 L205 22 L192 25 L48 25 L34 21 L6 24 Z"/><rect x="118" y="11" width="44" height="14"/><rect x="132" y="4" width="18" height="8"/><rect x="82" y="16" width="28" height="9"/><rect x="166" y="17" width="18" height="8"/><rect x="110" y="14" width="7" height="11"/><rect x="148" y="1" width="2.6" height="10"/><rect x="94" y="8" width="2.6" height="9"/><line x1="184" y1="20" x2="210" y2="18" stroke="currentColor" stroke-width="3"/><line x1="74" y1="20" x2="48" y2="18" stroke="currentColor" stroke-width="3"/></svg>';
+    if (type === 'Auxiliary') {
+      return { outer:'M0.5 0.5H14.8V10.5H0.5ZM14.8 0.5L19.5 5.5L14.8 10.5Z', plate:'M1.4 1.4H14.8V9.6H1.4ZM14.8 1.4L18.6 5.5L14.8 9.6Z', lines:[] };
+    }
+    // Battleship: two parallel diagonal slashes
+    return { outer:'M0.5 0.5H12.4V10.5H0.5ZM12.4 0.5L19.5 5.5L12.4 10.5Z', plate:'M1.4 1.4H12.4V9.6H1.4ZM12.4 1.4L18.6 5.5L12.4 9.6Z', lines:['M9.15 0.75L3.95 10.25','M12.35 0.75L7.15 10.25'] };
+  }
+
+  function classIconSvg(type, cls, variant){
+    var g = classGlyphPaths(type);
+    var v = variant || (cls && cls.indexOf('enemy') !== -1 ? (cls.indexOf('sunk') !== -1 ? 'sunk-enemy' : 'enemy') : (cls && cls.indexOf('sunk') !== -1 ? 'sunk' : (cls && cls.indexOf('self') !== -1 ? 'self' : 'ally')));
+    var isMirror = (v === 'enemy' || v === 'sunk-enemy');
+    var plate = v === 'self' ? '#facc15' : (v === 'enemy' ? '#f85030' : (v === 'sunk' || v === 'sunk-enemy' ? '#0b0f17' : '#50e8b0'));
+    var ink = (v === 'sunk' || v === 'sunk-enemy') ? '#ffffff' : '#000000';
+    var tf = isMirror ? ' transform="translate(20,0) scale(-1,1)"' : '';
+    var linesSvg = g.lines.map(function(d){ return '<path d="'+d+'" stroke="'+ink+'" stroke-width="1.15" fill="none"/>'; }).join('');
+    return '<svg class="'+(cls||'')+'" viewBox="0 0 20 11" aria-hidden="true"><g'+tf+'><path d="'+g.outer+'" fill="'+ink+'"/><path d="'+g.plate+'" fill="'+plate+'"/>'+linesSvg+'</g></svg>';
+  }
+
+  function drawCanvasClassIcon(ctx, type, variant, x, y, w, h){
+    var g = classGlyphPaths(type);
+    var isMirror = (variant === 'enemy' || variant === 'sunk-enemy');
+    var plate = variant === 'self' ? '#facc15' : (variant === 'enemy' ? '#f85030' : (variant === 'sunk' || variant === 'sunk-enemy' ? '#0b0f17' : '#50e8b0'));
+    var ink = (variant === 'sunk' || variant === 'sunk-enemy') ? '#ffffff' : '#000000';
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(w / 20, h / 11);
+    if (isMirror) { ctx.translate(20, 0); ctx.scale(-1, 1); }
+    var pOut = new Path2D(g.outer), pPl = new Path2D(g.plate);
+    ctx.fillStyle = ink; ctx.fill(pOut);
+    ctx.fillStyle = plate; ctx.fill(pPl);
+    if (g.lines.length) {
+      ctx.strokeStyle = ink; ctx.lineWidth = 1.15;
+      g.lines.forEach(function(d){ ctx.stroke(new Path2D(d)); });
+    }
+    ctx.restore();
+  }
+
+  var silUid = 0;
+  function sideSilhouetteSvg(type, hpPct, isEnemy){
+    var pct = (typeof hpPct === 'number' && Number.isFinite(hpPct)) ? Math.max(0, Math.min(100, hpPct)) : 100;
+    var gid = 'silG' + (++silUid);
+    var col = isEnemy ? '#f87171' : '#4ade80';
+    var shape;
+    if (type === 'AirCarrier') {
+      shape = '<path d="M8 34 L250 34 L244 25 L254 22 L12 22 L6 26 Z"/><rect x="148" y="13" width="30" height="9" rx="1"/><rect x="166" y="6" width="3" height="8"/><rect x="155" y="10" width="8" height="3"/>';
+    } else if (type === 'Destroyer') {
+      shape = '<path d="M18 35 L238 35 L250 24 L215 24 L208 26 L56 26 L44 23 L16 25 Z"/><rect x="138" y="16" width="24" height="10"/><rect x="104" y="18" width="14" height="8"/><rect x="170" y="20" width="12" height="6"/><rect x="150" y="7" width="2.5" height="10"/><rect x="112" y="11" width="2.5" height="8"/>';
+    } else if (type === 'Cruiser') {
+      shape = '<path d="M12 35 L242 35 L254 22 L212 23 L200 26 L48 26 L36 22 L10 25 Z"/><rect x="132" y="14" width="38" height="12"/><rect x="148" y="7" width="14" height="7"/><rect x="86" y="18" width="30" height="8"/><rect x="120" y="15" width="8" height="11"/><rect x="142" y="3" width="2.5" height="12"/><rect x="96" y="10" width="2.5" height="8"/>';
+    } else if (type === 'Submarine') {
+      shape = '<path d="M16 32 Q42 22 104 22 L176 22 Q226 22 246 31 Q220 35 170 35 L58 35 Q28 35 16 32 Z"/><path d="M116 22 L124 11 L154 11 L158 22 Z"/><rect x="136" y="5" width="2" height="7"/>';
+    } else if (type === 'Auxiliary') {
+      shape = '<path d="M14 35 L238 35 L248 24 L218 22 L18 22 L10 26 Z"/><rect x="78" y="14" width="44" height="9"/><rect x="148" y="16" width="32" height="7"/><rect x="96" y="7" width="3" height="8"/>';
+    } else {
+      shape = '<path d="M8 35 L244 35 L255 22 L205 22 L192 25 L48 25 L34 21 L6 24 Z"/><rect x="118" y="11" width="44" height="14"/><rect x="132" y="4" width="18" height="8"/><rect x="82" y="16" width="28" height="9"/><rect x="166" y="17" width="18" height="8"/><rect x="110" y="14" width="7" height="11"/><rect x="148" y="1" width="2.6" height="10"/><rect x="94" y="8" width="2.6" height="9"/>';
+    }
+    return '<svg viewBox="0 0 260 44"><defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="0"><stop offset="'+pct.toFixed(1)+'%" stop-color="'+col+'"/><stop offset="'+pct.toFixed(1)+'%" stop-color="#334155"/></linearGradient></defs><g fill="url(#'+gid+')">'+shape+'</g></svg>';
+  }
+
+  function entityClassType(ent){
+    var m = ent && resolveShipMeta(ent.shipId);
+    if (m && m.type) return m.type;
+    if (ent && ent.shipClassHint) return ent.shipClassHint;
+    return 'Battleship';
+  }
+
+  function sampleHpAt(ent, t, fallbackMax){
+    var hs = ent && ent.hpSamples;
+    if (hs && hs.length) {
+      if (t <= hs[0][0]) return hs[0][1];
+      for (var i = hs.length - 1; i >= 0; i--) {
+        if (hs[i][0] <= t) return hs[i][1];
+      }
+    }
+    var maxHp = fallbackMax || (ent && ent.maxHP) || 0;
+    if (!maxHp) return 0;
+    var aliveNow = Boolean(sampleAt(ent, t));
+    if (!aliveNow) return 0;
+    if (ent.survived === false) return Math.round(maxHp * Math.max(0.08, 1 - (t / Math.max(1, ent.lastT)) * 0.9));
+    return ent.remainingHP || maxHp;
   }
 
   function resolveShipMeta(shipId){
@@ -741,7 +852,7 @@
 
   var opt3D = true;
   var optFollow = false;
-  var layers = { islands: true, grid: true, labels: true, rings: true, trails: true, shells: true };
+  var layers = { islands: true, grid: true, labels: true, rings: true, trails: true, shells: true, torps: true, smokes: true };
   var cam = { targetX: 0, targetZ: 0, yaw: 0, pitch: 0.62, dist: 950 };
 
   // Account & Stats state
@@ -1059,7 +1170,7 @@
         '<div class="rp-badges"><span class="badge cn">CN</span><span class="badge mode">' + esc(d.battleTypeZh) + '</span>' + outBadge + '</div></div>' +
         '<div class="rp-row"><span>对战时间</span><span>' + esc(d.dateTime || '演示对局') + '</span></div>' +
         '<div class="rp-row"><span>地图</span><b>' + esc(d.mapNameZh) + '</b></div>' +
-        '<div class="rp-row"><span class="rp-ship">' + classIconSvg(meta ? meta.type : 'Battleship', '') + esc(shipN) + '</span><span>' + (d.entities.length) + ' 舰</span></div>' +
+        '<div class="rp-row"><span class="rp-ship">' + classIconSvg(meta ? meta.type : 'Battleship', 't-ico', 'self') + esc(shipN) + '</span><span>' + (d.entities.length) + ' 舰</span></div>' +
       '</div>';
     }).join('');
   }
@@ -1120,45 +1231,58 @@
     }
   }
 
-  // Built-in Demo Battle on Real 23_Shards Islands so users see full WoWSP UI immediately
+  // Built-in Demo Operations Battle on Real 23_Shards Islands so every aligned feature shows immediately
   function loadDemoReplay(){
     var dur = 600;
     var bounds = { minX: -600, maxX: 600, minZ: -600, maxZ: 600 };
     var roster = [
-      { n:'用户_Demo', clan:'DEMO', rel:0, shipId:3552524080, x0:-260, z0:-320, x1:-60, z1:160, dmg:142860, k:2, hits:48, pot:1840000, spot:72400, xp:1820, maxHP:64500, surv:true },
-      { n:'星河巡洋', clan:'PYX', rel:1, shipId:4276008752, x0:-150, z0:-380, x1:40, z1:80, dmg:96400, k:1, hits:92, pot:980000, spot:34100, xp:1410, maxHP:49400, surv:true },
-      { n:'深海潜影', clan:'PYX', rel:1, shipId:4181604048, x0:120, z0:-360, x1:180, z1:120, dmg:61200, k:1, hits:31, pot:640000, spot:118500, xp:1360, maxHP:20400, surv:true },
-      { n:'晨曦铁壁', clan:'CN', rel:1, shipId:3741267760, x0:-340, z0:-260, x1:-190, z1:40, dmg:78300, k:0, hits:36, pot:2210000, spot:22600, xp:1120, maxHP:69500, surv:false },
-      { n:'白浪逐舰', clan:'', rel:1, shipId:4281284304, x0:280, z0:-310, x1:140, z1:-10, dmg:52400, k:0, hits:28, pot:1120000, spot:15300, xp:940, maxHP:69650, surv:false },
-      { n:'极光守卫', clan:'RED', rel:2, shipId:4292818736, x0:-240, z0:310, x1:-80, z1:60, dmg:104500, k:1, hits:42, pot:1950000, spot:41000, xp:1260, maxHP:69300, surv:false },
-      { n:'风暴突击', clan:'RED', rel:2, shipId:3342808880, x0:110, z0:340, x1:60, z1:90, dmg:88200, k:1, hits:64, pot:1420000, spot:52800, xp:1150, maxHP:58500, surv:true },
-      { n:'赤焰航母', clan:'RED', rel:2, shipId:4183733712, x0:-360, z0:390, x1:-290, z1:260, dmg:71900, k:0, hits:19, pot:760000, spot:96400, xp:980, maxHP:30800, surv:false },
-      { n:'寒冰驱逐', clan:'', rel:2, shipId:3751687984, x0:290, z0:320, x1:170, z1:100, dmg:43800, k:0, hits:24, pot:540000, spot:83200, xp:870, maxHP:46100, surv:false },
-      { n:'铁血巡洋', clan:'RED', rel:2, shipId:3542038512, x0:-10, z0:370, x1:-10, z1:150, dmg:66400, k:0, hits:58, pot:1180000, spot:29000, xp:810, maxHP:59000, surv:false },
+      { n:'用户_Demo', clan:'DEMO', rel:0, shipId:3552524080, hint:'Battleship', x0:-260, z0:-320, x1:-60, z1:140, dmg:142860, k:2, hits:48, pot:1840000, spot:72400, xp:1820, maxHP:64500, surv:true },
+      { n:'星河巡洋', clan:'PYX', rel:1, shipId:4276008752, hint:'Cruiser', x0:-150, z0:-360, x1:30, z1:80, dmg:96400, k:1, hits:92, pot:980000, spot:34100, xp:1410, maxHP:49400, surv:true },
+      { n:'深海驱逐', clan:'PYX', rel:1, shipId:4181604048, hint:'Destroyer', x0:110, z0:-340, x1:180, z1:120, dmg:61200, k:1, hits:31, pot:640000, spot:118500, xp:1360, maxHP:20400, surv:true },
+      { n:'护航运输舰', clan:'', rel:1, shipId:0, hint:'Auxiliary', x0:-40, z0:-280, x1:-10, z1:20, dmg:0, k:0, hits:0, pot:410000, spot:0, xp:0, maxHP:21260, surv:true },
+      { n:'极光守卫', clan:'RED', rel:2, shipId:4292818736, hint:'Battleship', x0:-220, z0:310, x1:-80, z1:60, dmg:104500, k:1, hits:42, pot:1950000, spot:41000, xp:1260, maxHP:69300, surv:false },
+      { n:'风暴突击', clan:'RED', rel:2, shipId:3342808880, hint:'Cruiser', x0:110, z0:340, x1:60, z1:90, dmg:88200, k:1, hits:64, pot:1420000, spot:52800, xp:1150, maxHP:58500, surv:true },
+      { n:'赤焰航母', clan:'RED', rel:2, shipId:4183733712, hint:'AirCarrier', x0:-340, z0:380, x1:-260, z1:240, dmg:71900, k:0, hits:19, pot:760000, spot:96400, xp:980, maxHP:30800, surv:false },
+      { n:'寒冰潜艇', clan:'', rel:2, shipId:3751687984, hint:'Submarine', x0:250, z0:300, x1:150, z1:100, dmg:43800, k:0, hits:24, pot:540000, spot:83200, xp:870, maxHP:24500, surv:false },
     ];
-    var entities = [], events = [], brPlayers = [];
+    var entities = [], events = [], shells = [], torpedoes = [], brPlayers = [];
     roster.forEach(function(r, idx){
       var eid = 900000 + idx;
-      var tr = [];
-      var life = r.surv ? dur : (310 + idx * 28);
+      var tr = [], hpTr = [];
+      var life = r.surv ? dur : (310 + idx * 38);
       for (var t = 0; t <= life; t += 2) {
         var u = t / dur;
-        var curve = Math.sin(u * Math.PI * 1.4 + idx) * 48;
+        var curve = Math.sin(u * Math.PI * 1.4 + idx) * 44;
         var x = r.x0 + (r.x1 - r.x0) * u + curve * (idx % 2 ? 1 : -1);
-        var z = r.z0 + (r.z1 - r.z0) * u + Math.cos(u * Math.PI + idx) * 28;
+        var z = r.z0 + (r.z1 - r.z0) * u + Math.cos(u * Math.PI + idx) * 24;
         var dx = (r.x1 - r.x0) / dur, dz = (r.z1 - r.z0) / dur;
         tr.push([t, Math.round(x*10)/10, Math.round(z*10)/10, Math.round(Math.atan2(dx, dz)*1000)/1000]);
+        if (t % 20 === 0) {
+          var hpNow = r.surv ? Math.round(r.maxHP * (1 - u * (0.2 + idx * 0.04))) : Math.round(r.maxHP * Math.max(0, 1 - t / life));
+          hpTr.push([t, hpNow]);
+        }
       }
-      for (var s = 45; s < life - 15; s += (28 + (idx % 4) * 9)) {
-        var tgt = roster[r.rel === 2 ? (idx % 5) : (5 + (idx % 5))];
-        events.push({ t: s, kind: 'shot', eid: eid, x: Math.round((tgt.x0 + (tgt.x1 - tgt.x0) * (s/dur))*10)/10, z: Math.round((tgt.z0 + (tgt.z1 - tgt.z0) * (s/dur))*10)/10 });
+      if (!r.surv) hpTr.push([life, 0]);
+      for (var s = 18; s < life - 12; s += (22 + (idx % 3) * 8)) {
+        if (r.hint === 'Auxiliary') continue;
+        var su = s / dur;
+        var sx = r.x0 + (r.x1 - r.x0) * su + Math.sin(su * Math.PI * 1.4 + idx) * 44 * (idx % 2 ? 1 : -1);
+        var sz = r.z0 + (r.z1 - r.z0) * su + Math.cos(su * Math.PI + idx) * 24;
+        var tgt = roster[r.rel === 2 ? (idx % 4) : (4 + (idx % 4))];
+        var tx = tgt.x0 + (tgt.x1 - tgt.x0) * su, tz = tgt.z0 + (tgt.z1 - tgt.z0) * su;
+        shells.push({ t: s, ownerId: eid, salvoId: s, x: Math.round(sx*10)/10, y: 4, z: Math.round(sz*10)/10, tx: Math.round(tx*10)/10, ty: 0, tz: Math.round(tz*10)/10, dur: 9.5 });
+        events.push({ t: s, kind: 'shot', eid: eid, x: Math.round(tx*10)/10, z: Math.round(tz*10)/10 });
+        if (r.hint === 'Destroyer' || r.hint === 'Submarine') {
+          var dl = Math.hypot(tx - sx, tz - sz) || 1;
+          torpedoes.push({ t: s + 4, ownerId: eid, x: Math.round(sx*10)/10, z: Math.round(sz*10)/10, dx: (tx - sx) / dl, dz: (tz - sz) / dl });
+        }
       }
       entities.push({
-        eid: eid, name: r.n, clanTag: r.clan, shipId: r.shipId, relation: r.rel, isPlayer: r.rel === 0, isKnown: true,
-        firstT: 0, lastT: life, samples: tr, dist: 1420 + idx * 90, shotCount: 12,
+        eid: eid, name: r.n, clanTag: r.clan, shipId: r.shipId, shipClassHint: r.hint, relation: r.rel, isPlayer: r.rel === 0, isKnown: true,
+        firstT: 0, lastT: life, samples: tr, hpSamples: hpTr, dist: 1420 + idx * 90, shotCount: 12,
         damage: r.dmg, kills: r.k, hits: r.hits, mainShots: r.hits * 2, secHits: r.rel===0?214:0,
         potentialDamage: r.pot, spottingDamage: r.spot, baseXP: r.xp, battleXP: r.rel===2?r.xp:Math.round(r.xp*1.5),
-        maxHP: r.maxHP, remainingHP: r.surv ? Math.round(r.maxHP * (0.42 + idx * 0.04)) : 0, survived: r.surv
+        maxHP: r.maxHP, remainingHP: r.surv ? Math.round(r.maxHP * (0.48 + idx * 0.04)) : 0, survived: r.surv
       });
       brPlayers.push({
         accountDBID: String(10000+idx), name: r.n, clanTag: r.clan, teamId: r.rel===2?1:0, shipId: r.shipId,
@@ -1166,48 +1290,92 @@
         kills: r.k, mainShots: r.hits*2, mainHits: r.hits, secShots: r.rel===0?420:0, secHits: r.rel===0?214:0,
         apDamage: Math.round(r.dmg*0.65), heDamage: Math.round(r.dmg*0.2), fireSecDamage: Math.round(r.dmg*0.15),
         damage: r.dmg, potentialDamage: r.pot, spottingDamage: r.spot, baseXP: r.xp, battleXP: r.rel===2?r.xp:Math.round(r.xp*1.5),
-        isBot: false, isPlayer: r.rel===0, isWinner: r.rel!==2
+        isBot: r.hint==='Auxiliary', isPlayer: r.rel===0, isWinner: r.rel!==2
       });
     });
+    var smokes = [
+      { eid: 8001, x: -110, z: -40, r: 44, startT: 0, endT: 260 },
+      { eid: 8002, x: 145, z: -110, r: 40, startT: 0, endT: 185 },
+    ];
+    var operation = {
+      scenario: 'convoy_demo', nameZh: '北极船团',
+      tasks: [
+        { category: 1, label: '与运输舰会合，并开始为其护航', status: 2, startTime: 0, closeTime: 90, currentValue: 1, targetValue: 1 },
+        { category: 1, label: '紧随并护航运输舰至会合点', status: 2, startTime: 90, closeTime: 600, currentValue: 0, targetValue: 0 },
+        { category: 2, label: '击毁敌方主力战舰', status: 2, startTime: 60, closeTime: 480, currentValue: 3, targetValue: 4 },
+        { category: 2, label: '确保运输舰在时间结束前抵达', status: 2, startTime: 120, closeTime: 540, currentValue: 0, targetValue: 0 },
+        { category: 2, label: '前往指定区域侦察敌舰', status: 0, startTime: 30, closeTime: 240, currentValue: 0, targetValue: 0 },
+      ]
+    };
     var series = [];
     for (var tt = 0; tt <= dur; tt += 20) {
       series.push({ t: tt, nearest: Math.round((460 - Math.sin(tt/dur*Math.PI)*240)*10)/10, events: events.filter(function(e){return e.t<=tt;}).length });
     }
     var demo = {
-      id: 'demo_shards', name: '演示对局 · 碎钻群岛',
+      id: 'demo_shards', name: '演示行动 · 北极船团',
       data: {
         meta: { playerName: '用户_Demo', playerVehicle: 'PGSB708-Bismarck-1941', mapName: 'spaces/23_Shards', vehicles: [] },
-        mapSpaceKey: '23_shards', mapNameZh: '碎钻群岛', battleTypeZh: '随机战', dateTime: '演示对局 20:00',
+        mapSpaceKey: '23_shards', mapNameZh: '碎钻群岛', battleTypeZh: '行动', dateTime: '演示行动 20:00',
         playerVehicle: 'PGSB708-Bismarck-1941', duration: dur, posPackets: 3000, bounds: bounds,
-        entities: entities, zones: [{ eid: 1, label:'A', x:-240, z:0, r:85 }, { eid: 2, label:'B', x:0, z:0, r:85 }, { eid: 3, label:'C', x:240, z:0, r:85 }],
+        entities: entities, zones: [{ eid: 1, label:'A', x:-220, z:0, r:85 }, { eid: 2, label:'B', x:0, z:0, r:85 }, { eid: 3, label:'C', x:220, z:0, r:85 }],
+        shells: shells, torpedoes: torpedoes, smokes: smokes, operation: operation,
         events: events.sort(function(a,b){return a.t-b.t;}),
         battleResults: { winnerTeamId: 0, battleDuration: dur, credits: 326400, freeXP: 1850, xpEarned: 2730, playerWon: true, playerTeamId: 0, players: brPlayers },
         analysis: {
-          outcome: '胜利', dmgRank: 1, xpRank: 1, teamSize: 5, totalDist: 1420, avgEngKm: 9.8, minEngKm: 6.4,
+          outcome: '胜利', dmgRank: 1, xpRank: 1, teamSize: 4, totalDist: 1420, avgEngKm: 9.8, minEngKm: 6.4,
           phases: [
-            { name:'开局展开 (0–3min)', shots: events.filter(function(e){return e.t<180;}).length, note:'完成点位展开与中路岛屿卡位' },
-            { name:'中期接战 (3–8min)', shots: events.filter(function(e){return e.t>=180&&e.t<480;}).length, note:'主副炮压制敌方战列线并协助占点' },
-            { name:'残局收割 (8min+)', shots: events.filter(function(e){return e.t>=480;}).length, note:'稳步推进收割残血目标' },
+            { name:'开局展开 (0–3min)', shots: events.filter(function(e){return e.t<180;}).length, note:'完成点位展开与运输舰护航队形' },
+            { name:'中期接战 (3–8min)', shots: events.filter(function(e){return e.t>=180&&e.t<480;}).length, note:'主副炮压制敌方波次并避开雷击' },
+            { name:'残局收割 (8min+)', shots: events.filter(function(e){return e.t>=480;}).length, note:'护送运输舰安全抵达会合点' },
           ],
           series: series,
           insights: [
             '伤害位列本队第 1，输出核心表现突出（142,860 伤害 / 2 击沉）。',
-            '承受潜在伤害高达 184 万，在前线承担了大量敌方集火。',
-            '副炮命中 214 发，配合主炮在中近距离形成持续压制。',
-            '平均最近交战距离约 9.8 km，兼顾了副炮输出窗口与生存空间。',
+            '承受潜在伤害高达 184 万，为护航运输舰挡下了大量集火。',
+            '已展示真实 3D 炮线、鱼雷尾迹、烟雾倒计时与分舰种矢量图标。',
           ],
-          summary: '本局胜利。驾驶战舰打出 142,860 伤害、2 击沉、1,820 裸经验（队内伤害第 1/5，经验第 1/5）。'
+          summary: '行动胜利。打出 142,860 伤害、2 击沉、1,820 裸经验（队内第 1/4）。'
         }
       }
     };
     replays = replays.filter(function(r){ return r.id !== demo.id; });
     replays.unshift(demo);
     selectReplay(demo);
+    curT = 62; $('timeSlider').value = '62'; updateHud(); draw();
     switchView('replay');
-    toast('已加载演示对局（碎钻群岛真实岛屿地形）');
+    toast('已加载演示行动（含 3D 炮线、鱼雷、烟雾倒计时与行动任务）');
   }
 
   // ===== Replay HUD Update =====
+  function renderOpTasks(d){
+    var panel = $('opTaskPanel');
+    var op = d && d.operation;
+    if (!op || !op.tasks || !op.tasks.length) { panel.style.display = 'none'; return; }
+    panel.style.display = 'block';
+    $('opTaskTitle').textContent = op.nameZh || '行动';
+    function fmtTask(t){
+      var cls = 'wait', ico = '○', rhs = '';
+      if (t.closeTime > 0 && curT >= t.closeTime) {
+        if (t.status === 2) { cls = 'done'; ico = '✓'; rhs = '已完成'; }
+        else { cls = 'fail'; ico = '✕'; rhs = '未完成'; }
+      } else if (curT >= t.startTime) {
+        cls = 'act'; ico = '◔';
+        if (t.targetValue > 0) rhs = '(' + Math.min(t.targetValue, Math.round(t.currentValue * Math.min(1, (curT - t.startTime) / Math.max(1, (t.closeTime || d.duration) - t.startTime)))) + '/' + t.targetValue + ')';
+        else if (t.closeTime > 0) rhs = fmtClock(t.closeTime - curT);
+        else rhs = '进行中';
+      } else {
+        cls = 'wait'; ico = '○'; rhs = fmtClock(t.startTime - curT);
+      }
+      return '<div class="op-task"><div class="op-task-l"><span class="op-ico '+cls+'">'+ico+'</span><span>'+esc(t.label)+'</span></div><span class="op-task-r '+cls+'">'+rhs+'</span></div>';
+    }
+    var mainT = op.tasks.filter(function(t){ return t.category === 1; });
+    var secT = op.tasks.filter(function(t){ return t.category !== 1; });
+    var html = '';
+    if (mainT.length) html += '<div class="op-sec">主要任务</div>' + mainT.map(fmtTask).join('');
+    if (secT.length) html += '<div class="op-sec">次要任务</div>' + secT.map(fmtTask).join('');
+    $('opTaskBody').innerHTML = html;
+  }
+
   function updateHud(){
     if (!active) return;
     var d = active.data;
@@ -1226,14 +1394,17 @@
     $('hudAiBtn').addEventListener('click', function(){ switchView('analysis'); });
     $('hudShotBtn').addEventListener('click', exportScreenshot);
 
+    renderOpTasks(d);
+
     var allies = d.entities.filter(function(e){ return e.relation !== 2; });
     var enemies = d.entities.filter(function(e){ return e.relation === 2; });
     function iconStrip(list, side){
       return list.map(function(e){
         var meta = resolveShipMeta(e.shipId);
+        var stype = entityClassType(e);
         var alive = Boolean(sampleAt(e, curT));
-        var cls = 't-ico ' + (e.isPlayer ? 'self' : side) + (alive ? '' : ' sunk');
-        return '<span title="' + esc((meta?meta.name:'') + ' · ' + e.name) + '" data-pickeid="' + e.eid + '">' + classIconSvg(meta ? meta.type : 'Battleship', cls) + '</span>';
+        var variant = !alive ? (side === 'enemy' ? 'sunk-enemy' : 'sunk') : (e.isPlayer ? 'self' : side);
+        return '<span title="' + esc((meta?meta.name:'') + ' · ' + e.name) + '" data-pickeid="' + e.eid + '">' + classIconSvg(stype, 't-ico' + (alive?'':' sunk'), variant) + '</span>';
       }).join('');
     }
     $('teamStrip').innerHTML = '<div class="team-icons">' + iconStrip(allies, 'ally') + '</div><span class="team-vs">VS</span><div class="team-icons">' + iconStrip(enemies, 'enemy') + '</div>';
@@ -1241,15 +1412,15 @@
     var sel = d.entities.find(function(e){ return e.eid === selectedEid; }) || d.entities[0];
     if (sel) {
       var meta = resolveShipMeta(sel.shipId);
+      var stype = entityClassType(sel);
       var isEnemy = sel.relation === 2;
-      $('hsName').textContent = meta ? ('T' + meta.tier + ' ' + meta.name) : sel.name;
+      $('hsName').textContent = meta ? (tierRoman(meta.tier) + ' ' + meta.name) : sel.name;
       var maxHp = sel.maxHP || (meta && meta.hp) || 0;
-      var aliveNow = Boolean(sampleAt(sel, curT));
-      var estHp = maxHp ? (aliveNow ? (sel.survived === false ? Math.round(maxHp * Math.max(0.08, 1 - (curT / Math.max(1, sel.lastT)) * 0.9)) : (sel.remainingHP || maxHp)) : 0) : 0;
-      $('hsHp').textContent = maxHp ? (estHp.toLocaleString() + ' / ' + maxHp.toLocaleString()) : (sel.isPlayer ? '旗舰' : (isEnemy ? '敌军' : '友军'));
+      var curHp = sampleHpAt(sel, curT, maxHp);
+      var pct = maxHp ? Math.max(0, Math.min(100, curHp / maxHp * 100)) : (sampleAt(sel, curT) ? 100 : 0);
+      $('hsHp').textContent = maxHp ? (curHp.toLocaleString() + ' / ' + maxHp.toLocaleString()) : (sel.isPlayer ? '旗舰' : (isEnemy ? '敌军' : '友军'));
       $('hsSil').className = 'hs-sil ' + (isEnemy ? 'enemy' : 'self');
-      $('hsSil').innerHTML = sideSilhouetteSvg(meta ? meta.type : 'Battleship');
-      var pct = maxHp ? Math.max(0, Math.min(100, estHp / maxHp * 100)) : (aliveNow ? 100 : 0);
+      $('hsSil').innerHTML = sideSilhouetteSvg(stype, pct, isEnemy);
       var bar = $('hsBar');
       bar.className = 'hs-bar' + (isEnemy ? ' enemy' : '');
       bar.style.width = pct.toFixed(1) + '%';
@@ -1471,47 +1642,103 @@
       });
     }
 
-    // 7. 3D Parabolic Shell Arcs & Impact Ripples
-    if (layers.shells && d.events.length) {
-      var entById = new Map();
-      d.entities.forEach(function(e){ entById.set(e.eid, e); });
-      for (var ei = 0; ei < d.events.length; ei++) {
-        var ev = d.events[ei];
-        var dt = curT - ev.t;
-        if (dt < 0 || dt > 12) continue;
-        var srcEnt = entById.get(ev.eid);
-        var srcSt = srcEnt ? sampleAt(srcEnt, ev.t) : null;
-        if (!srcSt) continue;
-        var u = Math.min(1, dt / 6);
-        var arcH = Math.min(60, Math.hypot(ev.x - srcSt.x, ev.z - srcSt.z) * 0.16);
-        var colS = srcEnt.relation === 2 ? 'rgba(248,113,113,' : 'rgba(253,224,71,';
-        if (dt <= 6) {
-          ctx.strokeStyle = colS + '0.68)';
-          ctx.lineWidth = 1.6;
-          var segs = 14;
-          var uStart = Math.max(0, u - 0.32);
-          for (var si = 0; si < segs; si++) {
-            var t0 = uStart + (u - uStart) * (si / segs);
-            var t1 = uStart + (u - uStart) * ((si + 1) / segs);
-            var x0 = srcSt.x + (ev.x - srcSt.x) * t0, z0 = srcSt.z + (ev.z - srcSt.z) * t0, y0 = 4 * arcH * t0 * (1 - t0);
-            var x1 = srcSt.x + (ev.x - srcSt.x) * t1, z1 = srcSt.z + (ev.z - srcSt.z) * t1, y1 = 4 * arcH * t1 * (1 - t1);
-            drawSeg3D(ctx, camera, x0, y0, z0, x1, y1, z1);
+    // 6.5. Smoke Screens with live countdown (matching WoWSP)
+    if (layers.smokes && d.smokes && d.smokes.length) {
+      d.smokes.forEach(function(sm){
+        if (curT < sm.startT || curT > sm.endT) return;
+        var rem = Math.max(0, Math.ceil(sm.endT - curT));
+        ctx.fillStyle = 'rgba(203, 213, 225, 0.28)';
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.5)';
+        ctx.lineWidth = 1.2;
+        var sPts = [];
+        for (var sa = 0; sa < 24; sa++) {
+          var ang = sa / 24 * Math.PI * 2;
+          sPts.push([sm.x + Math.cos(ang)*sm.r, 1.4, sm.z + Math.sin(ang)*sm.r]);
+        }
+        fillClippedPoly(ctx, camera, sPts);
+        strokeClippedPoly(ctx, camera, sPts);
+        var cpS = proj(sm.x, 8, sm.z);
+        if (cpS.visible) {
+          ctx.font = '800 13px system-ui, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = 'rgba(15,23,42,.82)';
+          ctx.fillText(rem + 's', cpS.x + 1, cpS.y + 1);
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillText(rem + 's', cpS.x, cpS.y);
+        }
+      });
+    }
+
+    // 7. Real 3D Ballistic Cannon Lines (d.shells from 0x08 receiveArtilleryShots) & Torpedoes
+    var entById = new Map();
+    d.entities.forEach(function(e){ entById.set(e.eid, e); });
+    if (layers.shells && d.shells && d.shells.length) {
+      for (var shi = 0; shi < d.shells.length; shi++) {
+        var sh = d.shells[shi];
+        var dt = curT - sh.t;
+        if (dt < 0 || dt > sh.dur + 2.8) continue;
+        var own = entById.get(sh.ownerId);
+        var isEn = own ? (own.relation === 2) : false;
+        var colLine = isEn ? 'rgba(255,118,92,' : 'rgba(255,214,102,';
+        var distS = Math.hypot(sh.tx - sh.x, sh.tz - sh.z);
+        var apex = Math.min(72, Math.max(12, distS * 0.16));
+        if (dt <= sh.dur) {
+          var u = Math.max(0, Math.min(1, dt / Math.max(0.4, sh.dur)));
+          // Draw faint full planned arc + bright trailing cannon streak
+          ctx.strokeStyle = colLine + '0.26)';
+          ctx.lineWidth = 1;
+          var segF = 12;
+          for (var sf = 0; sf < segF; sf++) {
+            var a0 = sf / segF, a1 = (sf + 1) / segF;
+            drawSeg3D(ctx, camera,
+              sh.x + (sh.tx - sh.x) * a0, sh.y + 4 * apex * a0 * (1 - a0), sh.z + (sh.tz - sh.z) * a0,
+              sh.x + (sh.tx - sh.x) * a1, sh.y + 4 * apex * a1 * (1 - a1), sh.z + (sh.tz - sh.z) * a1);
           }
-          var head = proj(srcSt.x + (ev.x - srcSt.x) * u, 4 * arcH * u * (1 - u), srcSt.z + (ev.z - srcSt.z) * u);
+          ctx.strokeStyle = colLine + '0.88)';
+          ctx.lineWidth = 1.9;
+          var uStart = Math.max(0, u - 0.36);
+          for (var si = 0; si < 8; si++) {
+            var t0 = uStart + (u - uStart) * (si / 8);
+            var t1 = uStart + (u - uStart) * ((si + 1) / 8);
+            drawSeg3D(ctx, camera,
+              sh.x + (sh.tx - sh.x) * t0, sh.y + 4 * apex * t0 * (1 - t0), sh.z + (sh.tz - sh.z) * t0,
+              sh.x + (sh.tx - sh.x) * t1, sh.y + 4 * apex * t1 * (1 - t1), sh.z + (sh.tz - sh.z) * t1);
+          }
+          var head = proj(sh.x + (sh.tx - sh.x) * u, sh.y + 4 * apex * u * (1 - u), sh.z + (sh.tz - sh.z) * u);
           if (head.visible) {
-            ctx.fillStyle = '#fff';
-            ctx.beginPath(); ctx.arc(head.x, head.y, 2.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = isEn ? '#fecaca' : '#fef9c3';
+            ctx.beginPath(); ctx.arc(head.x, head.y, 2.3, 0, Math.PI * 2); ctx.fill();
           }
         } else {
-          // Splash ripple
-          var rp = (dt - 6) / 6;
-          var rad = 6 + rp * 22;
-          ctx.strokeStyle = colS + (1 - rp).toFixed(2) + ')';
-          ctx.lineWidth = 1.4;
-          for (var ra = 0; ra < 18; ra++) {
-            var r0 = ra / 18 * Math.PI * 2, r1 = (ra + 1) / 18 * Math.PI * 2;
-            drawSeg3D(ctx, camera, ev.x + Math.cos(r0)*rad, 0.4, ev.z + Math.sin(r0)*rad, ev.x + Math.cos(r1)*rad, 0.4, ev.z + Math.sin(r1)*rad);
+          // Splash ripple at impact
+          var rp = (dt - sh.dur) / 2.8;
+          var rad = 4 + rp * 18;
+          ctx.strokeStyle = colLine + ((1 - rp) * 0.75).toFixed(2) + ')';
+          ctx.lineWidth = 1.3;
+          for (var ra = 0; ra < 14; ra++) {
+            var r0 = ra / 14 * Math.PI * 2, r1 = (ra + 1) / 14 * Math.PI * 2;
+            drawSeg3D(ctx, camera, sh.tx + Math.cos(r0)*rad, 0.4, sh.tz + Math.sin(r0)*rad, sh.tx + Math.cos(r1)*rad, 0.4, sh.tz + Math.sin(r1)*rad);
           }
+        }
+      }
+    }
+    if (layers.torps && d.torpedoes && d.torpedoes.length) {
+      for (var tpi = 0; tpi < d.torpedoes.length; tpi++) {
+        var tp = d.torpedoes[tpi];
+        var tdt = curT - tp.t;
+        if (tdt < 0 || tdt > 55) continue;
+        var ownT = entById.get(tp.ownerId);
+        var isEnT = ownT ? (ownT.relation === 2) : false;
+        var spdT = 11.5;
+        var txN = tp.x + tp.dx * spdT * tdt, tzN = tp.z + tp.dz * spdT * tdt;
+        var tail = Math.min(28, spdT * tdt);
+        ctx.strokeStyle = isEnT ? 'rgba(255,95,86,0.75)' : 'rgba(56,220,255,0.75)';
+        ctx.lineWidth = 2;
+        drawSeg3D(ctx, camera, txN - tp.dx * tail, 0.5, tzN - tp.dz * tail, txN, 0.5, tzN);
+        var pTp = proj(txN, 0.6, tzN);
+        if (pTp.visible) {
+          ctx.fillStyle = isEnT ? '#fca5a5' : '#a5f3fc';
+          ctx.beginPath(); ctx.arc(pTp.x, pTp.y, 2.2, 0, Math.PI * 2); ctx.fill();
         }
       }
     }
@@ -1563,12 +1790,18 @@
       hitBoxes.push({ eid: ent.eid, x: p.x, y: p.y, r: Math.max(14, len * p.s * 0.9) });
 
       if (layers.labels) {
-        var lblName = meta ? meta.name : ent.name;
-        ctx.font = '700 10.5px system-ui, sans-serif';
-        var tw = Math.max(66, Math.max(ctx.measureText(lblName).width, ctx.measureText(ent.name).width) + 22);
-        var th = 28;
+        var lblType = entityClassType(ent);
+        var tierStr = meta ? (tierRoman(meta.tier) + ' ') : '';
+        var lblName = meta ? (tierStr + meta.name) : ent.name;
+        var maxHpL = ent.maxHP || (meta && meta.hp) || 0;
+        var curHpL = sampleHpAt(ent, curT, maxHpL);
+        var hpPctL = maxHpL ? Math.max(0, Math.min(1, curHpL / maxHpL)) : 1;
+        var hpTxt = maxHpL ? (curHpL.toLocaleString() + ' / ' + maxHpL.toLocaleString()) : '';
+        ctx.font = '700 10px system-ui, sans-serif';
+        var tw = Math.max(96, Math.max(ctx.measureText(lblName).width + 26, ctx.measureText(ent.name).width + 14, ctx.measureText(hpTxt).width + 16));
+        var th = maxHpL ? 40 : 28;
         var lx = p.x - tw * 0.5;
-        var ly = p.y - 42;
+        var ly = p.y - th - 18;
         // Anti-overlap nudge
         for (var oi = 0; oi < placedLabels.length; oi++) {
           var o = placedLabels[oi];
@@ -1578,29 +1811,39 @@
         }
         placedLabels.push({ x: lx, y: ly, w: tw, h: th });
         // Leader line
-        ctx.strokeStyle = isSel ? 'rgba(56,189,248,.85)' : 'rgba(148,197,255,.35)';
+        ctx.strokeStyle = isSel ? 'rgba(56,189,248,.9)' : 'rgba(148,197,255,.35)';
         ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(p.x, p.y - 6); ctx.lineTo(p.x, ly + th); ctx.stroke();
-        // Glassmorphic nameplate
-        ctx.fillStyle = isSel ? 'rgba(10,36,58,.92)' : 'rgba(9,18,30,.86)';
-        ctx.strokeStyle = isSel ? '#38bdf8' : (ent.isPlayer ? 'rgba(250,204,21,.7)' : (ent.relation === 1 ? 'rgba(34,197,94,.55)' : 'rgba(239,68,68,.55)'));
-        ctx.lineWidth = isSel ? 1.4 : 1;
+        // Glassmorphic WoWSP nameplate
+        ctx.fillStyle = isSel ? 'rgba(10,36,58,.94)' : 'rgba(9,18,30,.88)';
+        ctx.strokeStyle = isSel ? '#38bdf8' : (ent.isPlayer ? 'rgba(250,204,21,.75)' : (ent.relation === 1 ? 'rgba(34,197,94,.55)' : 'rgba(239,68,68,.55)'));
+        ctx.lineWidth = isSel ? 1.5 : 1;
         ctx.beginPath();
         ctx.roundRect ? ctx.roundRect(lx, ly, tw, th, 5) : ctx.rect(lx, ly, tw, th);
         ctx.fill(); ctx.stroke();
-        // HP mini bar
-        ctx.fillStyle = 'rgba(255,255,255,.12)';
-        ctx.fillRect(lx + 4, ly + th - 5, tw - 8, 2.5);
-        ctx.fillStyle = fillCol;
-        ctx.fillRect(lx + 4, ly + th - 5, tw - 8, 2.5);
-        // Texts
-        ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-        ctx.fillStyle = '#f1f5f9';
-        ctx.font = '800 10px system-ui, sans-serif';
-        ctx.fillText(lblName, lx + 6, ly + 3);
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '500 9px system-ui, sans-serif';
-        ctx.fillText(ent.name, lx + 6, ly + 13);
+        // Player name
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '600 9px system-ui, sans-serif';
+        ctx.fillText(ent.name, lx + tw * 0.5, ly + 3);
+        // Exact WoWSP class icon + Tier + Ship name
+        var icVariant = ent.isPlayer ? 'self' : (ent.relation === 2 ? 'enemy' : 'ally');
+        drawCanvasClassIcon(ctx, lblType, icVariant, lx + 6, ly + 15, 16, 9);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '800 9.5px system-ui, sans-serif';
+        ctx.fillText(lblName, lx + 25, ly + 14);
+        // Live HP bar with HP / MaxHP
+        if (maxHpL) {
+          ctx.fillStyle = 'rgba(15,23,42,.85)';
+          ctx.fillRect(lx + 5, ly + 26, tw - 10, 10);
+          ctx.fillStyle = ent.relation === 2 ? '#ef4444' : '#22c55e';
+          ctx.fillRect(lx + 5, ly + 26, (tw - 10) * hpPctL, 10);
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#fff';
+          ctx.font = '700 8px system-ui, sans-serif';
+          ctx.fillText(hpTxt, lx + tw * 0.5, ly + 31);
+        }
       }
     });
 
@@ -1674,12 +1917,52 @@
       }
     }
 
-    // Camera view rectangle / center indicator
-    var cp = px(cam.targetX, cam.targetZ);
-    var boxR = Math.min(ms * 0.45, cam.dist * 0.28 / (b.maxX - b.minX) * ms);
-    ctx.strokeStyle = 'rgba(255,255,255,.42)';
-    ctx.lineWidth = 1 * dpr;
-    ctx.strokeRect(cp[0] - boxR, cp[1] - boxR * 0.65, boxR * 2, boxR * 1.3);
+    // Smoke screens on minimap with countdown
+    if (layers.smokes && d.smokes && d.smokes.length) {
+      d.smokes.forEach(function(sm){
+        if (curT < sm.startT || curT > sm.endT) return;
+        var spM = px(sm.x, sm.z);
+        var srM = Math.max(4 * dpr, sm.r / (b.maxX - b.minX) * ms);
+        ctx.fillStyle = 'rgba(226,232,240,.35)';
+        ctx.beginPath(); ctx.arc(spM[0], spM[1], srM, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 ' + (7.5 * dpr) + 'px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(Math.max(0, Math.ceil(sm.endT - curT)) + 's', spM[0], spM[1] + 2 * dpr);
+      });
+    }
+
+    // True 3D camera frustum trapezoid projected onto y=0 plane
+    if (camera && !camera.ortho && camera.f) {
+      var cw = camera.w, ch = camera.h;
+      var cp2 = Math.cos(cam.pitch), sp2 = Math.sin(cam.pitch);
+      var sy2 = Math.sin(cam.yaw), cy2 = Math.cos(cam.yaw);
+      var fVec = [-cp2 * sy2, -sp2, cp2 * cy2];
+      var rVec = [cy2, 0, sy2];
+      var uVec = [fVec[1]*rVec[2]-fVec[2]*rVec[1], fVec[2]*rVec[0]-fVec[0]*rVec[2], fVec[0]*rVec[1]-fVec[1]*rVec[0]];
+      var corners = [[0,0],[cw,0],[cw,ch],[0,ch]].map(function(sc){
+        var nx = (sc[0] - cw * 0.5) / camera.f;
+        var ny = (ch * 0.5 - sc[1]) / camera.f;
+        var dx = fVec[0] + rVec[0]*nx + uVec[0]*ny;
+        var dy = fVec[1] + rVec[1]*nx + uVec[1]*ny;
+        var dz = fVec[2] + rVec[2]*nx + uVec[2]*ny;
+        var t = (dy < -0.04) ? (-camera.eyeY / dy) : 2200;
+        t = Math.min(2200, Math.max(0, t));
+        return px(camera.eyeX + dx * t, camera.eyeZ + dz * t);
+      });
+      ctx.strokeStyle = 'rgba(255,255,255,.5)';
+      ctx.lineWidth = 1 * dpr;
+      ctx.beginPath();
+      ctx.moveTo(corners[0][0], corners[0][1]);
+      for (var ci = 1; ci < 4; ci++) ctx.lineTo(corners[ci][0], corners[ci][1]);
+      ctx.closePath(); ctx.stroke();
+    } else {
+      var cp = px(cam.targetX, cam.targetZ);
+      var boxR = Math.min(ms * 0.45, cam.dist * 0.28 / (b.maxX - b.minX) * ms);
+      ctx.strokeStyle = 'rgba(255,255,255,.42)';
+      ctx.lineWidth = 1 * dpr;
+      ctx.strokeRect(cp[0] - boxR, cp[1] - boxR * 0.65, boxR * 2, boxR * 1.3);
+    }
 
     // Ships
     d.entities.forEach(function(ent){
@@ -1934,8 +2217,8 @@
           var m = resolveShipMeta(p.shipId);
           var clan = p.clanTag ? '<span style="color:var(--cyan);font-size:11px">[' + esc(p.clanTag) + ']</span> ' : '';
           return '<tr class="' + (p.isPlayer ? 'is-me' : '') + '">' +
-            '<td>' + clan + '<b>' + esc(p.name) + '</b></td>' +
-            '<td><span style="display:inline-flex;align-items:center;gap:5px">' + classIconSvg(m?m.type:'Battleship','t-ico '+(tid===myTeam?'ally':'enemy')) + esc(m?('T'+m.tier+' '+m.name):('#'+p.shipId)) + '</span></td>' +
+            '<td>' + clan + '<b>' + esc(p.displayName || p.name) + '</b></td>' +
+            '<td><span style="display:inline-flex;align-items:center;gap:6px">' + classIconSvg(m?m.type:(p.isBot?'Auxiliary':'Battleship'), 't-ico', p.isPlayer?'self':(tid===myTeam?'ally':'enemy')) + esc(m?(tierRoman(m.tier)+' '+m.name):(p.shipId?'#'+p.shipId:'辅助舰')) + '</span></td>' +
             '<td style="color:var(--cyan);font-weight:800">' + fmtNum(p.damage) + '</td>' +
             '<td style="color:var(--gold);font-weight:700">' + p.kills + '</td>' +
             '<td>' + p.mainHits + (p.mainShots?'/'+p.mainShots:'') + '</td>' +
@@ -1984,6 +2267,10 @@
   $('presetLowBtn').addEventListener('click', function(){ opt3D = true; cam.pitch = 0.34; $('tog3d').classList.add('on'); $('tog3d').textContent = '3D'; setPresetBtn('presetLowBtn'); draw(); });
   $('presetTopBtn').addEventListener('click', function(){ opt3D = false; $('tog3d').classList.remove('on'); $('tog3d').textContent = '2D'; setPresetBtn('presetTopBtn'); draw(); });
   $('toggleListBtn').addEventListener('click', function(){ $('replayListCol').classList.toggle('collapsed'); setTimeout(draw, 200); });
+  $('opTaskHead').addEventListener('click', function(){
+    var p = $('opTaskPanel'); p.classList.toggle('collapsed');
+    $('opTaskChev').textContent = p.classList.contains('collapsed') ? '⌄' : '⌃';
+  });
   $('layerBtn').addEventListener('click', function(){ $('layerPop').classList.toggle('open'); });
   $('layerPop').addEventListener('click', function(e){
     var b = e.target.closest('[data-layer]'); if (!b) return;

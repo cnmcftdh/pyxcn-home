@@ -502,9 +502,209 @@
     };
   }
 
+  var OP_NAMES_ZH = {
+    'op_01': '纽波特海军基地保卫战',
+    'op_03': '虎鲸行动',
+    'op_06': '神盾行动',
+    'op_07': '那莱行动',
+    'op_09': '切里行动',
+    'op_10': '赫尔墨斯行动',
+    'op_12': '敦刻尔克行动',
+    'op_13': '太平洋行动',
+    'op_14': '终局行动',
+    'op_17': '护航船团行动',
+    'low_lvl_operation': '低级护航行动',
+    'convoy': '北极船团',
+    'halloween': '万圣节行动',
+  };
+
+  function translateOpName(scenario, rawMeta) {
+    var s = String(scenario || (rawMeta && rawMeta.scenario) || '').toLowerCase();
+    for (var k in OP_NAMES_ZH) {
+      if (s.indexOf(k) !== -1) return OP_NAMES_ZH[k];
+    }
+    if (s.indexOf('operation') !== -1 || s.indexOf('pve_premade') !== -1) return '特别行动';
+    return s ? s.replace(/_/g, ' ') : '行动任务';
+  }
+
+  function translateOpTask(t) {
+    var id = String((t && t.id) || '');
+    var icon = String((t && t.icon) || '');
+    var idUp = id.toUpperCase();
+    if (idUp.indexOf('STAY_NEAR_FLAGSHIP') !== -1 || icon.indexOf('stay_close') !== -1) return '紧随并护航旗舰/运输舰至会合点';
+    if (idUp.indexOf('KILL_DDS') !== -1) return '击毁敌方驱逐舰';
+    if (idUp.indexOf('KILL_BBS') !== -1) return '击毁敌方战列舰';
+    if (idUp.indexOf('KILL_CAS') !== -1 || idUp.indexOf('KILL_CL') !== -1) return '击毁敌方巡洋舰';
+    if (idUp.indexOf('KILL_CVS') !== -1) return '击毁敌方航空母舰';
+    if (idUp.indexOf('KILL') !== -1 || icon.indexOf('attack_enemy') !== -1 || icon.indexOf('destroy') !== -1) return '击毁指定敌方战舰';
+    if (idUp.indexOf('KEEP_THE_SPOT') !== -1 || idUp.indexOf('DEFEND') !== -1 || icon.indexOf('defend_zone') !== -1) return '守住指定区域防线';
+    if (idUp.indexOf('ESCORT') !== -1 || icon.indexOf('escort') !== -1) return '护航运输舰安全抵达会合点';
+    if (idUp.indexOf('SAVE') !== -1 || idUp.indexOf('SURVIVE') !== -1 || icon.indexOf('save') !== -1) return '确保友方关键舰艇存活';
+    if (idUp.indexOf('SCOUT') !== -1 || idUp.indexOf('SPOT') !== -1 || icon.indexOf('scout') !== -1) return '前往指定区域侦察敌舰';
+    if (idUp.indexOf('CAPTURE') !== -1 || icon.indexOf('capture') !== -1) return '占领指定目标区域';
+    if (idUp.indexOf('REACH') !== -1 || idUp.indexOf('MOVE') !== -1) return '抵达指定战术集结点';
+    if (idUp.indexOf('MAIN_TASK') !== -1) return '完成本阶段主要作战目标';
+    if (idUp.indexOf('SECONDARY_TASK') !== -1) return '完成次要附加作战目标';
+    return String((t && t.name) || id || '作战任务');
+  }
+
+  function humanizeNpcName(name) {
+    var s = String(name || '');
+    if (s.indexOf('IDS_') !== 0) return s;
+    var u = s.toUpperCase();
+    if (u.indexOf('ALLY_FLAGSHIP_CV') !== -1) return '友方旗舰航母';
+    if (u.indexOf('ALLY_FLAGSHIP') !== -1) return '友方旗舰';
+    if (u.indexOf('ALLY_TRANSPORT') !== -1 || u.indexOf('ALLY_CONVOY') !== -1) return '友方运输舰';
+    if (u.indexOf('ENEMY_CV_SUPPORT') !== -1) return '敌方支援航母';
+    if (u.indexOf('MOB_VESSEL') !== -1) {
+      var mv = u.match(/VESSEL_(\d+)/);
+      return '敌方辅助舰' + (mv ? ' #' + mv[1] : '');
+    }
+    if (u.indexOf('MOB_WARSHIP') !== -1) {
+      var mw = u.match(/WARSHIP_(\d+)/);
+      return '敌方主力舰' + (mw ? ' #' + mw[1] : '');
+    }
+    var wave = u.match(/WAVE_(\d+)/);
+    var num = u.match(/_(\d+)(?:_ADD)?$/);
+    if (wave) return '敌方波次' + wave[1] + (num ? ' #' + num[1] : '');
+    return s.replace(/^IDS_(?:OP_\d+_)?/, '').replace(/_/g, ' ');
+  }
+
+  function parseOperationTasks(rawJson, meta) {
+    var common = (rawJson && Array.isArray(rawJson.commonList)) ? rawJson.commonList : [];
+    var scenario = typeof common[10] === 'string' ? common[10] : '';
+    var c14 = common[14];
+    var rawTasks = (c14 && Array.isArray(c14.tasks)) ? c14.tasks : [];
+    if (!rawTasks.length) return null;
+    var tasks = rawTasks.map(function (t, i) {
+      return {
+        index: i,
+        id: String(t.id || ''),
+        category: Number(t.category) === 1 ? 1 : 2, // 1=主要任务, 2=次要任务
+        status: Number(t.status) || 0, // 2=已完成
+        currentValue: Number(t.currentValue) || 0,
+        targetValue: Number(t.targetValue) || 0,
+        startTime: Number(t.startTime) || 0,
+        closeTime: Number(t.closeTime) || 0,
+        icon: String(t.icon || ''),
+        label: translateOpTask(t),
+      };
+    });
+    tasks.sort(function (a, b) {
+      if (a.category !== b.category) return a.category - b.category;
+      return a.startTime - b.startTime;
+    });
+    return {
+      scenario: scenario,
+      nameZh: translateOpName(scenario, meta),
+      tasks: tasks,
+    };
+  }
+
+  function parseVersionTuple(meta) {
+    var v = String((meta && meta.clientVersionFromExe) || '').split(/[.,]/).map(function (x) { return parseInt(x, 10) || 0; });
+    return { major: v[0] || 15, minor: v[1] || 8, patch: v[2] || 0 };
+  }
+
+  function decodeArtilleryPack(bytes, dv, base, al, time) {
+    var out = [];
+    if (al < 62) return out;
+    var packs = bytes[base];
+    if (packs < 1 || packs > 24) return out;
+    var off = base + 1;
+    var end = base + al;
+    for (var pi = 0; pi < packs; pi++) {
+      if (off + 13 > end) return [];
+      var ownerId = dv.getInt32(off + 4, true);
+      var salvoId = dv.getInt32(off + 8, true);
+      var shots = bytes[off + 12];
+      off += 13;
+      if (shots > 24 || off + shots * 48 > end) return [];
+      // Keep up to 3 representative shells per salvo to stay smooth on canvas
+      var step = shots > 3 ? Math.ceil(shots / 3) : 1;
+      for (var si = 0; si < shots; si++) {
+        var so = off + si * 48;
+        if (si % step !== 0 && si !== shots - 1) continue;
+        var x = dv.getFloat32(so, true);
+        var y = dv.getFloat32(so + 4, true);
+        var z = dv.getFloat32(so + 8, true);
+        var speed = dv.getFloat32(so + 16, true);
+        var tx = dv.getFloat32(so + 20, true);
+        var ty = dv.getFloat32(so + 24, true);
+        var tz = dv.getFloat32(so + 28, true);
+        var tLeft = dv.getFloat32(so + 36, true);
+        if (!Number.isFinite(x) || !Number.isFinite(z) || !Number.isFinite(tx) || !Number.isFinite(tz)) continue;
+        if (Math.abs(x) > 1500 || Math.abs(z) > 1500 || Math.abs(tx) > 1500 || Math.abs(tz) > 1500) continue;
+        var dist = Math.hypot(tx - x, tz - z);
+        if (dist < 4) continue;
+        var dur = (Number.isFinite(tLeft) && tLeft > 0.3 && tLeft < 28)
+          ? tLeft
+          : Math.max(1.2, Math.min(22, dist / Math.max(speed || 25, 18)));
+        out.push({
+          t: Math.round(time * 10) / 10,
+          ownerId: ownerId,
+          salvoId: salvoId,
+          x: Math.round(x * 10) / 10,
+          y: Math.round(Math.max(0, y) * 10) / 10,
+          z: Math.round(z * 10) / 10,
+          tx: Math.round(tx * 10) / 10,
+          ty: Math.round(Math.max(0, ty) * 10) / 10,
+          tz: Math.round(tz * 10) / 10,
+          dur: Math.round(dur * 10) / 10,
+        });
+      }
+      off += shots * 48;
+    }
+    return out;
+  }
+
+  function decodeTorpedoPack(bytes, dv, base, al, time) {
+    var out = [];
+    if (al < 47) return out;
+    var packs = bytes[base];
+    if (packs < 1 || packs > 12) return out;
+    var off = base + 1;
+    var end = base + al;
+    for (var pi = 0; pi < packs; pi++) {
+      if (off + 17 > end) return [];
+      var ownerId = dv.getInt32(off + 4, true);
+      var cnt = bytes[off + 16];
+      off += 17;
+      if (cnt > 24 || off + cnt * 29 > end) return [];
+      for (var ti = 0; ti < cnt; ti++) {
+        var to = off;
+        if (to + 29 > end) return out;
+        var x = dv.getFloat32(to, true);
+        var z = dv.getFloat32(to + 8, true);
+        var dx = dv.getFloat32(to + 12, true);
+        var dz = dv.getFloat32(to + 20, true);
+        if (Number.isFinite(x) && Number.isFinite(z) && Math.abs(x) < 1500 && Math.abs(z) < 1500) {
+          var dl = Math.hypot(dx, dz) || 1;
+          out.push({
+            t: Math.round(time * 10) / 10,
+            ownerId: ownerId,
+            x: Math.round(x * 10) / 10,
+            z: Math.round(z * 10) / 10,
+            dx: Math.round((dx / dl) * 1000) / 1000,
+            dz: Math.round((dz / dl) * 1000) / 1000,
+          });
+        }
+        // Minimal safe advance for variable trailing nullable maneuver/acoustic dicts
+        off += 29;
+        if (packs > 1 || cnt > 1) return out;
+      }
+    }
+    return out;
+  }
+
   function parsePackets(decomp, meta) {
     var dv = new DataView(decomp.buffer, decomp.byteOffset, decomp.byteLength);
     var len = decomp.byteLength;
+    var ver = parseVersionTuple(meta);
+    var is1510Plus = (ver.major > 15) || (ver.major === 15 && ver.minor >= 10);
+    var artMid = is1510Plus ? 127 : 126;
+    var torpMid = is1510Plus ? 128 : 127;
+
     var vehByShipId = new Map();
     var assignedVehIdx = new Set();
     var vehicles = Array.isArray(meta.vehicles) ? meta.vehicles : [];
@@ -515,13 +715,19 @@
       arr.push({ idx: vi, veh: vehicles[vi] });
     }
 
-    var entityInfo = new Map(); // eid -> { eid, name, shipId, relation, isPlayer, isKnown }
+    var entityInfo = new Map(); // eid -> { eid, name, shipId, relation, isPlayer, isKnown, shipClassHint }
     var tracks = new Map(); // eid -> Array<[t, x, z, yaw]>
     var lastSavedT = new Map(); // eid -> last sampled clock
-    var events = []; // Array<{ t, kind, eid, x, z, tx, tz }>
-    var zones = []; // Capture zones if detected
+    var hpTracks = new Map(); // eid -> Array<[t, hp]>
+    var lastHp = new Map(); // eid -> last hp
+    var shells = [];
+    var torpedoes = [];
+    var smokes = [];
+    var smokeByEid = new Map();
+    var salvoSeen = new Set();
+    var events = []; // Salvo timeline events
+    var zones = [];
     var zoneSeen = new Set();
-    var lastEventT = new Map(); // eid -> last 0x2a clock
     var minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
     var maxClock = 0;
     var posPackets = 0;
@@ -537,17 +743,16 @@
       var base = pos + 12;
       if (clk >= 0 && clk < 6000 && clk > maxClock) maxClock = clk;
 
-      if (ptype === 0x05 && sz >= 40) {
+      if (ptype === 0x05 && sz >= 30) {
         var eid5 = dv.getUint32(base, true);
         var etype = dv.getUint16(base + 4, true);
-        if (etype === 2 && !entityInfo.has(eid5)) {
+        if (etype === 2 && sz >= 40 && !entityInfo.has(eid5)) {
           var matchedEntry = null;
           var scanEnd = Math.min(sz - 4, 300);
           for (var so = 40; so <= scanEnd; so++) {
             var cand = dv.getUint32(base + so, true);
             var list = vehByShipId.get(cand);
             if (list && list.length) {
-              // Prefer unassigned self vehicle first, then any unassigned matching shipId
               for (var li = 0; li < list.length; li++) {
                 if (!assignedVehIdx.has(list[li].idx) && (list[li].veh.relation === 0 || list[li].veh.name === meta.playerName)) {
                   matchedEntry = list[li]; break;
@@ -565,23 +770,38 @@
           if (matchedEntry) {
             assignedVehIdx.add(matchedEntry.idx);
             var mv = matchedEntry.veh;
+            var rawN = mv.name || '未知玩家';
+            var isAux = /VESSEL|TRANSPORT|CONVOY/i.test(rawN);
             entityInfo.set(eid5, {
               eid: eid5,
-              name: mv.name || '未知玩家',
+              rawName: rawN,
+              name: humanizeNpcName(rawN),
               shipId: mv.shipId >>> 0,
-              relation: mv.relation, // 0=self, 1=ally, 2=enemy
-              isPlayer: mv.relation === 0 || mv.name === meta.playerName,
+              relation: mv.relation,
+              isPlayer: mv.relation === 0 || rawN === meta.playerName,
               isKnown: true,
+              shipClassHint: isAux ? 'Auxiliary' : '',
             });
           } else {
             entityInfo.set(eid5, {
               eid: eid5,
+              rawName: '',
               name: '舰船 #' + (eid5 & 0xFFFF),
               shipId: 0,
               relation: 2,
               isPlayer: false,
               isKnown: false,
+              shipClassHint: '',
             });
+          }
+        } else if (etype === 4 && !smokeByEid.has(eid5) && sz >= 28) {
+          // SmokeScreen entity: verified 15.8.1 coords at offset 14 (x) and 22 (z)
+          var sx = dv.getFloat32(base + 14, true);
+          var szC = dv.getFloat32(base + 22, true);
+          if (Number.isFinite(sx) && Number.isFinite(szC) && Math.abs(sx) < 1200 && Math.abs(szC) < 1200 && (Math.abs(sx) > 1 || Math.abs(szC) > 1)) {
+            var sm = { eid: eid5, x: Math.round(sx * 10) / 10, z: Math.round(szC * 10) / 10, r: 42, startT: Math.round(clk * 10) / 10, endT: Math.round((clk + 95) * 10) / 10 };
+            smokes.push(sm);
+            smokeByEid.set(eid5, sm);
           }
         } else if (etype === 14 && !zoneSeen.has(eid5) && sz >= 32) {
           zoneSeen.add(eid5);
@@ -589,6 +809,61 @@
           var zz = dv.getFloat32(base + 20, true);
           if (Number.isFinite(zx) && Number.isFinite(zz) && Math.abs(zx) < 1200 && Math.abs(zz) < 1200 && (Math.abs(zx) > 1 || Math.abs(zz) > 1)) {
             zones.push({ eid: eid5, label: String.fromCharCode(65 + (zones.length % 6)), x: Math.round(zx * 10) / 10, z: Math.round(zz * 10) / 10, r: 90 });
+          }
+        }
+      } else if (ptype === 0x04 && sz >= 4) {
+        var leaveEid = dv.getUint32(base, true);
+        var smL = smokeByEid.get(leaveEid);
+        if (smL && clk > smL.startT) smL.endT = Math.round(clk * 10) / 10;
+      } else if (ptype === 0x07 && sz >= 12) {
+        // Verified 15.8.1 real-time ship HP: property_index 28 (float32)
+        var eid7 = dv.getUint32(base, true);
+        if (entityInfo.has(eid7)) {
+          var off7 = base + 4;
+          var end7 = base + sz;
+          while (off7 + 8 <= end7) {
+            var pi7 = dv.getUint32(off7, true);
+            var vs7 = dv.getUint32(off7 + 4, true);
+            if (vs7 > 8 || off7 + 8 + vs7 > end7) break;
+            if (pi7 === 28 && vs7 === 4) {
+              var hpVal = dv.getFloat32(off7 + 8, true);
+              if (Number.isFinite(hpVal) && hpVal >= 0 && hpVal < 250000) {
+                var hpR = Math.round(hpVal);
+                var prevH = lastHp.get(eid7);
+                if (prevH === undefined || hpR === 0 || Math.abs(hpR - prevH) >= 80) {
+                  var htr = hpTracks.get(eid7);
+                  if (!htr) { htr = []; hpTracks.set(eid7, htr); }
+                  htr.push([Math.round(clk * 10) / 10, hpR]);
+                  lastHp.set(eid7, hpR);
+                }
+              }
+            }
+            off7 += 8 + vs7;
+          }
+        }
+      } else if (ptype === 0x08 && sz >= 12) {
+        var mid = dv.getUint32(base + 4, true);
+        var al = dv.getUint32(base + 8, true);
+        if (base + 12 + al <= len) {
+          if (mid === artMid && shells.length < 4000) {
+            var shArr = decodeArtilleryPack(decomp, dv, base + 12, al, clk);
+            if (shArr.length) {
+              for (var shi = 0; shi < shArr.length; shi++) {
+                var sh = shArr[shi];
+                var sk = sh.ownerId + '_' + sh.salvoId;
+                if (!salvoSeen.has(sk)) {
+                  salvoSeen.add(sk);
+                  shells.push(sh);
+                  events.push({ t: sh.t, kind: 'shot', eid: sh.ownerId, x: sh.tx, z: sh.tz });
+                } else if (shi === shArr.length - 1 && shArr.length >= 2) {
+                  // Keep at most 2 outer spread shells per salvo so cannon lines cover the ENTIRE battle
+                  shells.push(sh);
+                }
+              }
+            }
+          } else if (mid === torpMid && torpedoes.length < 800) {
+            var tpArr = decodeTorpedoPack(decomp, dv, base + 12, al, clk);
+            for (var tpi = 0; tpi < tpArr.length; tpi++) torpedoes.push(tpArr[tpi]);
           }
         }
       } else if (ptype === 0x0A && sz >= 40) {
@@ -611,7 +886,6 @@
           }
         }
       } else if (ptype === 0x2C && sz >= 32) {
-        // Player avatar / local vehicle physics update (eid, pad, x, y, z, yaw, pitch, roll)
         var eidC = dv.getUint32(base, true);
         var infoC = entityInfo.get(eidC);
         if (infoC && infoC.isPlayer) {
@@ -633,17 +907,6 @@
             }
           }
         }
-      } else if (ptype === 0x2A && sz >= 28) {
-        var eid2 = dv.getUint32(base, true);
-        var tx = dv.getFloat32(base + 8, true);
-        var tz = dv.getFloat32(base + 16, true);
-        var prevE = lastEventT.get(eid2);
-        if (Number.isFinite(tx) && Number.isFinite(tz) && Math.abs(tx) < 1500 && Math.abs(tz) < 1500) {
-          if (prevE === undefined || clk - prevE >= 1.5) {
-            events.push({ t: Math.round(clk * 10) / 10, kind: 'shot', eid: eid2, x: Math.round(tx * 10) / 10, z: Math.round(tz * 10) / 10 });
-            lastEventT.set(eid2, clk);
-          }
-        }
       } else if (ptype === 0x22 && sz > 16 && !battleResultsRaw) {
         try {
           var sl = dv.getUint32(base, true);
@@ -657,10 +920,12 @@
     }
 
     var battleResults = parseBattleResultsJson(battleResultsRaw, meta);
+    var operation = parseOperationTasks(battleResultsRaw, meta);
     var brByName = new Map();
     if (battleResults && battleResults.players) {
       for (var bri = 0; bri < battleResults.players.length; bri++) {
         var bp = battleResults.players[bri];
+        bp.displayName = humanizeNpcName(bp.name);
         if (bp.name) brByName.set(bp.name, bp);
       }
     }
@@ -676,13 +941,15 @@
       if (tr.length < 1) return;
       var info = entityInfo.get(eid) || {
         eid: eid,
+        rawName: '',
         name: '目标 #' + (eid & 0xFFFF),
         shipId: 0,
         relation: 2,
         isPlayer: false,
         isKnown: false,
+        shipClassHint: '',
       };
-      var br = brByName.get(info.name) || null;
+      var br = brByName.get(info.rawName || info.name) || null;
       var dist = 0;
       for (var i = 1; i < tr.length; i++) {
         dist += Math.hypot(tr[i][1] - tr[i - 1][1], tr[i][2] - tr[i - 1][2]);
@@ -692,12 +959,14 @@
         name: info.name,
         clanTag: br ? br.clanTag : '',
         shipId: info.shipId || (br ? br.shipId : 0),
+        shipClassHint: info.shipClassHint || '',
         relation: info.relation,
         isPlayer: info.isPlayer,
         isKnown: info.isKnown,
         firstT: tr[0][0],
         lastT: tr[tr.length - 1][0],
         samples: tr,
+        hpSamples: hpTracks.get(eid) || [],
         dist: Math.round(dist * 10) / 10,
         shotCount: shotCountByEid.get(eid) || 0,
         damage: br ? br.damage : null,
@@ -736,7 +1005,7 @@
       meta: meta,
       mapSpaceKey: mapSpaceKey,
       mapNameZh: resolveMapNameZh(meta.mapDisplayName || meta.mapName),
-      battleTypeZh: resolveBattleTypeZh(meta),
+      battleTypeZh: operation ? '行动' : resolveBattleTypeZh(meta),
       dateTime: meta.dateTime || '',
       playerVehicle: meta.playerVehicle || '',
       duration: durFinal,
@@ -744,9 +1013,13 @@
       bounds: { minX: -halfBound, maxX: halfBound, minZ: -halfBound, maxZ: halfBound },
       entities: entities,
       zones: zones,
+      shells: shells,
+      torpedoes: torpedoes,
+      smokes: smokes,
       events: events.slice(0, 600),
       vehicles: vehicles,
       battleResults: battleResults,
+      operation: operation,
       analysis: buildAnalysis(entities, events, battleResults, durFinal, meta),
     };
   }
@@ -767,9 +1040,13 @@
         bounds: { minX: -700, maxX: 700, minZ: -700, maxZ: 700 },
         entities: [],
         zones: [],
+        shells: [],
+        torpedoes: [],
+        smokes: [],
         events: [],
         vehicles: hdr.meta.vehicles || [],
         battleResults: null,
+        operation: null,
         analysis: null,
       };
     }
