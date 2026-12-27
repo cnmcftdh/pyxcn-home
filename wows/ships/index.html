@@ -92,7 +92,7 @@
       var qEl=document.getElementById('shipQuery'),nEl=document.getElementById('nationSel'),tEl=document.getElementById('typeSel'),trEl=document.getElementById('tierSel');
       var grid=document.getElementById('shipGrid'),hint=document.getElementById('hint'),cmpBox=document.getElementById('compareBox'),cmpGrid=document.getElementById('compareGrid');
 
-      fetch('../data/ships.json?v=20261226q').then(function(r){return r.json();}).then(function(arr){
+      fetch('../data/ships.json?v=20261226r').then(function(r){return r.json();}).then(function(arr){
         ships=arr;arr.forEach(function(s){byId.set(Number(s.id),s);});render();
       }).catch(function(){hint.textContent='数据库加载失败';});
 
@@ -132,6 +132,6 @@
       if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
     })();
   </script>
-  <script src="/cmdk.js?v=20261226q" defer></script>
+  <script src="/cmdk.js?v=20261226r" defer></script>
 </body>
 </html>

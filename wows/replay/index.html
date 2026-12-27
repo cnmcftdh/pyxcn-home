@@ -103,7 +103,7 @@
     </div>
   </main>
   <div class="toast" id="toast"></div>
-  <script src="../replay-engine.js?v=20261226q"></script>
+  <script src="../replay-engine.js?v=20261226r"></script>
   <script>
     (function(){
       'use strict';
@@ -115,7 +115,7 @@
 
       var shipById=new Map();
       var replayData=null,curT=0,playing=false,rafId=null,lastTs=0,selectedEid=null;
-      fetch('../data/ships.json?v=20261226q').then(function(r){return r.json();}).then(function(arr){
+      fetch('../data/ships.json?v=20261226r').then(function(r){return r.json();}).then(function(arr){
         arr.forEach(function(s){shipById.set(Number(s.id),s);});
         if(replayData){renderRoster();drawMinimap();}
       }).catch(function(){});
@@ -193,6 +193,6 @@
       if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
     })();
   </script>
-  <script src="/cmdk.js?v=20261226q" defer></script>
+  <script src="/cmdk.js?v=20261226r" defer></script>
 </body>
 </html>

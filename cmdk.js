@@ -3,7 +3,7 @@
   'use strict';
   if (window.PYXCN_CMDK) return;
 
-  var DATA_VER = '20261226q';
+  var DATA_VER = '20261226r';
   var THEME_KEY = 'pyxcn_theme';
 
   // ---------------- Safe Recursive-Descent Math Evaluator (NO eval/Function) ----------------
@@ -261,15 +261,6 @@
     var style = document.createElement('style');
     style.id = 'pyxcn-cmdk-style';
     style.textContent =
-      '.pyxcn-cmdk-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:8px;' +
-      'border:1px solid rgba(0,0,0,0.10);background:rgba(0,0,0,0.03);color:inherit;font-size:12.5px;font-weight:600;' +
-      'cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background .15s,border-color .15s;}' +
-      '.pyxcn-cmdk-btn:hover{background:rgba(0,0,0,0.07);}' +
-      '.pyxcn-cmdk-btn kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;padding:1px 5px;' +
-      'border-radius:4px;background:rgba(255,255,255,0.85);border:1px solid rgba(0,0,0,0.10);line-height:1.3;}' +
-      'html[data-theme="dark"] .pyxcn-cmdk-btn{border-color:rgba(255,255,255,0.14);background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.86);}' +
-      'html[data-theme="dark"] .pyxcn-cmdk-btn:hover{background:rgba(255,255,255,0.12);}' +
-      'html[data-theme="dark"] .pyxcn-cmdk-btn kbd{background:rgba(0,0,0,0.35);border-color:rgba(255,255,255,0.16);}' +
       '.pyxcn-cmdk-backdrop{position:fixed;inset:0;z-index:9990;background:rgba(15,18,24,0.48);' +
       'backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:flex-start;' +
       'justify-content:center;padding:10vh 14px 20px;}' +
@@ -300,7 +291,7 @@
       '.pyxcn-cmdk-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;' +
       'padding:8px 14px;border-top:1px solid #EDF0F5;font-size:11.5px;color:#86909C;background:#FAFBFC;}' +
       'html[data-theme="dark"] .pyxcn-cmdk-foot{border-top-color:rgba(255,255,255,0.08);background:#1D1D20;color:rgba(255,255,255,0.48);}' +
-      '@media (max-width:640px){.pyxcn-cmdk-btn kbd{display:none;}.pyxcn-cmdk-backdrop{padding-top:6vh;}.pyxcn-cmdk-foot .hide-sm{display:none;}}';
+      '@media (max-width:640px){.pyxcn-cmdk-backdrop{padding-top:6vh;}.pyxcn-cmdk-foot .hide-sm{display:none;}}';
     document.head.appendChild(style);
   }
 
@@ -373,28 +364,6 @@
       var idx = Number(btn.getAttribute('data-cmdk-idx'));
       if (currentItems[idx]) runItem(currentItems[idx]);
     });
-  }
-
-  function injectHeaderButton() {
-    if (document.getElementById('pyxcnCmdkTrigger')) return;
-    var host = document.querySelector('.header-right');
-    var prepend = true;
-    if (!host) {
-      host = document.querySelector('.header-inner') || document.querySelector('.top-inner');
-      prepend = false;
-    }
-    if (!host) return;
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'pyxcnCmdkTrigger';
-    btn.className = 'pyxcn-cmdk-btn';
-    btn.setAttribute('aria-label', '打开全局命令面板 (Ctrl+K)');
-    btn.title = '全局搜索与命令 (Ctrl+K / Cmd+K)';
-    var isMac = /Mac|iPhone|iPad/i.test(navigator.platform || '');
-    btn.innerHTML = '<span>指令</span><kbd>' + (isMac ? '⌘K' : 'Ctrl K') + '</kbd>';
-    btn.addEventListener('click', open);
-    if (prepend) host.insertBefore(btn, host.firstChild);
-    else host.appendChild(btn);
   }
 
   function buildResults(rawQuery) {
@@ -591,10 +560,4 @@
       toggle();
     }
   });
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', injectHeaderButton);
-  } else {
-    injectHeaderButton();
-  }
 })();
