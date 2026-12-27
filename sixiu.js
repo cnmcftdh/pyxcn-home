@@ -3,12 +3,30 @@
 
   const DATA = window.SIXIU_DATA;
   if (!DATA || !Array.isArray(DATA.questions)) return;
+  const MCQ = window.SIXIU_MCQ_DATA || null;
 
   const THEME_KEY = 'pyxcn_theme';
   const STORAGE_KEY = DATA.storageKey || 'pyxcn_sixiu_mastered_v1';
+  const MCQ_WRONG_KEY = (MCQ && MCQ.storageWrongKey) || 'pyxcn_sixiu_mcq_wrong_v1';
+
+  function loadMcqWrong() {
+    try {
+      const raw = localStorage.getItem(MCQ_WRONG_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr.filter((n) => Number.isInteger(n)) : []);
+    } catch (_) {
+      return new Set();
+    }
+  }
+
+  function saveMcqWrong() {
+    try {
+      localStorage.setItem(MCQ_WRONG_KEY, JSON.stringify([...state.mcqWrong]));
+    } catch (_) { /* ignore */ }
+  }
 
   const state = {
-    view: 'overview', // 'overview' | 'question' | 'all' | 'quiz' | 'practice'
+    view: 'overview', // 'overview' | 'question' | 'all' | 'quiz' | 'practice' | 'mcq'
     qId: 1,
     query: '',
     hlQuery: '',
@@ -28,7 +46,16 @@
     practiceSubmitted: false,
     practiceOutcome: null,
     practiceStats: { total: 0, perfect: 0, partial: 0, wrong: 0, weakIds: new Set() },
+    mcqMode: 'practice', // 'practice' | 'browse'
+    mcqChapter: -1, // -1 all, 0..3 chapter, -2 wrong only
+    mcqShuffle: false,
+    mcqOrder: [],
+    mcqIdx: 0,
+    mcqPicked: {}, // { [qId]: 'A' | 'B' | ... }
+    mcqWrong: new Set(),
+    mcqHideAns: false,
   };
+  state.mcqWrong = loadMcqWrong();
 
   let toastTimer = null;
   const $ = (id) => document.getElementById(id);
@@ -156,6 +183,7 @@
     else if (view === 'all') h = '#all';
     else if (view === 'quiz') h = '#quiz';
     else if (view === 'practice') h = '#practice';
+    else if (view === 'mcq') h = '#mcq';
     if (hl && hl.trim()) h += `&hl=${encodeURIComponent(hl.trim())}`;
     return h;
   }
@@ -204,6 +232,8 @@
       state.view = 'quiz';
     } else if (main === 'practice') {
       state.view = 'practice';
+    } else if (main === 'mcq') {
+      state.view = 'mcq';
     } else if (main.startsWith('q=')) {
       const n = Number(main.slice(2));
       if (n >= 1 && n <= DATA.questions.length) {
@@ -262,6 +292,10 @@
         <span>抽题多选练习</span>
         <span style="font-size:11px;opacity:0.75">多选</span>
       </button>
+      <button type="button" class="toc-special${state.view === 'mcq' ? ' active' : ''}" data-go-view="mcq">
+        <span>选择题题库（40 题）</span>
+        <span style="font-size:11px;opacity:0.75">单选</span>
+      </button>
       ${chaptersHtml}`;
   }
 
@@ -290,6 +324,8 @@
     $('topAllBtn').classList.toggle('active', state.view === 'all');
     const topPractice = $('topPracticeBtn');
     if (topPractice) topPractice.classList.toggle('active', state.view === 'practice');
+    const topMcq = $('topMcqBtn');
+    if (topMcq) topMcq.classList.toggle('active', state.view === 'mcq');
     const mobLabel = $('mobileTocLabel');
     if (mobLabel) {
       mobLabel.textContent =
@@ -299,9 +335,11 @@
             ? '全部知识点汇总'
             : state.view === 'practice'
               ? '抽题多选练习'
-              : state.view === 'quiz'
-                ? '随机抽题自测'
-                : `第 ${state.qId} 题 / ${DATA.questions.length}`;
+              : state.view === 'mcq'
+                ? '选择题题库（40 题）'
+                : state.view === 'quiz'
+                  ? '随机抽题自测'
+                  : `第 ${state.qId} 题 / ${DATA.questions.length}`;
     }
   }
 
@@ -491,6 +529,7 @@
             <div class="q-tools" style="flex-wrap:wrap">
               <button type="button" class="copy-primary" id="ovStartBtn">从第 1 题开始 →</button>
               <button type="button" class="copy-secondary" id="ovPracticeBtn">抽题多选练习</button>
+              <button type="button" class="copy-secondary" id="ovMcqBtn">选择题题库（40 题）</button>
               <button type="button" class="copy-secondary" id="ovQuizBtn">随机抽题自测</button>
               <button type="button" class="copy-secondary" id="ovCopyAllQaBtn">一键复制全部题目和答案</button>
               <button type="button" class="copy-secondary" id="ovAllBtn">全部知识点汇总</button>
@@ -514,6 +553,8 @@
 
     $('ovStartBtn').addEventListener('click', () => navigate('question', 1));
     $('ovPracticeBtn').addEventListener('click', () => navigate('practice'));
+    const ovMcq = $('ovMcqBtn');
+    if (ovMcq) ovMcq.addEventListener('click', () => navigate('mcq'));
     $('ovQuizBtn').addEventListener('click', () => navigate('quiz'));
     $('ovCopyAllQaBtn').addEventListener('click', () => copyText(buildAllQaText(DATA.questions, 'plain'), `已复制全部 ${DATA.questions.length} 题题目和答案`));
     $('ovAllBtn').addEventListener('click', () => navigate('all'));
@@ -1270,11 +1311,339 @@
     }
   }
 
+  /* ============ View 6: Chapter MCQs (40 Questions from Course) ============ */
+  function getMcqChapterObj(chIdx) {
+    if (!MCQ) return { id: chIdx, code: '章节', name: '章节' };
+    return MCQ.chapters.find((c) => c.id === chIdx) || MCQ.chapters[0];
+  }
+
+  function getMcqById(id) {
+    if (!MCQ) return null;
+    return MCQ.questions.find((q) => q.id === id) || null;
+  }
+
+  function getMcqFilteredQuestions() {
+    if (!MCQ) return [];
+    if (state.mcqChapter === -1) return MCQ.questions;
+    if (state.mcqChapter === -2) return MCQ.questions.filter((q) => state.mcqWrong.has(q.id));
+    return MCQ.questions.filter((q) => q.chapterIndex === state.mcqChapter);
+  }
+
+  function resetMcqSession(keepMode = true) {
+    const list = getMcqFilteredQuestions();
+    const ids = list.map((q) => q.id);
+    state.mcqOrder = state.mcqShuffle ? shuffleArr(ids) : ids;
+    state.mcqIdx = 0;
+    state.mcqPicked = {};
+    if (!keepMode) state.mcqMode = 'practice';
+  }
+
+  function buildMcqExportText(format) {
+    const qs = getMcqFilteredQuestions();
+    const isMd = format === 'md';
+    const scopeLabel = state.mcqChapter === -1
+      ? '全部章节'
+      : state.mcqChapter === -2
+        ? '错题本'
+        : getMcqChapterObj(state.mcqChapter).name;
+    const lines = [];
+    if (isMd) {
+      lines.push(`# ${(MCQ && MCQ.title) || '章节选择题题库'}（${scopeLabel} · ${qs.length} 题）`, '');
+    } else {
+      lines.push(`${(MCQ && MCQ.title) || '章节选择题题库'}（${scopeLabel} · ${qs.length} 题）`, '');
+    }
+    const grouped = new Map();
+    qs.forEach((q) => {
+      if (!grouped.has(q.chapterIndex)) grouped.set(q.chapterIndex, []);
+      grouped.get(q.chapterIndex).push(q);
+    });
+    for (const [chIdx, list] of grouped.entries()) {
+      const ch = getMcqChapterObj(chIdx);
+      lines.push(isMd ? `## ${ch.name}` : `【${ch.name}】`);
+      if (isMd) lines.push('');
+      list.forEach((q) => {
+        if (isMd) {
+          lines.push(`**${q.id}. [${q.topic}]** ${q.stem}`);
+          q.options.forEach((o) => lines.push(`- ${o.label}. ${o.text}`));
+          lines.push(`> **答案：${q.answer}**${q.note ? `（${q.note}）` : ''}`, '');
+        } else {
+          lines.push(`${q.id}. [${q.topic}] ${q.stem}`);
+          q.options.forEach((o) => lines.push(`   ${o.label}. ${o.text}`));
+          lines.push(`   答案：${q.answer}${q.note ? `（${q.note}）` : ''}`, '');
+        }
+      });
+    }
+    return lines.join('\n').trim();
+  }
+
+  function renderMcqView() {
+    $('crumbCurrent').textContent = '思想政治 · 选择题题库';
+    if (!MCQ || !Array.isArray(MCQ.questions) || !MCQ.questions.length) {
+      $('mainSheet').innerHTML = `<section class="sheet-card"><h1 class="sheet-title">选择题题库</h1><p class="ov-book-meta">暂未加载选择题数据，请刷新页面重试。</p></section>`;
+      return;
+    }
+
+    const filtered = getMcqFilteredQuestions();
+    const filterPills = [
+      { key: -1, label: `全部 ${MCQ.questions.length}` },
+      ...MCQ.chapters.map((ch) => ({
+        key: ch.id,
+        label: `${ch.code} ${MCQ.questions.filter((q) => q.chapterIndex === ch.id).length}`,
+      })),
+      { key: -2, label: `错题本 ${state.mcqWrong.size}` },
+    ];
+
+    const pillsHtml = filterPills.map((p) => (
+      `<button type="button" class="ch-pill${state.mcqChapter === p.key ? ' active' : ''}" data-mcq-ch="${p.key}">${esc(p.label)}</button>`
+    )).join('');
+
+    const toolbarHtml = `
+      <div class="mcq-toolbar">
+        <div class="seg-tabs" role="tablist" aria-label="选择题模式">
+          <button type="button" class="seg-tab${state.mcqMode === 'practice' ? ' active' : ''}" data-mcq-mode="practice">刷题模式</button>
+          <button type="button" class="seg-tab${state.mcqMode === 'browse' ? ' active' : ''}" data-mcq-mode="browse">背题总览</button>
+        </div>
+        ${state.mcqMode === 'practice' ? `
+          <div class="copy-btn-group">
+            <button type="button" class="copy-secondary" id="mcqShuffleBtn">${state.mcqShuffle ? '当前：乱序' : '当前：顺序'}</button>
+            <button type="button" class="copy-secondary" id="mcqResetBtn">重刷本组</button>
+          </div>
+        ` : `
+          <div class="copy-btn-group">
+            <button type="button" class="copy-secondary" id="mcqHideAnsBtn">${state.mcqHideAns ? '显示答案' : '隐藏答案'}</button>
+            <button type="button" class="copy-primary" id="mcqCopyTxtBtn">复制纯文本</button>
+            <button type="button" class="copy-secondary" id="mcqCopyMdBtn">复制 Markdown</button>
+          </div>
+        `}
+      </div>
+      <div class="ch-filter-row" aria-label="章节分类">${pillsHtml}</div>`;
+
+    if (!filtered.length) {
+      $('mainSheet').innerHTML = `
+        <section class="sheet-card mcq-card">
+          <h1 class="sheet-title">${esc(MCQ.title)}</h1>
+          ${toolbarHtml}
+          <div class="prac-empty">
+            <p class="ov-book-meta">${state.mcqChapter === -2 ? '错题本目前为空，刷题答错的题目会自动收录到这里。' : '当前分类暂无题目。'}</p>
+            <button type="button" class="copy-primary" id="mcqBackAllBtn">查看全部 ${MCQ.questions.length} 题</button>
+          </div>
+        </section>`;
+      bindMcqCommonEvents();
+      const backBtn = $('mcqBackAllBtn');
+      if (backBtn) backBtn.addEventListener('click', () => { state.mcqChapter = -1; resetMcqSession(); renderMcqView(); });
+      return;
+    }
+
+    if (state.mcqMode === 'browse') {
+      const grouped = new Map();
+      filtered.forEach((q) => {
+        if (!grouped.has(q.chapterIndex)) grouped.set(q.chapterIndex, []);
+        grouped.get(q.chapterIndex).push(q);
+      });
+      const groupsHtml = [...grouped.entries()].map(([chIdx, list]) => {
+        const ch = getMcqChapterObj(chIdx);
+        const cardsHtml = list.map((q) => {
+          const optsHtml = q.options.map((o) => {
+            const isAns = !state.mcqHideAns && o.label === q.answer;
+            return `<div class="mcq-browse-opt${isAns ? ' is-ans' : ''}"><b>${esc(o.label)}.</b> ${esc(o.text)}</div>`;
+          }).join('');
+          return `
+            <article class="mcq-browse-card">
+              <div class="mcq-browse-head">
+                <span class="badge-pill badge-num">第 ${q.id} 题</span>
+                <span class="mcq-topic-tag">${esc(q.topic)}</span>
+                ${state.mcqWrong.has(q.id) ? '<span class="weak-tag bad">错题</span>' : ''}
+                ${!state.mcqHideAns ? `<span class="mcq-ans-badge">答案 ${esc(q.answer)}</span>` : '<span class="mcq-ans-badge muted">已隐藏</span>'}
+              </div>
+              <div class="mcq-stem">${esc(q.stem)}</div>
+              ${q.note ? `<div class="mcq-note">${esc(q.note)}</div>` : ''}
+              <div class="mcq-browse-opts">${optsHtml}</div>
+            </article>`;
+        }).join('');
+        return `
+          <section class="all-chapter-block">
+            <div class="all-ch-head">
+              <h2>${esc(ch.name)}</h2>
+              <span style="font-size:12px;color:var(--text-3)">${list.length} 题</span>
+            </div>
+            ${cardsHtml}
+          </section>`;
+      }).join('');
+
+      $('mainSheet').innerHTML = `
+        <section class="sheet-card mcq-card">
+          <h1 class="sheet-title">${esc(MCQ.title)}</h1>
+          <p class="sheet-sub">按章节与知识点分类整理，支持背题遮挡与一键复制当前分类。</p>
+          ${toolbarHtml}
+          ${groupsHtml}
+        </section>`;
+      bindMcqCommonEvents();
+      $('mcqHideAnsBtn').addEventListener('click', () => { state.mcqHideAns = !state.mcqHideAns; renderMcqView(); });
+      $('mcqCopyTxtBtn').addEventListener('click', () => copyText(buildMcqExportText('plain'), `已复制 ${filtered.length} 道选择题（纯文本）`));
+      $('mcqCopyMdBtn').addEventListener('click', () => copyText(buildMcqExportText('md'), `已复制 ${filtered.length} 道选择题（Markdown）`));
+      return;
+    }
+
+    // Practice mode
+    const validSet = new Set(filtered.map((q) => q.id));
+    if (!state.mcqOrder.length || state.mcqOrder.some((id) => !validSet.has(id)) || state.mcqOrder.length !== filtered.length) {
+      state.mcqOrder = state.mcqShuffle ? shuffleArr(filtered.map((q) => q.id)) : filtered.map((q) => q.id);
+      state.mcqIdx = 0;
+    }
+    if (state.mcqIdx >= state.mcqOrder.length) state.mcqIdx = state.mcqOrder.length - 1;
+    if (state.mcqIdx < 0) state.mcqIdx = 0;
+
+    let doneCnt = 0;
+    let rightCnt = 0;
+    let wrongCnt = 0;
+    state.mcqOrder.forEach((id) => {
+      const picked = state.mcqPicked[id];
+      if (!picked) return;
+      doneCnt += 1;
+      const item = getMcqById(id);
+      if (item && picked === item.answer) rightCnt += 1;
+      else wrongCnt += 1;
+    });
+    const acc = doneCnt ? Math.round((rightCnt / doneCnt) * 100) : 0;
+
+    const q = getMcqById(state.mcqOrder[state.mcqIdx]);
+    const ch = getMcqChapterObj(q.chapterIndex);
+    const picked = state.mcqPicked[q.id] || '';
+    const isAnswered = Boolean(picked);
+
+    const optsHtml = q.options.map((o) => {
+      const cls = ['mcq-opt'];
+      let badge = '';
+      if (isAnswered) {
+        if (o.label === q.answer) {
+          cls.push('ok');
+          badge = '<span class="prac-opt-tag hit">✓ 正确答案</span>';
+        } else if (o.label === picked && picked !== q.answer) {
+          cls.push('err');
+          badge = '<span class="prac-opt-tag wrong">✗ 你的选择</span>';
+        } else {
+          cls.push('dim');
+        }
+      }
+      return `
+        <button type="button" class="${cls.join(' ')}" data-mcq-pick="${esc(o.label)}"${isAnswered ? ' disabled' : ''}>
+          <span class="prac-opt-letter">${esc(o.label)}</span>
+          <span class="prac-opt-body">
+            <span class="prac-opt-text">${esc(o.text)}</span>
+            ${badge}
+          </span>
+        </button>`;
+    }).join('');
+
+    const gridHtml = state.mcqOrder.map((id, idx) => {
+      const p = state.mcqPicked[id];
+      const item = getMcqById(id);
+      const cls = ['mcq-grid-btn'];
+      if (idx === state.mcqIdx) cls.push('is-cur');
+      if (p) cls.push(item && p === item.answer ? 'ok' : 'err');
+      return `<button type="button" class="${cls.join(' ')}" data-mcq-jump="${idx}" aria-label="第 ${idx + 1} 题">${idx + 1}</button>`;
+    }).join('');
+
+    const feedbackHtml = isAnswered
+      ? (picked === q.answer
+        ? `<div class="prac-banner perfect" role="status"><b>回答正确！</b>答案：${esc(q.answer)}</div>`
+        : `<div class="prac-banner wrong" role="status"><b>回答错误：</b>你选了 ${esc(picked)}，正确答案是 <b>${esc(q.answer)}</b>（已加入错题本）</div>`)
+      : '';
+
+    $('mainSheet').innerHTML = `
+      <article class="q-card mcq-card">
+        <h1 class="sheet-title">${esc(MCQ.title)}</h1>
+        ${toolbarHtml}
+        <div class="mcq-stats" aria-live="polite">
+          <span>已做 <b>${doneCnt} / ${state.mcqOrder.length}</b></span>
+          <span class="st-ok">对 <b>${rightCnt}</b></span>
+          <span class="st-err">错 <b>${wrongCnt}</b></span>
+          <span>正确率 <b>${acc}%</b></span>
+        </div>
+
+        <div class="q-meta-row" style="margin-top:12px">
+          <div class="q-badges">
+            <span class="badge-pill badge-ch">${esc(ch.code)}</span>
+            <span class="mcq-topic-tag">${esc(q.topic)}</span>
+            <span class="badge-pill badge-num">第 ${state.mcqIdx + 1} / ${state.mcqOrder.length} 题（原 ${q.id}）</span>
+          </div>
+          <span class="section-chip">${esc(q.type)}</span>
+        </div>
+
+        <div class="mcq-stem mcq-stem-lg">${esc(q.stem)}</div>
+        ${q.note ? `<div class="mcq-note">${esc(q.note)}</div>` : ''}
+        <div class="mcq-opt-list">${optsHtml}</div>
+        ${feedbackHtml}
+
+        <nav class="q-nav-bar" style="margin-top:16px" aria-label="题目切换">
+          <button type="button" class="nav-pill" id="mcqPrevBtn"${state.mcqIdx <= 0 ? ' disabled' : ''}>← 上一题</button>
+          <button type="button" class="nav-pill primary" id="mcqNextBtn"${state.mcqIdx >= state.mcqOrder.length - 1 ? ' disabled' : ''}>下一题 →</button>
+        </nav>
+
+        <div class="mcq-grid-wrap">
+          <div class="mcq-grid-title">题号跳转</div>
+          <div class="mcq-grid">${gridHtml}</div>
+        </div>
+      </article>`;
+
+    bindMcqCommonEvents();
+    $('mcqShuffleBtn').addEventListener('click', () => {
+      state.mcqShuffle = !state.mcqShuffle;
+      resetMcqSession();
+      renderMcqView();
+    });
+    $('mcqResetBtn').addEventListener('click', () => {
+      resetMcqSession();
+      renderMcqView();
+      showToast('已重置本组答题记录');
+    });
+    $('mainSheet').querySelectorAll('[data-mcq-pick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (state.mcqPicked[q.id]) return;
+        const val = btn.getAttribute('data-mcq-pick');
+        state.mcqPicked[q.id] = val;
+        if (val === q.answer) state.mcqWrong.delete(q.id);
+        else state.mcqWrong.add(q.id);
+        saveMcqWrong();
+        renderMcqView();
+      });
+    });
+    $('mcqPrevBtn').addEventListener('click', () => {
+      if (state.mcqIdx > 0) { state.mcqIdx -= 1; renderMcqView(); }
+    });
+    $('mcqNextBtn').addEventListener('click', () => {
+      if (state.mcqIdx < state.mcqOrder.length - 1) { state.mcqIdx += 1; renderMcqView(); }
+    });
+    $('mainSheet').querySelectorAll('[data-mcq-jump]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.mcqIdx = Number(btn.getAttribute('data-mcq-jump'));
+        renderMcqView();
+      });
+    });
+  }
+
+  function bindMcqCommonEvents() {
+    $('mainSheet').querySelectorAll('[data-mcq-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.mcqMode = btn.getAttribute('data-mcq-mode');
+        renderMcqView();
+      });
+    });
+    $('mainSheet').querySelectorAll('[data-mcq-ch]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.mcqChapter = Number(btn.getAttribute('data-mcq-ch'));
+        resetMcqSession();
+        renderMcqView();
+      });
+    });
+  }
+
   function renderMainOnly() {
     if (state.view === 'overview') renderOverviewView();
     else if (state.view === 'all') renderAllView();
     else if (state.view === 'quiz') renderQuizView();
     else if (state.view === 'practice') renderPracticeView();
+    else if (state.view === 'mcq') renderMcqView();
     else renderQuestionView();
   }
 
@@ -1314,11 +1683,15 @@
     $('topAllBtn').addEventListener('click', () => navigate('all'));
     const topPrac = $('topPracticeBtn');
     if (topPrac) topPrac.addEventListener('click', () => navigate('practice'));
+    const topMcq = $('topMcqBtn');
+    if (topMcq) topMcq.addEventListener('click', () => navigate('mcq'));
 
     // Right rail tools
     $('railCopyAllQaBtn').addEventListener('click', () => copyText(buildAllQaText(DATA.questions, 'plain'), `已复制全部 ${DATA.questions.length} 题题目和答案`));
     const pracBtn = $('railPracticeBtn');
     if (pracBtn) pracBtn.addEventListener('click', () => navigate('practice'));
+    const mcqBtn = $('railMcqBtn');
+    if (mcqBtn) mcqBtn.addEventListener('click', () => navigate('mcq'));
     const qzBtn = $('railQuizBtn');
     if (qzBtn) qzBtn.addEventListener('click', () => { state.quizIds = []; navigate('quiz'); });
     $('railAllBtn').addEventListener('click', () => navigate('all'));
