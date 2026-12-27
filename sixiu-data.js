@@ -42,6 +42,7 @@ window.SIXIU_DATA = {
   questions: [
     {
       id: 1,
+      materialImage: 'public/politics/materials/q01.jpg',
       chapterIndex: 0,
       section: '绪论 二、新时代呼唤担当民族复兴大任的时代新人',
       title: '新时代青年的历史使命',
@@ -59,6 +60,7 @@ window.SIXIU_DATA = {
     },
     {
       id: 2,
+      materialImage: 'public/politics/materials/q02.jpg',
       chapterIndex: 0,
       section: '绪论 二、新时代呼唤担当民族复兴大任的时代新人',
       title: '新时代科技青年与时代新人',
@@ -77,6 +79,7 @@ window.SIXIU_DATA = {
     },
     {
       id: 3,
+      materialImage: 'public/politics/materials/q03.jpg',
       chapterIndex: 1,
       section: '第一章 第一节 人生观是对人生的总看法',
       title: '人生目的、人生态度和人生价值',
@@ -94,6 +97,7 @@ window.SIXIU_DATA = {
     },
     {
       id: 4,
+      materialImage: 'public/politics/materials/q04.jpg',
       chapterIndex: 1,
       section: '第一章 第二节 正确的人生观',
       title: '科学高尚的人生追求',
@@ -109,6 +113,7 @@ window.SIXIU_DATA = {
     },
     {
       id: 5,
+      materialImage: 'public/politics/materials/q05.jpg',
       chapterIndex: 1,
       section: '第一章 第二节 正确的人生观',
       title: '人生的自我价值与社会价值',
@@ -124,6 +129,7 @@ window.SIXIU_DATA = {
     },
     {
       id: 6,
+      materialImage: 'public/politics/materials/q06.jpg',
       chapterIndex: 1,
       section: '第一章 第二节 正确的人生观',
       title: '理性看待“躺平”现象',
@@ -140,6 +146,7 @@ window.SIXIU_DATA = {
     },
     {
       id: 7,
+      materialImage: 'public/politics/materials/q07.jpg',
       chapterIndex: 2,
       section: '第二章 第二节 信仰信念信心',
       title: '坚定信仰信念信心',
@@ -156,6 +163,7 @@ window.SIXIU_DATA = {
     },
     {
       id: 8,
+      materialImage: 'public/politics/materials/q08.jpg',
       chapterIndex: 2,
       section: '第二章 第一节 理想信念的内涵及重要性',
       title: '理想信念对成长成才的意义',
@@ -174,6 +182,7 @@ window.SIXIU_DATA = {
     },
     {
       id: 9,
+      materialImage: 'public/politics/materials/q09.jpg',
       chapterIndex: 2,
       section: '第二章 第三节 在实现中国梦的实践中放飞青春梦想',
       title: '个人理想与社会理想的关系（回信）',
@@ -189,6 +198,7 @@ window.SIXIU_DATA = {
     },
     {
       id: 10,
+      materialImage: 'public/politics/materials/q10.jpg',
       chapterIndex: 2,
       section: '第二章 第三节 在实现中国梦的实践中放飞青春梦想',
       title: '屠守锷与袁隆平的共同理想',
@@ -204,6 +214,7 @@ window.SIXIU_DATA = {
     },
     {
       id: 11,
+      materialImage: 'public/politics/materials/q11.jpg',
       chapterIndex: 3,
       section: '第三章 第三节 让改革创新成为青春远航的动力',
       title: '增强改革创新的能力本领',
@@ -220,6 +231,7 @@ window.SIXIU_DATA = {
     },
     {
       id: 12,
+      materialImage: 'public/politics/materials/q12.jpg',
       chapterIndex: 3,
       section: '第三章 第二节 爱国主义及其时代要求',
       title: '黄大年与新时代爱国主义',
@@ -235,6 +247,7 @@ window.SIXIU_DATA = {
     },
     {
       id: 13,
+      materialImage: 'public/politics/materials/q13.jpg',
       chapterIndex: 3,
       section: '第三章 第一节 中国精神是兴国强国之魂',
       title: '从中国共产党人精神谱系汲取力量',
@@ -251,6 +264,7 @@ window.SIXIU_DATA = {
     },
     {
       id: 14,
+      materialImage: 'public/politics/materials/q14.jpg',
       chapterIndex: 3,
       section: '第三章 第二节 爱国主义及其时代要求',
       title: '经济全球化条件下的爱国主义',
@@ -268,6 +282,7 @@ window.SIXIU_DATA = {
     },
     {
       id: 15,
+      materialImage: 'public/politics/materials/q15.jpg',
       chapterIndex: 3,
       section: '第三章 第二节 爱国主义及其时代要求',
       title: '爱国主义的内涵与基本要求',
@@ -284,6 +299,7 @@ window.SIXIU_DATA = {
     },
     {
       id: 16,
+      materialImage: 'public/politics/materials/q16.jpg',
       chapterIndex: 4,
       section: '第四章 第三节 青年要自觉践行社会主义核心价值观',
       title: '扣好人生第一粒扣子',
@@ -299,6 +315,7 @@ window.SIXIU_DATA = {
     },
     {
       id: 17,
+      materialImage: 'public/politics/materials/q17.jpg',
       chapterIndex: 4,
       section: '第四章 第三节 青年要自觉践行社会主义核心价值观',
       title: '集体主义与践行社会主义核心价值观',
@@ -316,6 +333,7 @@ window.SIXIU_DATA = {
     },
     {
       id: 18,
+      materialImage: 'public/politics/materials/q18.jpg',
       chapterIndex: 4,
       section: '第四章 第一节 全体人民共同的价值追求',
       title: '“扶与不扶”窘境与核心价值观',
@@ -331,6 +349,7 @@ window.SIXIU_DATA = {
     },
     {
       id: 19,
+      materialImage: 'public/politics/materials/q19.jpg',
       chapterIndex: 5,
       section: '第五章 第二节 吸收借鉴优秀道德成果',
       title: '传承中华传统美德',
@@ -347,6 +366,7 @@ window.SIXIU_DATA = {
     },
     {
       id: 20,
+      materialImage: 'public/politics/materials/q20.jpg',
       chapterIndex: 5,
       section: '第五章 第三节 投身崇德向善的道德实践',
       title: '家庭美德',
@@ -363,6 +383,7 @@ window.SIXIU_DATA = {
     },
     {
       id: 21,
+      materialImage: 'public/politics/materials/q21.jpg',
       chapterIndex: 5,
       section: '第五章 第三节 投身崇德向善的道德实践',
       title: '社会公德与网络道德',
@@ -378,6 +399,7 @@ window.SIXIU_DATA = {
     },
     {
       id: 22,
+      materialImage: 'public/politics/materials/q22.jpg',
       chapterIndex: 5,
       section: '第五章 第三节 投身崇德向善的道德实践',
       title: '才华能力与品德修养',
@@ -393,6 +415,7 @@ window.SIXIU_DATA = {
     },
     {
       id: 23,
+      materialImage: 'public/politics/materials/q23.jpg',
       chapterIndex: 6,
       section: '第六章 第二节 坚持全面依法治国',
       title: '道德与法律的关系及治国结合',
@@ -410,6 +433,7 @@ window.SIXIU_DATA = {
     },
     {
       id: 24,
+      materialImage: 'public/politics/materials/q24.jpg',
       chapterIndex: 6,
       section: '第六章 第四节 自觉尊法学法守法用法',
       title: '建设法治社会与培养法治精神',
@@ -426,6 +450,7 @@ window.SIXIU_DATA = {
     },
     {
       id: 25,
+      materialImage: 'public/politics/materials/q25.jpg',
       chapterIndex: 6,
       section: '第六章 第四节 自觉尊法学法守法用法',
       title: '限制民事行为能力人与合同效力',
@@ -441,6 +466,7 @@ window.SIXIU_DATA = {
     },
     {
       id: 26,
+      materialImage: 'public/politics/materials/q26.jpg',
       chapterIndex: 6,
       section: '第六章 第四节 自觉尊法学法守法用法',
       title: '高空抛物罪案例',
@@ -456,6 +482,7 @@ window.SIXIU_DATA = {
     },
     {
       id: 27,
+      materialImage: 'public/politics/materials/q27.jpg',
       chapterIndex: 6,
       section: '第六章 第四节 自觉尊法学法守法用法',
       title: '掏鸟获刑案与学法守法',
@@ -471,6 +498,7 @@ window.SIXIU_DATA = {
     },
     {
       id: 28,
+      materialImage: 'public/politics/materials/q28.jpg',
       chapterIndex: 6,
       section: '第六章 第四节 自觉尊法学法守法用法',
       title: '隐瞒重大疾病的可撤销婚姻',
@@ -486,6 +514,7 @@ window.SIXIU_DATA = {
     },
     {
       id: 29,
+      materialImage: 'public/politics/materials/q29.jpg',
       chapterIndex: 6,
       section: '第六章 第四节 自觉尊法学法守法用法',
       title: '大型活动踩踏防范与自救',
