@@ -1447,6 +1447,124 @@
     return lines.join('\n').trim();
   }
 
+  const MCQ_TOPIC_EXPLAIN = {
+    '课程定位': '《思想道德与法治》是面向大学生的思想政治理论公共必修课，旨在提升思想道德素质与法治素养。',
+    '历史使命': '新时代青年要自觉肩负建设中国特色社会主义、实现中华民族伟大复兴的历史使命，在奋斗中成就精彩人生。',
+    '大学学习': '大学学习具有内容专业性与综合性、方式自主性、途径多样性和方法创新性等特点。',
+    '时代新人': '党的十九大提出培养担当民族复兴大任的时代新人；时代新人应立大志、明大德、成大才、担大任。',
+    '绪论要点': '中国特色社会主义进入新时代，思想道德素质和法治素养是新时代大学生必备的基本素质。',
+    '人生矛盾': '面对得失、苦乐、顺逆、生死、荣辱等人生矛盾，要以积极进取的态度作出正确选择。',
+    '人生价值': '人生价值包括自我价值与社会价值，评价人生价值的根本尺度是看个人对社会和人民的责任与贡献。',
+    '人的本质': '马克思指出，人的本质不是单个人所固有的抽象物，在其现实性上是一切社会关系的总和。',
+    '人生观与世界观': '世界观决定人生观，人生观又反作用于世界观；科学的世界观是形成正确人生观的基础。',
+    '人生态度': '人生态度是人们通过生活实践形成的对人生问题相对稳定的心理倾向和精神状态，应认真、务实、乐观、进取。',
+    '人生观要点': '正确的人生观以服务人民、奉献社会为人生目的，反对拜金主义、享乐主义和极端个人主义。',
+    '人生目的': '人生目的回答“人为什么活着”，在人生观三个方面（目的、态度、价值）中居于核心地位。',
+    '理想信念': '理想是人们对未来美好目标的向往和追求，信念是认知、情感和意志的有机统一体，二者相互依存。',
+    '信念的内涵': '信念具有执着性、支撑性和多样性，是人们在认识基础上对某种思想或事物的坚定信奉与追求。',
+    '共同理想与远大理想': '中国特色社会主义共同理想与共产主义远大理想是阶段性目标与最终目标的统一。',
+    '马克思主义信仰': '马克思主义是我们立党立国、兴党兴国的根本指导思想，具有科学性、革命性、实践性和人民性。',
+    '理想信念要点': '理想的实现需要坚持理想与现实的统一、个人理想与社会理想的统一，在艰苦奋斗中化理想为现实。',
+    '爱国主义': '新时代爱国主义必须坚持爱国爱党爱社会主义相统一，维护祖国统一和民族团结，尊重传承中华历史文化。',
+    '中国精神': '中国精神是兴国强国之魂，由以爱国主义为核心的民族精神和以改革创新为核心的时代精神共同构成。',
+    '青年担当': '青年要把爱国情、强国志、报国行自觉融入强国建设和民族复兴伟业，实干进取、勇担重任。',
+    '民族精神': '中华民族形成了以爱国主义为核心的伟大创造、伟大奋斗、伟大团结、伟大梦想精神。',
+    '中国精神要点': '弘扬中国精神要立足民族又面向世界，继承中华优秀传统文化与红色革命精神并不断创新发展。',
+    '时代精神': '改革开放以来形成的以改革创新为核心的时代精神，是当代中国最鲜明的精神标识。',
+    '核心价值观践行': '青年践行社会主义核心价值观要做到勤学、修德、明辨、笃实，把价值观内化于心、外化于行。',
+    '核心价值观内涵': '富强民主文明和谐（国家）、自由平等公正法治（社会）、爱国敬业诚信友善（公民）分别回答建设什么样国家、社会和培育什么样公民的问题。',
+    '核心价值观要点': '社会主义核心价值观集中体现了社会主义核心价值体系的根本性质和基本特征，具有先进性、人民性、真实性。',
+    '价值观与价值准则': '价值观是人们对价值的总的看法和根本观点；核心价值观是一个民族赖以维系的精神纽带。',
+    '社会主义核心价值观': '培育和践行社会主义核心价值观是凝魂聚气、强基固本的基础工程，要做到落细、落小、落实。',
+    '道德起源': '马克思主义道德观认为：劳动是道德起源的首要前提，社会关系是客观条件，人的自我意识是主观条件。',
+    '道德修养': '道德修养重在知行合一，常用方法包括学思并重、省察克治、慎独自律、积善成德等。',
+    '社会公德': '社会公德涵盖文明礼貌、助人为乐、爱护公物、保护环境、遵纪守法，是维护公共生活秩序的基本准则。',
+    '职业道德与择业观': '职业道德核心要求包括爱岗敬业、诚实守信、办事公道、热情服务、奉献社会；择业应兼顾个人志趣与社会需要。',
+    '家庭美德': '家庭美德注重尊老爱幼、男女平等、夫妻和睦、勤俭持家、邻里互助；家庭教育中最重要的是品德教育。',
+    '道德规范要点': '社会公德、职业道德、家庭美德和个人品德构成新时代道德建设的四大着力点。',
+    '道德传统与原则': '社会主义道德建设以为人民服务为核心、以集体主义为原则，要批判继承中华传统美德、弘扬中国革命道德。',
+    '个人品德': '个人品德是通过道德教育和自觉修养形成的稳定心理状态和行为习惯，是社会道德状况的基础。',
+    '习近平法治思想': '习近平法治思想是全面依法治国的根本遵循和行动指南，核心要义集中体现为“十一个坚持”。',
+    '宪法与法律': '宪法是国家的根本法，具有最高法律效力，是治国安邦的总章程和全面依法治国的总依据。',
+    '法治体系与运行': '全面依法治国要推进科学立法、严格执法、公正司法、全民守法，建设完备高效的中国特色社会主义法治体系。',
+    '法治素养要点': '提升法治素养需要尊法学法守法用法，维护宪法法律权威，自觉依法行使权利、履行义务。',
+    '权利与义务': '法律权利与法律义务是相互依存、相互统一的关系，没有无义务的权利，也没有无权利的义务。',
+    '法治思维': '法治思维包含法律至上、权力制约、公平正义、权利保障和程序正当五项基本内容。',
+  };
+
+  function findRelatedMaterialQ(mcqQ) {
+    if (!DATA || !Array.isArray(DATA.questions)) return null;
+    const text = `${mcqQ.topic || ''} ${mcqQ.stem || ''}`;
+    let best = null;
+    let bestScore = 0;
+    for (const mq of DATA.questions) {
+      let score = mq.chapterIndex === mcqQ.chapterIndex ? 2 : 0;
+      const kws = Array.isArray(mq.keywords) ? mq.keywords : [];
+      for (const kw of kws) {
+        if (kw && kw.length >= 2 && text.includes(kw)) score += 3;
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        best = mq;
+      }
+    }
+    return bestScore >= 2 ? best : null;
+  }
+
+  function buildMcqExplainHtml(q, picked, ch) {
+    const isMulti = q.type === '多选题';
+    const isTf = q.type === '判断题';
+    let correctText = '';
+    if (isTf) {
+      correctText = `<div>${q.answer === '对' ? '正确（对）' : '错误（错）'}</div>`;
+    } else {
+      const rightOpts = q.options.filter((o) => isMcqOptionCorrect(q, o.label));
+      correctText = rightOpts.map((o) => `<div><b>${esc(o.label)}.</b> ${esc(o.text)}</div>`).join('');
+    }
+
+    let diffHtml = '';
+    if (isMulti) {
+      const ansArr = [...String(q.answer || '')];
+      const pickArr = [...String(picked || '')];
+      const missed = ansArr.filter((c) => !pickArr.includes(c));
+      const extra = pickArr.filter((c) => !ansArr.includes(c));
+      const parts = [];
+      if (missed.length) parts.push(`<span>漏选：<b>${esc(missed.join('、'))}</b></span>`);
+      if (extra.length) parts.push(`<span>错选：<b>${esc(extra.join('、'))}</b></span>`);
+      if (parts.length) diffHtml = `<div class="mcq-explain-diff">${parts.join(' · ')}</div>`;
+    } else if (isTf) {
+      diffHtml = `<div class="mcq-explain-diff">本题陈述为<b>${q.answer === '对' ? '正确' : '错误'}</b>表述，注意核对题干中的关键限定词。</div>`;
+    } else {
+      const pickedOpt = q.options.find((o) => o.label === picked);
+      diffHtml = `<div class="mcq-explain-diff">你的选择：<b>${esc(picked)}${pickedOpt ? `. ${esc(pickedOpt.text)}` : ''}</b></div>`;
+    }
+
+    const pointText = q.analysis || MCQ_TOPIC_EXPLAIN[q.topic] || '请结合教材对应章节核对题干关键词与选项表述。';
+    const rel = findRelatedMaterialQ(q);
+    const hasNext = state.mcqIdx < state.mcqOrder.length - 1;
+
+    return `
+      <section class="mcq-explain-box" aria-label="答案解析">
+        <div class="mcq-explain-head">
+          <b>答案解析</b>
+          <span class="mcq-topic-tag">${esc(ch.code)} · ${esc(q.topic)}</span>
+        </div>
+        <div class="mcq-explain-row">
+          <div class="mcq-explain-label">正确答案原文</div>
+          <div class="mcq-explain-ans">${correctText}</div>
+        </div>
+        ${diffHtml}
+        <div class="mcq-explain-row">
+          <div class="mcq-explain-label">教材考点速记</div>
+          <div class="mcq-explain-point">${esc(pointText)}</div>
+        </div>
+        <div class="mcq-explain-foot">
+          ${rel ? `<button type="button" class="mcq-rel-btn" data-mcq-rel-q="${rel.id}">关联材料精读：第 ${rel.id} 题 · ${esc(rel.title)} →</button>` : ''}
+          ${hasNext ? `<button type="button" class="copy-primary" id="mcqExplainNextBtn">看懂了，下一题 →</button>` : ''}
+        </div>
+      </section>`;
+  }
+
   function renderMcqView() {
     $('crumbCurrent').textContent = '思想政治 · 全单元客观题库';
     if (!MCQ || !Array.isArray(MCQ.questions) || !MCQ.questions.length) {
@@ -1675,13 +1793,17 @@
     }).join('');
 
     let feedbackHtml = '';
+    let explainHtml = '';
     if (isAnswered) {
       if (picked === q.answer) {
-        feedbackHtml = `<div class="prac-banner perfect" role="status"><b>回答正确！</b>答案：${esc(q.answer)}</div>`;
-      } else if (isMulti && gradeMcqMultiStatus(q, picked) === 'partial') {
-        feedbackHtml = `<div class="prac-banner partial" role="status"><b>选不全：</b>你选了 ${esc(picked)}，正确答案是 <b>${esc(q.answer)}</b>（已加入错题本）</div>`;
+        feedbackHtml = `<div class="prac-banner perfect" role="status"><b>回答正确！</b>答案：${esc(q.answer)}${state.mcqAutoNext && state.mcqIdx < state.mcqOrder.length - 1 ? '（即将自动下一题…）' : ''}</div>`;
       } else {
-        feedbackHtml = `<div class="prac-banner wrong" role="status"><b>回答错误：</b>你选了 ${esc(picked)}，正确答案是 <b>${esc(q.answer)}</b>（已加入错题本）</div>`;
+        if (isMulti && gradeMcqMultiStatus(q, picked) === 'partial') {
+          feedbackHtml = `<div class="prac-banner partial" role="status"><b>选不全：</b>你选了 ${esc(picked)}，正确答案是 <b>${esc(q.answer)}</b>（已加入错题本）</div>`;
+        } else {
+          feedbackHtml = `<div class="prac-banner wrong" role="status"><b>回答错误：</b>你选了 ${esc(picked)}，正确答案是 <b>${esc(q.answer)}</b>（已加入错题本）</div>`;
+        }
+        explainHtml = buildMcqExplainHtml(q, picked, ch);
       }
     }
 
@@ -1725,6 +1847,7 @@
         <div class="mcq-opt-list">${optsHtml}</div>
         ${multiBtnsHtml}
         ${feedbackHtml}
+        ${explainHtml}
 
         <nav class="q-nav-bar" style="margin-top:16px" aria-label="题目切换">
           <button type="button" class="nav-pill" id="mcqPrevBtn"${state.mcqIdx <= 0 ? ' disabled' : ''}>← 上一题</button>
@@ -1808,6 +1931,17 @@
     });
     $('mcqNextBtn').addEventListener('click', () => {
       if (state.mcqIdx < state.mcqOrder.length - 1) { clearMcqAutoTimer(); state.mcqIdx += 1; state.mcqMultiDraft = new Set(); renderMcqView(); }
+    });
+    const expNextBtn = $('mcqExplainNextBtn');
+    if (expNextBtn) {
+      expNextBtn.addEventListener('click', () => {
+        if (state.mcqIdx < state.mcqOrder.length - 1) { clearMcqAutoTimer(); state.mcqIdx += 1; state.mcqMultiDraft = new Set(); renderMcqView(); }
+      });
+    }
+    $('mainSheet').querySelectorAll('[data-mcq-rel-q]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        navigate('question', Number(btn.getAttribute('data-mcq-rel-q')));
+      });
     });
     const todoBtn = $('mcqJumpTodoBtn');
     if (todoBtn) {
