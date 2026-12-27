@@ -8,6 +8,49 @@
   const THEME_KEY = 'pyxcn_theme';
   const STORAGE_KEY = DATA.storageKey || 'pyxcn_sixiu_mastered_v1';
   const MCQ_WRONG_KEY = (MCQ && MCQ.storageWrongKey) || 'pyxcn_sixiu_mcq_wrong_v1';
+  const MCQ_AUTONEXT_KEY = 'pyxcn_sixiu_mcq_autonext_v1';
+  let mcqAutoTimer = null;
+
+  function clearMcqAutoTimer() {
+    if (mcqAutoTimer) {
+      clearTimeout(mcqAutoTimer);
+      mcqAutoTimer = null;
+    }
+  }
+
+  function loadMcqAutoNext() {
+    try {
+      const v = localStorage.getItem(MCQ_AUTONEXT_KEY);
+      return v === '0' ? false : true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  function saveMcqAutoNext() {
+    try {
+      localStorage.setItem(MCQ_AUTONEXT_KEY, state.mcqAutoNext ? '1' : '0');
+    } catch (_) { /* ignore */ }
+  }
+
+  function scheduleMcqAutoNext(qId) {
+    clearMcqAutoTimer();
+    if (!state.mcqAutoNext || state.view !== 'mcq' || state.mcqMode !== 'practice') return;
+    if (state.mcqIdx >= state.mcqOrder.length - 1) return;
+    mcqAutoTimer = setTimeout(() => {
+      mcqAutoTimer = null;
+      if (
+        state.view === 'mcq' &&
+        state.mcqMode === 'practice' &&
+        state.mcqOrder[state.mcqIdx] === qId &&
+        state.mcqIdx < state.mcqOrder.length - 1
+      ) {
+        state.mcqIdx += 1;
+        state.mcqMultiDraft = new Set();
+        renderMcqView();
+      }
+    }, 450);
+  }
 
   function loadMcqWrong() {
     try {
@@ -57,8 +100,10 @@
     mcqWrong: new Set(),
     mcqHideAns: false,
     mcqBrowsePage: 1,
+    mcqAutoNext: true,
   };
   state.mcqWrong = loadMcqWrong();
+  state.mcqAutoNext = loadMcqAutoNext();
 
   let toastTimer = null;
   const $ = (id) => document.getElementById(id);
@@ -192,6 +237,7 @@
   }
 
   function navigate(view, qId = state.qId, hl = state.hlQuery) {
+    clearMcqAutoTimer();
     state.view = view;
     if (view === 'question') state.qId = Math.max(1, Math.min(DATA.questions.length, Number(qId) || 1));
     state.hlQuery = hl || '';
@@ -1339,6 +1385,7 @@
   }
 
   function resetMcqSession(keepMode = true) {
+    clearMcqAutoTimer();
     const list = getMcqFilteredQuestions();
     const ids = list.map((q) => q.id);
     state.mcqOrder = state.mcqShuffle ? shuffleArr(ids) : ids;
@@ -1444,6 +1491,7 @@
         </div>
         ${state.mcqMode === 'practice' ? `
           <div class="copy-btn-group">
+            <button type="button" class="copy-secondary" id="mcqAutoNextBtn">${state.mcqAutoNext ? '答对自动下一题：开' : '答对自动下一题：关'}</button>
             <button type="button" class="copy-secondary" id="mcqShuffleBtn">${state.mcqShuffle ? '当前：乱序' : '当前：顺序'}</button>
             <button type="button" class="copy-secondary" id="mcqResetBtn">重刷本组</button>
           </div>
@@ -1693,6 +1741,16 @@
       </article>`;
 
     bindMcqCommonEvents();
+    const autoBtn = $('mcqAutoNextBtn');
+    if (autoBtn) {
+      autoBtn.addEventListener('click', () => {
+        state.mcqAutoNext = !state.mcqAutoNext;
+        saveMcqAutoNext();
+        clearMcqAutoTimer();
+        renderMcqView();
+        showToast(state.mcqAutoNext ? '已开启答对自动下一题' : '已关闭答对自动下一题');
+      });
+    }
     $('mcqShuffleBtn').addEventListener('click', () => {
       state.mcqShuffle = !state.mcqShuffle;
       resetMcqSession();
@@ -1718,6 +1776,7 @@
         else state.mcqWrong.add(q.id);
         saveMcqWrong();
         renderMcqView();
+        if (val === q.answer) scheduleMcqAutoNext(q.id);
       });
     });
     const mSub = $('mcqMultiSubmitBtn');
@@ -1734,6 +1793,7 @@
         saveMcqWrong();
         state.mcqMultiDraft = new Set();
         renderMcqView();
+        if (ans === q.answer) scheduleMcqAutoNext(q.id);
       });
     }
     const mClr = $('mcqMultiClearBtn');
@@ -1744,21 +1804,22 @@
       });
     }
     $('mcqPrevBtn').addEventListener('click', () => {
-      if (state.mcqIdx > 0) { state.mcqIdx -= 1; state.mcqMultiDraft = new Set(); renderMcqView(); }
+      if (state.mcqIdx > 0) { clearMcqAutoTimer(); state.mcqIdx -= 1; state.mcqMultiDraft = new Set(); renderMcqView(); }
     });
     $('mcqNextBtn').addEventListener('click', () => {
-      if (state.mcqIdx < state.mcqOrder.length - 1) { state.mcqIdx += 1; state.mcqMultiDraft = new Set(); renderMcqView(); }
+      if (state.mcqIdx < state.mcqOrder.length - 1) { clearMcqAutoTimer(); state.mcqIdx += 1; state.mcqMultiDraft = new Set(); renderMcqView(); }
     });
     const todoBtn = $('mcqJumpTodoBtn');
     if (todoBtn) {
       todoBtn.addEventListener('click', () => {
         const nextIdx = state.mcqOrder.findIndex((id) => !state.mcqPicked[id]);
         if (nextIdx === -1) showToast('本组题目已全部做完');
-        else { state.mcqIdx = nextIdx; state.mcqMultiDraft = new Set(); renderMcqView(); }
+        else { clearMcqAutoTimer(); state.mcqIdx = nextIdx; state.mcqMultiDraft = new Set(); renderMcqView(); }
       });
     }
     $('mainSheet').querySelectorAll('[data-mcq-jump]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        clearMcqAutoTimer();
         state.mcqIdx = Number(btn.getAttribute('data-mcq-jump'));
         state.mcqMultiDraft = new Set();
         renderMcqView();
@@ -1769,6 +1830,7 @@
   function bindMcqCommonEvents() {
     $('mainSheet').querySelectorAll('[data-mcq-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        clearMcqAutoTimer();
         state.mcqMode = btn.getAttribute('data-mcq-mode');
         state.mcqBrowsePage = 1;
         renderMcqView();
@@ -1776,6 +1838,7 @@
     });
     $('mainSheet').querySelectorAll('[data-mcq-ch]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        clearMcqAutoTimer();
         state.mcqChapter = Number(btn.getAttribute('data-mcq-ch'));
         resetMcqSession();
         renderMcqView();
@@ -1783,6 +1846,7 @@
     });
     $('mainSheet').querySelectorAll('[data-mcq-type]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        clearMcqAutoTimer();
         state.mcqType = btn.getAttribute('data-mcq-type');
         resetMcqSession();
         renderMcqView();
