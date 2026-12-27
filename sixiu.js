@@ -8,7 +8,7 @@
   const STORAGE_KEY = DATA.storageKey || 'pyxcn_sixiu_mastered_v1';
 
   const state = {
-    view: 'overview', // 'overview' | 'question' | 'all' | 'quiz'
+    view: 'overview', // 'overview' | 'question' | 'all' | 'quiz' | 'practice'
     qId: 1,
     query: '',
     hlQuery: '',
@@ -21,6 +21,13 @@
     quizIdx: 0,
     quizRevealed: false,
     quizResults: {}, // { [id]: 'good' | 'fuzzy' | 'bad' }
+    practiceScope: 'all', // 'all' | 'unmastered' | 'wrong' | 'ch:0'..'ch:6'
+    practiceQ: null,
+    practiceOptions: [],
+    practiceSelected: new Set(),
+    practiceSubmitted: false,
+    practiceOutcome: null,
+    practiceStats: { total: 0, perfect: 0, partial: 0, wrong: 0, weakIds: new Set() },
   };
 
   let toastTimer = null;
@@ -148,6 +155,7 @@
     if (view === 'question') h = `#q=${qId}`;
     else if (view === 'all') h = '#all';
     else if (view === 'quiz') h = '#quiz';
+    else if (view === 'practice') h = '#practice';
     if (hl && hl.trim()) h += `&hl=${encodeURIComponent(hl.trim())}`;
     return h;
   }
@@ -194,6 +202,8 @@
       state.view = 'all';
     } else if (main === 'quiz') {
       state.view = 'quiz';
+    } else if (main === 'practice') {
+      state.view = 'practice';
     } else if (main.startsWith('q=')) {
       const n = Number(main.slice(2));
       if (n >= 1 && n <= DATA.questions.length) {
@@ -248,6 +258,10 @@
         <span>全部知识点（一键复制）</span>
         <span style="font-size:11px;opacity:0.75">汇总</span>
       </button>
+      <button type="button" class="toc-special${state.view === 'practice' ? ' active' : ''}" data-go-view="practice">
+        <span>抽题多选练习</span>
+        <span style="font-size:11px;opacity:0.75">多选</span>
+      </button>
       ${chaptersHtml}`;
   }
 
@@ -274,6 +288,8 @@
     }
     $('topOverviewBtn').classList.toggle('active', state.view === 'overview');
     $('topAllBtn').classList.toggle('active', state.view === 'all');
+    const topPractice = $('topPracticeBtn');
+    if (topPractice) topPractice.classList.toggle('active', state.view === 'practice');
     const mobLabel = $('mobileTocLabel');
     if (mobLabel) {
       mobLabel.textContent =
@@ -281,7 +297,11 @@
           ? '核心考点速查总表'
           : state.view === 'all'
             ? '全部知识点汇总'
-            : `第 ${state.qId} 题 / ${DATA.questions.length}`;
+            : state.view === 'practice'
+              ? '抽题多选练习'
+              : state.view === 'quiz'
+                ? '随机抽题自测'
+                : `第 ${state.qId} 题 / ${DATA.questions.length}`;
     }
   }
 
@@ -470,6 +490,7 @@
             </p>
             <div class="q-tools" style="flex-wrap:wrap">
               <button type="button" class="copy-primary" id="ovStartBtn">从第 1 题开始 →</button>
+              <button type="button" class="copy-secondary" id="ovPracticeBtn">抽题多选练习</button>
               <button type="button" class="copy-secondary" id="ovQuizBtn">随机抽题自测</button>
               <button type="button" class="copy-secondary" id="ovCopyAllQaBtn">一键复制全部题目和答案</button>
               <button type="button" class="copy-secondary" id="ovAllBtn">全部知识点汇总</button>
@@ -492,6 +513,7 @@
       </section>`;
 
     $('ovStartBtn').addEventListener('click', () => navigate('question', 1));
+    $('ovPracticeBtn').addEventListener('click', () => navigate('practice'));
     $('ovQuizBtn').addEventListener('click', () => navigate('quiz'));
     $('ovCopyAllQaBtn').addEventListener('click', () => copyText(buildAllQaText(DATA.questions, 'plain'), `已复制全部 ${DATA.questions.length} 题题目和答案`));
     $('ovAllBtn').addEventListener('click', () => navigate('all'));
@@ -578,7 +600,7 @@
               </div>
               ${state.allMode === 'summary'
                 ? `<div class="all-q-summary"><b>考点：</b>${highlightHtml(q.summaryPoint, hl)}<br><span style="color:var(--text-3)">案例：${highlightHtml(q.caseShort, hl)}</span></div>`
-                : `<div class="all-q-summary" style="margin-bottom:4px"><b>材料要点：</b>${highlightHtml(q.material, hl)}</div>
+                : `<div class="all-q-summary" style="margin-bottom:4px"><b>材料原文：</b>${highlightHtml(q.material, hl)}</div>
                    <div class="all-q-summary" style="margin-bottom:4px"><b>设问：</b>${highlightHtml(q.prompt, hl)}</div>
                    <ol class="all-q-answers">${q.answers.map((a) => `<li>${highlightHtml(a, hl)}</li>`).join('')}</ol>`}
             </div>`).join('')}
@@ -811,7 +833,7 @@
         </div>
         <h1 class="q-title">${esc(q.title)}</h1>
         <section class="q-block">
-          <h2 class="q-block-title material">材料要点</h2>
+          <h2 class="q-block-title material">材料原文</h2>
           <div class="q-material-box">${esc(q.material)}</div>
         </section>
         <section class="q-block">
@@ -880,10 +902,379 @@
     showToast(`已导入 ${state.mastered.size} 题掌握进度`);
   }
 
+  /* ============ View 5: Multi-Select Random Practice ============ */
+  function normalizeOptText(s) {
+    return String(s || '')
+      .replace(/[\s，。、；：！？“”‘’（）()《》【】\[\],.;:!?'"]/g, '')
+      .toLowerCase();
+  }
+
+  function isCollidingOption(candNorm, existingNorms) {
+    if (!candNorm) return true;
+    for (const ex of existingNorms) {
+      if (candNorm === ex) return true;
+      if (candNorm.length > 12 && ex.length > 12 && candNorm.slice(0, 12) === ex.slice(0, 12)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function getPracticePool(scope) {
+    const all = DATA.questions;
+    if (!scope || scope === 'all') return all;
+    if (scope === 'unmastered') return all.filter((q) => !state.mastered.has(q.id));
+    if (scope === 'wrong') return all.filter((q) => state.practiceStats.weakIds.has(q.id));
+    if (scope.startsWith('ch:')) {
+      const chIdx = Number(scope.slice(3));
+      return all.filter((q) => q.chapterIndex === chIdx);
+    }
+    return all;
+  }
+
+  function drawPracticeQuestion(specificQId = null) {
+    let q = null;
+    if (specificQId != null) {
+      q = getQuestion(specificQId);
+    } else {
+      const pool = getPracticePool(state.practiceScope);
+      if (!pool.length) {
+        state.practiceQ = null;
+        state.practiceOptions = [];
+        state.practiceSelected = new Set();
+        state.practiceSubmitted = false;
+        state.practiceOutcome = null;
+        return null;
+      }
+      const prevId = state.practiceQ ? state.practiceQ.id : null;
+      const candidates = pool.length > 1 && prevId != null ? pool.filter((item) => item.id !== prevId) : pool;
+      q = candidates[Math.floor(Math.random() * candidates.length)];
+    }
+
+    const correctNorms = [];
+    const correctOpts = q.answers.map((text) => {
+      correctNorms.push(normalizeOptText(text));
+      return {
+        text,
+        isCorrect: true,
+        sourceQId: q.id,
+        sourceTitle: q.title,
+      };
+    });
+
+    const sameChPool = [];
+    const otherChPool = [];
+    DATA.questions.forEach((other) => {
+      if (other.id === q.id) return;
+      const bucket = other.chapterIndex === q.chapterIndex ? sameChPool : otherChPool;
+      other.answers.forEach((text) => {
+        bucket.push({
+          text,
+          isCorrect: false,
+          sourceQId: other.id,
+          sourceTitle: other.title,
+        });
+      });
+    });
+
+    const targetDistractors = Math.min(3, Math.max(2, q.answers.length >= 4 ? 3 : 2));
+    const chosenDistractors = [];
+    const usedNorms = [...correctNorms];
+
+    for (const cand of [...shuffleArr(sameChPool), ...shuffleArr(otherChPool)]) {
+      if (chosenDistractors.length >= targetDistractors) break;
+      const n = normalizeOptText(cand.text);
+      if (isCollidingOption(n, usedNorms)) continue;
+      usedNorms.push(n);
+      chosenDistractors.push(cand);
+    }
+
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    state.practiceQ = q;
+    state.practiceOptions = shuffleArr([...correctOpts, ...chosenDistractors]).map((opt, idx) => ({
+      ...opt,
+      idx,
+      label: letters[idx] || String(idx + 1),
+    }));
+    state.practiceSelected = new Set();
+    state.practiceSubmitted = false;
+    state.practiceOutcome = null;
+    return q;
+  }
+
+  function gradePracticeSelection() {
+    if (!state.practiceQ || state.practiceSubmitted) return false;
+    if (!state.practiceSelected.size) {
+      showToast('请至少勾选 1 个选项');
+      return false;
+    }
+    let hit = 0;
+    let missed = 0;
+    let wrongPicked = 0;
+    let totalCorrect = 0;
+    state.practiceOptions.forEach((opt, idx) => {
+      const picked = state.practiceSelected.has(idx);
+      if (opt.isCorrect) {
+        totalCorrect += 1;
+        if (picked) hit += 1;
+        else missed += 1;
+      } else if (picked) {
+        wrongPicked += 1;
+      }
+    });
+
+    let status = 'wrong';
+    if (wrongPicked === 0 && missed === 0) status = 'perfect';
+    else if (wrongPicked === 0 && missed > 0) status = 'partial';
+
+    state.practiceSubmitted = true;
+    state.practiceOutcome = { status, hit, missed, wrongPicked, totalCorrect };
+    state.practiceStats.total += 1;
+    if (status === 'perfect') {
+      state.practiceStats.perfect += 1;
+      state.practiceStats.weakIds.delete(state.practiceQ.id);
+    } else if (status === 'partial') {
+      state.practiceStats.partial += 1;
+      state.practiceStats.weakIds.add(state.practiceQ.id);
+    } else {
+      state.practiceStats.wrong += 1;
+      state.practiceStats.weakIds.add(state.practiceQ.id);
+    }
+    return true;
+  }
+
+  function renderPracticeView() {
+    $('crumbCurrent').textContent = '思想政治 · 抽题多选练习';
+    const pool = getPracticePool(state.practiceScope);
+    if (!state.practiceQ && pool.length) {
+      drawPracticeQuestion();
+    }
+
+    const stats = state.practiceStats;
+    const unmasteredCount = DATA.questions.filter((q) => !state.mastered.has(q.id)).length;
+    const scopeOptions = [
+      `<option value="all"${state.practiceScope === 'all' ? ' selected' : ''}>全部题目（${DATA.questions.length} 题）</option>`,
+      `<option value="unmastered"${state.practiceScope === 'unmastered' ? ' selected' : ''}>仅未掌握（${unmasteredCount} 题）</option>`,
+      `<option value="wrong"${state.practiceScope === 'wrong' ? ' selected' : ''}>仅错题/选不全（${stats.weakIds.size} 题）</option>`,
+      ...DATA.chapters.map((ch) => {
+        const cnt = DATA.questions.filter((q) => q.chapterIndex === ch.id).length;
+        const val = `ch:${ch.id}`;
+        return `<option value="${val}"${state.practiceScope === val ? ' selected' : ''}>${esc(ch.code)}（${cnt} 题）</option>`;
+      }),
+    ].join('');
+
+    const barHtml = `
+      <div class="prac-bar">
+        <div class="prac-scope-wrap">
+          <label for="pracScopeSelect" class="prac-scope-label">范围</label>
+          <select id="pracScopeSelect" class="prac-select" aria-label="抽题范围">${scopeOptions}</select>
+        </div>
+        <div class="prac-stats" aria-live="polite">
+          <span>已练 <b>${stats.total}</b></span>
+          <span class="st-ok">全对 <b>${stats.perfect}</b></span>
+          <span class="st-part">选不全 <b>${stats.partial}</b></span>
+          <span class="st-err">有错 <b>${stats.wrong}</b></span>
+        </div>
+        <button type="button" class="mini-btn" id="pracSkipBtn">换一题</button>
+      </div>`;
+
+    if (!state.practiceQ || !pool.length) {
+      const emptyMsg = state.practiceScope === 'wrong'
+        ? '目前还没有错题或选不全记录，先切换回「全部题目」开练吧。'
+        : state.practiceScope === 'unmastered'
+          ? '太棒了，所有题目均已标记为已掌握！可切换回「全部题目」继续巩固。'
+          : '当前筛选范围内没有题目，请切换其他范围。';
+      $('mainSheet').innerHTML = `
+        <section class="sheet-card prac-card">
+          ${barHtml}
+          <div class="prac-empty">
+            <h1 class="sheet-title">抽题多选练习</h1>
+            <p class="ov-book-meta">${emptyMsg}</p>
+            <button type="button" class="copy-primary" id="pracResetScopeBtn">切换到全部题目</button>
+          </div>
+        </section>`;
+      $('pracScopeSelect').addEventListener('change', (e) => {
+        state.practiceScope = e.target.value;
+        drawPracticeQuestion();
+        renderPracticeView();
+      });
+      $('pracSkipBtn').addEventListener('click', () => {
+        drawPracticeQuestion();
+        renderPracticeView();
+      });
+      $('pracResetScopeBtn').addEventListener('click', () => {
+        state.practiceScope = 'all';
+        drawPracticeQuestion();
+        renderPracticeView();
+      });
+      return;
+    }
+
+    const q = state.practiceQ;
+    const ch = getChapter(q.chapterIndex);
+    const out = state.practiceOutcome;
+    const isMastered = state.mastered.has(q.id);
+
+    let bannerHtml = '';
+    if (state.practiceSubmitted && out) {
+      if (out.status === 'perfect') {
+        bannerHtml = `<div class="prac-banner perfect" role="status"><b>全对！</b>共选对 ${out.hit} / ${out.totalCorrect} 项</div>`;
+      } else if (out.status === 'partial') {
+        bannerHtml = `<div class="prac-banner partial" role="status"><b>选不全：</b>选对 ${out.hit} / ${out.totalCorrect} 项，漏选 ${out.missed} 项，无错选</div>`;
+      } else {
+        bannerHtml = `<div class="prac-banner wrong" role="status"><b>有错：</b>错选 ${out.wrongPicked} 项，漏选 ${out.missed} 项，选对 ${out.hit} / ${out.totalCorrect} 项</div>`;
+      }
+    }
+
+    const optsHtml = state.practiceOptions.map((opt, idx) => {
+      const picked = state.practiceSelected.has(idx);
+      const cls = ['prac-opt'];
+      let tagHtml = '';
+      if (!state.practiceSubmitted) {
+        if (picked) cls.push('selected');
+      } else if (opt.isCorrect && picked) {
+        cls.push('st-hit');
+        tagHtml = '<span class="prac-opt-tag hit">✓ 选对</span>';
+      } else if (opt.isCorrect && !picked) {
+        cls.push('st-miss');
+        tagHtml = '<span class="prac-opt-tag miss">○ 漏选 · 正确答案</span>';
+      } else if (!opt.isCorrect && picked) {
+        cls.push('st-wrong');
+        tagHtml = `<span class="prac-opt-tag wrong">✗ 错选 · 来自第 ${opt.sourceQId} 题</span>`;
+      } else {
+        cls.push('st-dim');
+        tagHtml = `<span class="prac-opt-tag dim">干扰项 · 第 ${opt.sourceQId} 题</span>`;
+      }
+      return `
+        <button type="button" class="${cls.join(' ')}" data-prac-opt="${idx}" role="checkbox" aria-checked="${picked ? 'true' : 'false'}"${state.practiceSubmitted ? ' disabled' : ''}>
+          <span class="prac-opt-check" aria-hidden="true">${picked ? '✓' : ''}</span>
+          <span class="prac-opt-letter">${esc(opt.label)}</span>
+          <span class="prac-opt-body">
+            <span class="prac-opt-text">${esc(opt.text)}</span>
+            ${tagHtml}
+          </span>
+        </button>`;
+    }).join('');
+
+    $('mainSheet').innerHTML = `
+      <article class="q-card prac-card">
+        ${barHtml}
+        <div class="q-meta-row">
+          <div class="q-badges">
+            <span class="badge-pill badge-ch">${esc(ch.name)}</span>
+            <span class="badge-pill badge-num">原第 ${q.id} 题 / ${DATA.questions.length}</span>
+            <span class="section-chip">多选抽题</span>
+          </div>
+          <span class="prac-picked-count">${state.practiceSubmitted ? `共 ${state.practiceOptions.length} 个选项` : `已选 ${state.practiceSelected.size} 项`}</span>
+        </div>
+
+        <h1 class="q-title">${esc(q.title)}</h1>
+
+        <section class="q-block">
+          <h2 class="q-block-title material">材料原文</h2>
+          <div class="q-material-box">${esc(q.material)}</div>
+        </section>
+
+        <section class="q-block">
+          <h2 class="q-block-title prompt">设问</h2>
+          <div class="q-prompt-box">${esc(q.prompt)}</div>
+        </section>
+
+        <section class="q-block">
+          <div class="prac-opt-head">
+            <h2 class="q-block-title">请选择所有正确答案</h2>
+            <span class="prac-opt-hint">含干扰项，提交后按「全对 / 选不全 / 有错」判定</span>
+          </div>
+          <div class="prac-opt-list">${optsHtml}</div>
+        </section>
+
+        ${bannerHtml}
+
+        ${state.practiceSubmitted ? `
+          <section class="q-block prac-answer-section">
+            <h2 class="q-block-title">完整参考答案（分点原文）</h2>
+            <div class="answer-list">
+              ${q.answers.map((a, idx) => `<div class="answer-item revealed"><span class="answer-num">${idx + 1}</span><div class="answer-text">${esc(a)}</div></div>`).join('')}
+            </div>
+            ${q.tip ? `<div class="q-tip"><b>提示：</b>${esc(q.tip)}</div>` : ''}
+          </section>
+          <div class="prac-action-row">
+            <button type="button" class="copy-primary" id="pracNextBtn">下一题（随机抽题）</button>
+            ${out && out.status === 'perfect' && !isMastered ? '<button type="button" class="copy-secondary" id="pracMasterBtn">标记本题已掌握</button>' : ''}
+            <button type="button" class="copy-secondary" id="pracRedoBtn">重做本题</button>
+            <button type="button" class="copy-secondary" id="pracDetailBtn">查看本题精读</button>
+          </div>
+        ` : `
+          <div class="prac-action-row">
+            <button type="button" class="copy-primary" id="pracSubmitBtn">提交答案</button>
+            <button type="button" class="copy-secondary" id="pracClearBtn">重选</button>
+          </div>
+        `}
+      </article>`;
+
+    $('pracScopeSelect').addEventListener('change', (e) => {
+      state.practiceScope = e.target.value;
+      drawPracticeQuestion();
+      renderPracticeView();
+    });
+    $('pracSkipBtn').addEventListener('click', () => {
+      drawPracticeQuestion();
+      renderPracticeView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    if (!state.practiceSubmitted) {
+      $('mainSheet').querySelectorAll('[data-prac-opt]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-prac-opt'));
+          if (state.practiceSelected.has(idx)) state.practiceSelected.delete(idx);
+          else state.practiceSelected.add(idx);
+          btn.classList.toggle('selected', state.practiceSelected.has(idx));
+          btn.setAttribute('aria-checked', state.practiceSelected.has(idx) ? 'true' : 'false');
+          const chk = btn.querySelector('.prac-opt-check');
+          if (chk) chk.textContent = state.practiceSelected.has(idx) ? '✓' : '';
+          const cnt = $('mainSheet').querySelector('.prac-picked-count');
+          if (cnt) cnt.textContent = `已选 ${state.practiceSelected.size} 项`;
+        });
+      });
+      $('pracSubmitBtn').addEventListener('click', () => {
+        if (gradePracticeSelection()) renderPracticeView();
+      });
+      $('pracClearBtn').addEventListener('click', () => {
+        state.practiceSelected.clear();
+        renderPracticeView();
+      });
+    } else {
+      $('pracNextBtn').addEventListener('click', () => {
+        drawPracticeQuestion();
+        renderPracticeView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      const mBtn = $('pracMasterBtn');
+      if (mBtn) {
+        mBtn.addEventListener('click', () => {
+          state.mastered.add(q.id);
+          saveMastered();
+          renderSidebars();
+          showToast(`已将第 ${q.id} 题标记为已掌握`);
+          renderPracticeView();
+        });
+      }
+      $('pracRedoBtn').addEventListener('click', () => {
+        state.practiceSelected = new Set();
+        state.practiceSubmitted = false;
+        state.practiceOutcome = null;
+        renderPracticeView();
+      });
+      $('pracDetailBtn').addEventListener('click', () => navigate('question', q.id));
+    }
+  }
+
   function renderMainOnly() {
     if (state.view === 'overview') renderOverviewView();
     else if (state.view === 'all') renderAllView();
     else if (state.view === 'quiz') renderQuizView();
+    else if (state.view === 'practice') renderPracticeView();
     else renderQuestionView();
   }
 
@@ -921,9 +1312,13 @@
     $('themeBtn').addEventListener('click', toggleTheme);
     $('topOverviewBtn').addEventListener('click', () => navigate('overview'));
     $('topAllBtn').addEventListener('click', () => navigate('all'));
+    const topPrac = $('topPracticeBtn');
+    if (topPrac) topPrac.addEventListener('click', () => navigate('practice'));
 
     // Right rail tools
     $('railCopyAllQaBtn').addEventListener('click', () => copyText(buildAllQaText(DATA.questions, 'plain'), `已复制全部 ${DATA.questions.length} 题题目和答案`));
+    const pracBtn = $('railPracticeBtn');
+    if (pracBtn) pracBtn.addEventListener('click', () => navigate('practice'));
     const qzBtn = $('railQuizBtn');
     if (qzBtn) qzBtn.addEventListener('click', () => { state.quizIds = []; navigate('quiz'); });
     $('railAllBtn').addEventListener('click', () => navigate('all'));
@@ -953,7 +1348,7 @@
     // Keyboard shortcuts
     document.addEventListener('keydown', (e) => {
       const t = e.target;
-      const isTyping = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+      const isTyping = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
 
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
