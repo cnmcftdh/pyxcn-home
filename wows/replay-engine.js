@@ -720,6 +720,8 @@
     var lastSavedT = new Map(); // eid -> last sampled clock
     var hpTracks = new Map(); // eid -> Array<[t, hp]>
     var lastHp = new Map(); // eid -> last hp
+    var regenTracks = new Map(); // eid -> Array<[t, regenHp]>
+    var lastRegen = new Map(); // eid -> last regenHp
     var shells = [];
     var torpedoes = [];
     var smokes = [];
@@ -835,6 +837,19 @@
                   if (!htr) { htr = []; hpTracks.set(eid7, htr); }
                   htr.push([Math.round(clk * 10) / 10, hpR]);
                   lastHp.set(eid7, hpR);
+                }
+              }
+            } else if (pi7 === 33 && vs7 === 4) {
+              // Verified 15.8.1 repairable HP pool ceiling (regenerationHealth)
+              var regVal = dv.getFloat32(off7 + 8, true);
+              if (Number.isFinite(regVal) && regVal >= 0 && regVal < 250000) {
+                var regR = Math.round(regVal);
+                var prevR = lastRegen.get(eid7);
+                if (prevR === undefined || regR === 0 || Math.abs(regR - prevR) >= 80) {
+                  var rtr = regenTracks.get(eid7);
+                  if (!rtr) { rtr = []; regenTracks.set(eid7, rtr); }
+                  rtr.push([Math.round(clk * 10) / 10, regR]);
+                  lastRegen.set(eid7, regR);
                 }
               }
             }
@@ -967,6 +982,7 @@
         lastT: tr[tr.length - 1][0],
         samples: tr,
         hpSamples: hpTracks.get(eid) || [],
+        regenSamples: regenTracks.get(eid) || [],
         dist: Math.round(dist * 10) / 10,
         shotCount: shotCountByEid.get(eid) || 0,
         damage: br ? br.damage : null,

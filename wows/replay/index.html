@@ -150,24 +150,21 @@
     .cam-btn{width:32px;height:32px;border-radius:8px;background:var(--glass);border:1px solid var(--line);color:var(--txt-2);display:grid;place-items:center;font-size:11px;font-weight:800;backdrop-filter:blur(10px);transition:.14s;box-shadow:var(--shadow)}
     .cam-btn:hover,.cam-btn.on{border-color:var(--cyan);color:var(--cyan);background:rgba(14,165,233,.18)}
 
-    /* Bottom-left Selected Ship HUD Card */
-    .hud-ship{position:absolute;left:12px;bottom:14px;z-index:16;display:flex;align-items:stretch;gap:12px;padding:10px 14px;border-radius:12px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:var(--shadow);min-width:340px;max-width:440px}
-    .hs-left{flex:1;min-width:170px;display:flex;flex-direction:column;justify-content:space-between;gap:5px}
+    /* Bottom-left Selected Ship HUD: exact two-plaque layout (silhouette IS the 3-zone HP bar) */
+    .hud-ship{position:absolute;left:12px;bottom:14px;z-index:16;display:flex;align-items:flex-end;gap:10px;max-width:560px;pointer-events:auto}
+    .hs-left{width:236px;min-width:210px;display:flex;flex-direction:column;gap:4px;padding:9px 12px 8px;border-radius:12px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:var(--shadow)}
     .hs-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
     .hs-name{font-size:13.5px;font-weight:800;color:var(--txt-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .hs-hp{font-size:11.5px;font-weight:700;color:#cbd5e1;font-variant-numeric:tabular-nums;white-space:nowrap}
-    .hs-sil{width:100%;height:42px;display:flex;align-items:center;justify-content:center;background:rgba(9,15,24,.38);border-radius:7px;padding:2px 8px;border:1px solid rgba(125,175,225,.08)}
-    .hs-sil svg{width:100%;height:34px;color:var(--green)}
-    .hs-sil.self svg{color:var(--green)}
-    .hs-sil.enemy svg{color:var(--red)}
-    .hs-bar-wrap{width:100%;height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
-    .hs-bar{height:100%;border-radius:99px;background:linear-gradient(90deg,#16a34a,#4ade80);transition:width .18s}
-    .hs-bar.enemy{background:linear-gradient(90deg,#b91c1c,#f87171)}
-    .hs-stats{display:grid;grid-template-columns:repeat(4,minmax(46px,1fr));gap:6px;align-items:center;padding-left:10px;border-left:1px solid var(--line)}
-    .hs-stat{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+    .hs-hp{font-size:11.5px;font-weight:700;color:#cbd5e1;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:96px;text-align:right}
+    .hs-hp.dead{color:#f87171}
+    .hs-sil{width:100%;height:56px;display:flex;align-items:center;justify-content:center}
+    .hs-sil svg{width:100%;height:54px;display:block}
+    .hs-stats{display:grid;grid-template-columns:repeat(4,minmax(52px,1fr));gap:2px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:var(--shadow)}
+    .hs-stat{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:0 6px}
+    .hs-stat + .hs-stat{border-left:1px solid rgba(148,163,184,.16)}
     .hs-stat svg{width:14px;height:14px;color:var(--txt-2)}
     .hs-stat span{font-size:10px;color:var(--txt-3);white-space:nowrap}
-    .hs-stat b{font-size:12px;font-weight:800;color:var(--txt-1);font-variant-numeric:tabular-nums}
+    .hs-stat b{font-size:12.5px;font-weight:800;color:var(--txt-1);font-variant-numeric:tabular-nums}
 
     /* Bottom-center Floating Playback Pill */
     .hud-ctrl{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:17;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:var(--shadow);max-width:calc(100% - 460px);min-width:340px}
@@ -471,8 +468,7 @@
                 <span class="hs-name" id="hsName">—</span>
                 <span class="hs-hp" id="hsHp">—</span>
               </div>
-              <div class="hs-sil self" id="hsSil"></div>
-              <div class="hs-bar-wrap"><div class="hs-bar" id="hsBar" style="width:100%"></div></div>
+              <div class="hs-sil" id="hsSil"></div>
             </div>
             <div class="hs-stats">
               <div class="hs-stat">
@@ -664,7 +660,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="../replay-engine.js?v=20261227l"></script>
+<script src="../replay-engine.js?v=20261227n"></script>
 <script>
 (function(){
   'use strict';
@@ -685,6 +681,7 @@
   var shipsArr = [];
   var shipById = new Map();
   var mapsData = {};
+  var silData = null; // { p: string[], c: {code: idx}, n: {normName: idx} }
   var shipsLoaded = false;
 
   fetch('../data/ships.json?v=20261226r').then(function(r){ return r.json(); }).then(function(arr){
@@ -702,6 +699,12 @@
   fetch('../data/maps.json?v=20261227k').then(function(r){ return r.json(); }).then(function(d){
     mapsData = d || {};
     if (active) draw();
+  }).catch(function(){});
+
+  fetch('../data/silhouettes.json?v=20261227n').then(function(r){ return r.json(); }).then(function(d){
+    silData = d || null;
+    if (active) updateHud();
+    if (currentView === 'ships') renderShipBrowser();
   }).catch(function(){});
 
   // ===== Ship Class Icons (exact langyo/wowsp ship_class_glyphs.py 20x11 geometry) =====
@@ -763,26 +766,66 @@
     ctx.restore();
   }
 
-  var silUid = 0;
-  function sideSilhouetteSvg(type, hpPct, isEnemy){
-    var pct = (typeof hpPct === 'number' && Number.isFinite(hpPct)) ? Math.max(0, Math.min(100, hpPct)) : 100;
-    var gid = 'silG' + (++silUid);
-    var col = isEnemy ? '#f87171' : '#4ade80';
-    var shape;
-    if (type === 'AirCarrier') {
-      shape = '<path d="M8 34 L250 34 L244 25 L254 22 L12 22 L6 26 Z"/><rect x="148" y="13" width="30" height="9" rx="1"/><rect x="166" y="6" width="3" height="8"/><rect x="155" y="10" width="8" height="3"/>';
-    } else if (type === 'Destroyer') {
-      shape = '<path d="M18 35 L238 35 L250 24 L215 24 L208 26 L56 26 L44 23 L16 25 Z"/><rect x="138" y="16" width="24" height="10"/><rect x="104" y="18" width="14" height="8"/><rect x="170" y="20" width="12" height="6"/><rect x="150" y="7" width="2.5" height="10"/><rect x="112" y="11" width="2.5" height="8"/>';
-    } else if (type === 'Cruiser') {
-      shape = '<path d="M12 35 L242 35 L254 22 L212 23 L200 26 L48 26 L36 22 L10 25 Z"/><rect x="132" y="14" width="38" height="12"/><rect x="148" y="7" width="14" height="7"/><rect x="86" y="18" width="30" height="8"/><rect x="120" y="15" width="8" height="11"/><rect x="142" y="3" width="2.5" height="12"/><rect x="96" y="10" width="2.5" height="8"/>';
-    } else if (type === 'Submarine') {
-      shape = '<path d="M16 32 Q42 22 104 22 L176 22 Q226 22 246 31 Q220 35 170 35 L58 35 Q28 35 16 32 Z"/><path d="M116 22 L124 11 L154 11 L158 22 Z"/><rect x="136" y="5" width="2" height="7"/>';
-    } else if (type === 'Auxiliary') {
-      shape = '<path d="M14 35 L238 35 L248 24 L218 22 L18 22 L10 26 Z"/><rect x="78" y="14" width="44" height="9"/><rect x="148" y="16" width="32" height="7"/><rect x="96" y="7" width="3" height="8"/>';
-    } else {
-      shape = '<path d="M8 35 L244 35 L255 22 L205 22 L192 25 L48 25 L34 21 L6 24 Z"/><rect x="118" y="11" width="44" height="14"/><rect x="132" y="4" width="18" height="8"/><rect x="82" y="16" width="28" height="9"/><rect x="166" y="17" width="18" height="8"/><rect x="110" y="14" width="7" height="11"/><rect x="148" y="1" width="2.6" height="10"/><rect x="94" y="8" width="2.6" height="9"/>';
+  var SIL_FALLBACK = {
+    Battleship: "M2 30 L20 31 L96 31 L98 30 L98 15 L93 12 L86 14 L84 12 L84 8 L78 8 L78 13 L72 14 L70 13 L70 5 L66 5 L66 14 L60 15 L58 14 L58 4 L48 4 L48 15 L42 15 L40 15 L40 7 L34 7 L34 15 L26 16 L24 15 L24 11 L18 11 L18 16 L10 19 L4 23 Z",
+    Cruiser: "M2 29 L94 30 L98 28 L98 17 L93 13 L87 15 L85 14 L85 7 L79 7 L79 15 L73 16 L71 15 L71 5 L62 5 L62 16 L56 16 L54 16 L54 9 L48 9 L48 16 L36 17 L33 16 L33 11 L27 11 L27 17 L16 18 L8 21 L3 24 Z",
+    Destroyer: "M2 27 L94 28 L98 26 L98 19 L93 16 L88 18 L86 17 L86 11 L80 11 L80 17 L74 17 L74 13 L68 13 L68 17 L48 18 L42 17 L42 13 L36 13 L36 18 L18 20 L8 22 L3 24 Z",
+    AirCarrier: "M2 30 L90 30 L98 28 L98 19 L92 16 L80 17 L74 16 L74 5 L64 5 L64 17 L48 17 L26 18 L8 20 L2 22 Z",
+    Submarine: "M2 22 L40 24 L88 23 L98 18 L98 15 L92 11 L78 12 L62 12 L62 5 L54 5 L54 13 L40 14 L12 17 L2 19 Z",
+    Auxiliary: "M2 30 L92 30 L98 26 L98 17 L90 15 L74 15 L72 9 L62 9 L62 15 L36 16 L34 11 L22 11 L22 17 L10 19 L2 23 Z",
+  };
+  function normSilKey(s){ return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+  function resolveSilhouettePath(ent, meta){
+    if (silData && silData.p) {
+      if (meta && meta.code && silData.c[meta.code] !== undefined) return silData.p[silData.c[meta.code]];
+      var cands = [];
+      if (meta && meta.name) cands.push(meta.name);
+      if (ent && ent.isPlayer && active && active.data && active.data.playerVehicle) {
+        var pv = String(active.data.playerVehicle);
+        var cm = pv.match(/^(P[A-Z]{3}\d{3})/);
+        if (cm && silData.c[cm[1]] !== undefined) return silData.p[silData.c[cm[1]]];
+        cands.push(pv.replace(/^P[A-Z]{3}\d{3}-/, '').replace(/-\d{4}$/, ''));
+      }
+      if (ent && ent.name) cands.push(ent.name);
+      for (var i = 0; i < cands.length; i++) {
+        var nk = normSilKey(cands[i]);
+        if (nk && silData.n[nk] !== undefined) return silData.p[silData.n[nk]];
+      }
     }
-    return '<svg viewBox="0 0 260 44"><defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="0"><stop offset="'+pct.toFixed(1)+'%" stop-color="'+col+'"/><stop offset="'+pct.toFixed(1)+'%" stop-color="#334155"/></linearGradient></defs><g fill="url(#'+gid+')">'+shape+'</g></svg>';
+    var tp = (meta && meta.type) || (ent && ent.shipClassHint) || 'Battleship';
+    return SIL_FALLBACK[tp] || SIL_FALLBACK.Battleship;
+  }
+
+  var silUid = 0;
+  function sideSilhouetteSvg(pathOrType, hpPct, repPct, isEnemy, isDead){
+    var d = (pathOrType && pathOrType.charAt(0) === 'M') ? pathOrType : (SIL_FALLBACK[pathOrType] || SIL_FALLBACK.Battleship);
+    var dead = Boolean(isDead);
+    var hPct = dead ? 0 : (typeof hpPct === 'number' && Number.isFinite(hpPct) ? Math.max(0, Math.min(100, hpPct)) : 100);
+    var rPct = dead ? 0 : Math.max(hPct, (typeof repPct === 'number' && Number.isFinite(repPct) ? Math.max(0, Math.min(100, repPct)) : hPct));
+    var col = isEnemy ? '#f87171' : (hPct > 60 ? '#4ade80' : (hPct > 30 ? '#facc15' : '#f87171'));
+    var gid = 'silG' + (++silUid);
+    return '<svg viewBox="0 0 100 36" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
+      '<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="0">' +
+        '<stop offset="0%" stop-color="'+col+'"/>' +
+        '<stop offset="'+hPct.toFixed(1)+'%" stop-color="'+col+'"/>' +
+        '<stop offset="'+hPct.toFixed(1)+'%" stop-color="#94a3b8"/>' +
+        '<stop offset="'+rPct.toFixed(1)+'%" stop-color="#94a3b8"/>' +
+        '<stop offset="'+rPct.toFixed(1)+'%" stop-color="#334155"/>' +
+        '<stop offset="100%" stop-color="#334155"/>' +
+      '</linearGradient></defs>' +
+      '<path d="'+d+'" fill="url(#'+gid+')" stroke="rgba(255,255,255,0.12)" stroke-width="0.35"/>' +
+    '</svg>';
+  }
+
+  function sampleRegenAt(ent, t){
+    var rs = ent && ent.regenSamples;
+    if (rs && rs.length) {
+      if (t <= rs[0][0]) return rs[0][1];
+      for (var i = rs.length - 1; i >= 0; i--) {
+        if (rs[i][0] <= t) return rs[i][1];
+      }
+    }
+    return null;
   }
 
   function entityClassType(ent){
@@ -1412,18 +1455,22 @@
     var sel = d.entities.find(function(e){ return e.eid === selectedEid; }) || d.entities[0];
     if (sel) {
       var meta = resolveShipMeta(sel.shipId);
-      var stype = entityClassType(sel);
       var isEnemy = sel.relation === 2;
-      $('hsName').textContent = meta ? (tierRoman(meta.tier) + ' ' + meta.name) : sel.name;
+      $('hsName').textContent = meta ? meta.name : sel.name;
       var maxHp = sel.maxHP || (meta && meta.hp) || 0;
       var curHp = sampleHpAt(sel, curT, maxHp);
-      var pct = maxHp ? Math.max(0, Math.min(100, curHp / maxHp * 100)) : (sampleAt(sel, curT) ? 100 : 0);
-      $('hsHp').textContent = maxHp ? (curHp.toLocaleString() + ' / ' + maxHp.toLocaleString()) : (sel.isPlayer ? '旗舰' : (isEnemy ? '敌军' : '友军'));
-      $('hsSil').className = 'hs-sil ' + (isEnemy ? 'enemy' : 'self');
-      $('hsSil').innerHTML = sideSilhouetteSvg(stype, pct, isEnemy);
-      var bar = $('hsBar');
-      bar.className = 'hs-bar' + (isEnemy ? ' enemy' : '');
-      bar.style.width = pct.toFixed(1) + '%';
+      var isDead = maxHp > 0 ? curHp <= 0 : !sampleAt(sel, curT);
+      var hpPct = maxHp ? Math.max(0, Math.min(100, curHp / maxHp * 100)) : (isDead ? 0 : 100);
+      var regPool = sampleRegenAt(sel, curT);
+      var repPct = hpPct;
+      if (!isDead && maxHp > 0 && curHp < maxHp) {
+        var extra = (regPool !== null && regPool > 0) ? Math.min(maxHp - curHp, regPool) : (maxHp - curHp) * 0.4;
+        repPct = Math.min(100, (curHp + extra) / maxHp * 100);
+      }
+      var hpEl = $('hsHp');
+      hpEl.className = 'hs-hp' + (isDead ? ' dead' : '');
+      hpEl.textContent = isDead ? '已击沉' : (maxHp ? (curHp.toLocaleString() + ' / ' + maxHp.toLocaleString()) : (sel.isPlayer ? '旗舰' : (isEnemy ? '敌军' : '友军')));
+      $('hsSil').innerHTML = sideSilhouetteSvg(resolveSilhouettePath(sel, meta), hpPct, repPct, isEnemy, isDead);
 
       $('stHits').textContent = sel.hits !== null ? String(sel.hits) : String(sel.shotCount || 0);
       $('stKills').textContent = sel.kills !== null ? String(sel.kills) : '—';
@@ -2295,7 +2342,7 @@
         var a = s.arty || {};
         return '<div class="panel-card">' +
           '<div style="display:flex;justify-content:space-between;align-items:center"><b>T' + s.tier + ' ' + esc(s.name) + '</b><span class="badge mode">' + esc(NATION_CN[s.nation]||s.nation) + ' · ' + esc(TYPE_CN[s.type]||s.type) + '</span></div>' +
-          '<div class="hs-sil self" style="margin:10px 0">' + sideSilhouetteSvg(s.type) + '</div>' +
+          '<div class="hs-sil" style="margin:10px 0">' + sideSilhouetteSvg(resolveSilhouettePath(null, s), 100, 100, false, false) + '</div>' +
           '<div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">' +
           '<div class="kpi"><span>血量</span><b>' + fmtNum(s.hp) + '</b></div>' +
           '<div class="kpi"><span>航速</span><b>' + (s.spd||'—') + ' kt</b></div>' +
