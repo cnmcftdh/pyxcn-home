@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="pyxcn 实用百宝箱：番茄专注钟、JSON/Base64/URL/JWT 编解码、SHA-256 本地哈希校验、理工科单位与进制换算、强密码与随机抽签工具，全部浏览器本地运行。" />
+  <link rel="canonical" href="https://pyxcn.dpdns.org/tools/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="pyxcn" />
+  <meta property="og:title" content="实用百宝箱 — pyxcn" />
+  <meta property="og:description" content="番茄钟 · JSON/Base64/JWT · SHA-256 哈希 · 单位/进制换算 · 强密码与抽签，纯本地零上传。" />
+  <meta property="og:url" content="https://pyxcn.dpdns.org/tools/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="theme-color" content="#FFFFFF" id="themeColorMeta" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23FF9A2E' stroke='%231D2129' stroke-width='3'/%3E%3Cline x1='15' y1='15' x2='49' y2='49' stroke='%231D2129' stroke-width='3'/%3E%3Cpath d='M32 32 L54 18 A26 26 0 0 1 56 38 Z' fill='%237ED321' opacity='0.88'/%3E%3C/svg%3E" />
+  <title>实用百宝箱 — pyxcn</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('pyxcn_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+        var meta = document.getElementById('themeColorMeta');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#232326' : '#FFFFFF');
+      } catch (e) { document.documentElement.dataset.theme = 'light'; }
+    })();
+  </script>
+  <style>
+    :root {
+      --theme-color: #7ED321;
+      --theme-dark: #5da611;
+      --theme-soft: rgba(126, 211, 33, 0.14);
+      --accent-blue: #165DFF;
+      --accent-blue-soft: rgba(22, 93, 255, 0.10);
+      --accent-red: #dc2626;
+      --accent-green: #16a34a;
+      --bg-canvas: #F7F8FA;
+      --bg-card: #FFFFFF;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-subtle: #F2F3F5;
+      --border-color: #EDF0F5;
+      --border-strong: #DCE1EA;
+      --text-1: #1D2129;
+      --text-2: #4E5969;
+      --text-3: #86909C;
+      --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.035);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --ease: 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      color-scheme: light;
+    }
+    [data-theme="dark"] {
+      --bg-canvas: #17171A;
+      --bg-card: #232326;
+      --bg-header: rgba(35, 35, 38, 0.94);
+      --bg-subtle: #2E2E32;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-1: rgba(255, 255, 255, 0.92);
+      --text-2: rgba(255, 255, 255, 0.72);
+      --text-3: rgba(255, 255, 255, 0.5);
+      --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.28);
+      color-scheme: dark;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { overflow-x: clip; max-width: 100%; }
+    body {
+      font-family: "MiSans", Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg-canvas); color: var(--text-1);
+      font-size: 14px; line-height: 1.6; min-height: 100dvh;
+      display: flex; flex-direction: column;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    svg { display: block; }
+
+    .container { width: 100%; max-width: 960px; margin: 0 auto; padding: 0 16px; }
+    .gh-header {
+      position: sticky; top: 0; z-index: 40; height: 56px;
+      background: var(--bg-header); border-bottom: 1px solid var(--border-color);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    }
+    .header-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .header-left { display: flex; align-items: center; gap: 16px; min-width: 0; }
+    .gh-logo { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; flex-shrink: 0; }
+    .top-nav { display: flex; align-items: center; gap: 4px; }
+    .top-nav a { padding: 6px 10px; border-radius: 7px; font-size: 13px; font-weight: 500; color: var(--text-2); white-space: nowrap; }
+    .top-nav a:hover { background: var(--bg-subtle); color: var(--text-1); }
+    .top-nav a.is-active { background: var(--theme-soft); color: var(--theme-dark); font-weight: 700; }
+    [data-theme="dark"] .top-nav a.is-active { color: var(--theme-color); }
+    .icon-action { width: 36px; height: 36px; border-radius: 50%; border: none; background: transparent; color: var(--text-2); display: grid; place-items: center; flex-shrink: 0; }
+    .icon-action:hover { background: var(--bg-subtle); }
+    .sun-btn .icon-moon { display: none; }
+    [data-theme="dark"] .sun-btn .icon-sun { display: none; }
+    [data-theme="dark"] .sun-btn .icon-moon { display: block; }
+
+    .page-main { flex: 1; padding: 18px 0 56px; }
+    .breadcrumb { font-size: 12.5px; color: var(--text-3); margin-bottom: 12px; }
+    .breadcrumb a:hover { color: var(--theme-dark); }
+    .hero-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+    .hero-title { font-size: 22px; font-weight: 800; }
+    .hero-sub { font-size: 12.5px; color: var(--text-3); }
+
+    .tab-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;
+      padding: 5px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-card);
+    }
+    .tab-btn {
+      flex: 1 1 auto; min-height: 36px; padding: 0 12px; border-radius: 8px;
+      border: none; background: transparent; color: var(--text-2);
+      font-size: 13px; font-weight: 600; white-space: nowrap; transition: all var(--ease);
+    }
+    .tab-btn:hover { background: var(--bg-subtle); color: var(--text-1); }
+    .tab-btn.active { background: var(--theme-color); color: #fff; }
+
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow-card);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .sec-title { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+    .sec-sub { font-size: 12.5px; color: var(--text-3); margin-bottom: 14px; }
+
+    .btn {
+      height: 36px; padding: 0 14px; border-radius: 8px;
+      border: 1px solid var(--border-strong); background: var(--bg-subtle);
+      color: var(--text-1); font-size: 13px; font-weight: 600; transition: all var(--ease);
+    }
+    .btn:hover { border-color: var(--theme-color); }
+    .btn.primary { background: var(--theme-color); border-color: var(--theme-color); color: #fff; }
+    .btn.primary:hover { background: var(--theme-dark); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .field-label { display: block; font-size: 12px; font-weight: 700; color: var(--text-2); margin-bottom: 6px; }
+    textarea, .inp, select {
+      width: 100%; border-radius: var(--radius-sm); border: 1.5px solid var(--border-strong);
+      background: var(--bg-canvas); color: var(--text-1); padding: 9px 12px; font-size: 13.5px; outline: none;
+    }
+    textarea { min-height: 110px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace; line-height: 1.55; }
+    .inp, select { height: 38px; }
+    textarea:focus, .inp:focus, select:focus { border-color: var(--theme-color); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .status-msg { margin-top: 8px; font-size: 12.5px; font-weight: 600; min-height: 18px; }
+    .status-msg.ok { color: var(--accent-green); }
+    .status-msg.err { color: var(--accent-red); }
+
+    /* Pomodoro */
+    .pomo-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+    .pomo-ring { position: relative; width: 196px; height: 196px; }
+    .pomo-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .pomo-ring-bg { fill: none; stroke: var(--bg-subtle); stroke-width: 10; }
+    .pomo-ring-fg { fill: none; stroke: var(--theme-color); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 0.35s linear; }
+    .pomo-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .pomo-time { font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+    .pomo-mode-lbl { font-size: 12px; color: var(--text-3); font-weight: 600; }
+    .pomo-stats { font-size: 12.5px; color: var(--text-2); }
+
+    /* Hash */
+    .hash-out {
+      padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-color);
+      background: var(--bg-subtle); font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace;
+      font-size: 12.5px; word-break: break-all; min-height: 40px;
+    }
+    .drop-zone {
+      border: 1.5px dashed var(--border-strong); border-radius: 10px; padding: 14px;
+      text-align: center; color: var(--text-3); font-size: 12.5px; cursor: pointer;
+    }
+    .drop-zone:hover, .drop-zone.drag { border-color: var(--theme-color); color: var(--text-1); background: var(--theme-soft); }
+
+    /* Password & Picker */
+    .pw-out {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border-strong);
+      background: var(--bg-subtle); font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace;
+      font-size: 16px; font-weight: 700; word-break: break-all;
+    }
+    .chk-row { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: var(--text-2); margin: 10px 0; }
+    .chk-row label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+    .pick-result {
+      margin-top: 10px; padding: 14px; border-radius: 10px;
+      background: var(--theme-soft); color: var(--theme-dark); font-size: 18px; font-weight: 800; text-align: center;
+    }
+    [data-theme="dark"] .pick-result { color: var(--theme-color); }
+
+    .toast {
+      position: fixed; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); z-index: 90;
+      padding: 8px 16px; border-radius: 999px; background: #1D2129; color: #fff;
+      font-size: 13px; font-weight: 600; opacity: 0; transform: translate(-50%, 10px);
+      pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.visible { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 720px) { .top-nav { display: none; } .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { textarea, .inp, select { font-size: 16px; } .card { padding: 15px 14px; } }
+  </style>
+  <link rel="stylesheet" href="/watch.css?v=20261227b" media="(max-width: 320px), (max-width: 480px) and (max-height: 480px)" />
+</head>
+<body>
+  <header class="gh-header">
+    <div class="container header-inner">
+      <div class="header-left">
+        <a class="gh-logo" href="/">
+          <svg viewBox="0 0 40 40" width="26" height="26" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="20" cy="20" r="18" fill="#FF9A2E" stroke="#1D2129" stroke-width="2"/>
+            <path d="M20 2 A18 18 0 0 1 38 20 L20 20 Z" fill="#7ED321" opacity="0.9"/>
+            <line x1="7" y1="7" x2="33" y2="33" stroke="#1D2129" stroke-width="2"/>
+            <circle cx="20" cy="20" r="18" fill="none" stroke="#1D2129" stroke-width="2"/>
+          </svg>
+          <span>pyxcn</span>
+        </a>
+        <nav class="top-nav" aria-label="主导航">
+          <a href="/">首页</a>
+          <a href="/tools/" class="is-active">百宝箱</a>
+          <a href="/2fa/">2FA</a>
+          <a href="/drop/">Drop</a>
+          <a href="/play/">2048</a>
+          <a href="/scripts/">脚本</a>
+        </nav>
+      </div>
+      <button type="button" class="icon-action sun-btn" id="themeBtn" aria-label="切换主题" title="切换主题">
+        <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="12" r="5"></circle>
+          <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="12" y1="2" x2="12" y2="5"></line><line x1="12" y1="19" x2="12" y2="22"></line>
+            <line x1="2" y1="12" x2="5" y2="12"></line><line x1="19" y1="12" x2="22" y2="12"></line>
+            <line x1="4.9" y1="4.9" x2="7.1" y2="7.1"></line><line x1="16.9" y1="16.9" x2="19.1" y2="19.1"></line>
+            <line x1="4.9" y1="19.1" x2="7.1" y2="16.9"></line><line x1="16.9" y1="7.1" x2="19.1" y2="4.9"></line>
+          </g>
+        </svg>
+        <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">首页</a> / <span>实用百宝箱</span></div>
+      <div class="hero-head">
+        <h1 class="hero-title">实用百宝箱</h1>
+        <span class="hero-sub">纯浏览器本地运行 · 零上传 · 离线可用</span>
+      </div>
+
+      <div class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="pomo">番茄钟</button>
+        <button type="button" class="tab-btn" data-tab="codec">JSON / 编解码</button>
+        <button type="button" class="tab-btn" data-tab="hash">哈希校验</button>
+        <button type="button" class="tab-btn" data-tab="unit">单位 / 进制</button>
+        <button type="button" class="tab-btn" data-tab="rand">密码 / 抽签</button>
+      </div>
+
+      <div class="card">
+        <!-- 1. Pomodoro -->
+        <section class="panel active" id="panel-pomo">
+          <div class="pomo-wrap">
+            <div class="btn-row">
+              <button type="button" class="btn primary" data-pomo-preset="25" data-label="专注中">专注 25m</button>
+              <button type="button" class="btn" data-pomo-preset="5" data-label="短休息">短休 5m</button>
+              <button type="button" class="btn" data-pomo-preset="15" data-label="长休息">长休 15m</button>
+              <button type="button" class="btn" data-pomo-preset="45" data-label="深度专注">45m</button>
+            </div>
+            <div class="pomo-ring">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="pomo-ring-bg" cx="60" cy="60" r="52"></circle>
+                <circle class="pomo-ring-fg" id="pomoArc" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="0"></circle>
+              </svg>
+              <div class="pomo-center">
+                <div class="pomo-time" id="pomoTime">25:00</div>
+                <div class="pomo-mode-lbl" id="pomoLabel">专注 25m</div>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn primary" id="pomoToggleBtn">开始</button>
+              <button type="button" class="btn" id="pomoResetBtn">重置</button>
+              <input type="number" id="pomoCustomMin" class="inp" min="1" max="180" value="25" style="width:76px;text-align:center" aria-label="自定义分钟" />
+              <button type="button" class="btn" id="pomoSetCustomBtn">设分钟</button>
+            </div>
+            <div class="pomo-stats">今日已完成专注：<b id="pomoDoneCnt">0</b> 轮（自动保存在本机）</div>
+          </div>
+        </section>
+
+        <!-- 2. JSON / Codec -->
+        <section class="panel" id="panel-codec">
+          <h2 class="sec-title">JSON / Base64 / URL / JWT 编解码</h2>
+          <p class="sec-sub">全部在本地浏览器完成，支持中文 UTF-8 与 JWT Payload 解码。</p>
+          <label class="field-label" for="codecIn">输入内容</label>
+          <textarea id="codecIn" placeholder="粘贴 JSON、Base64、URL 编码文本或 JWT Token..."></textarea>
+          <div class="btn-row" style="margin:10px 0">
+            <button type="button" class="btn primary" id="btnJsonPretty">JSON 美化</button>
+            <button type="button" class="btn" id="btnJsonMin">JSON 压缩</button>
+            <button type="button" class="btn" id="btnB64Enc">Base64 编码</button>
+            <button type="button" class="btn" id="btnB64Dec">Base64 解码</button>
+            <button type="button" class="btn" id="btnUrlEnc">URL 编码</button>
+            <button type="button" class="btn" id="btnUrlDec">URL 解码</button>
+            <button type="button" class="btn" id="btnJwtDec">JWT 解码</button>
+          </div>
+          <label class="field-label" for="codecOut">输出结果</label>
+          <textarea id="codecOut" readonly placeholder="处理结果将显示在这里"></textarea>
+          <div class="btn-row" style="margin-top:8px">
+            <button type="button" class="btn" id="btnCodecCopy">复制结果</button>
+            <button type="button" class="btn" id="btnCodecSwap">结果填回输入</button>
+          </div>
+          <div class="status-msg" id="codecStatus"></div>
+        </section>
+
+        <!-- 3. Hash Checker -->
+        <section class="panel" id="panel-hash">
+          <h2 class="sec-title">SHA 哈希计算与校验</h2>
+          <p class="sec-sub">使用 Web Crypto API 本地计算，支持文本与任意本地文件，文件不离开本机。</p>
+          <div class="grid-2" style="margin-bottom:10px">
+            <div>
+              <label class="field-label" for="hashAlgo">算法</label>
+              <select id="hashAlgo">
+                <option value="SHA-256" selected>SHA-256（推荐）</option>
+                <option value="SHA-512">SHA-512</option>
+                <option value="SHA-1">SHA-1</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="hashExpect">期望值比对（可选）</label>
+              <input type="text" id="hashExpect" class="inp" placeholder="粘贴目标哈希值自动比对" autocomplete="off" />
+            </div>
+          </div>
+          <label class="field-label" for="hashText">输入文本（实时计算）</label>
+          <textarea id="hashText" style="min-height:80px" placeholder="输入或粘贴要计算哈希的文本..."></textarea>
+          <div class="drop-zone" id="hashDrop" style="margin:10px 0">
+            点击或拖入本地文件计算哈希（不会上传）
+            <input type="file" id="hashFile" hidden />
+          </div>
+          <label class="field-label">计算结果</label>
+          <div class="hash-out" id="hashOut">—</div>
+          <div class="btn-row" style="margin-top:8px">
+            <button type="button" class="btn" id="btnHashCopy">复制哈希</button>
+            <span class="status-msg" id="hashStatus" style="margin-top:0"></span>
+          </div>
+        </section>
+
+        <!-- 4. Unit & Radix Converter -->
+        <section class="panel" id="panel-unit">
+          <h2 class="sec-title">理工科常用单位换算</h2>
+          <p class="sec-sub">涵盖长度、质量、温度、压强、能量与存储单位，实时换算。</p>
+          <div class="grid-2" style="margin-bottom:10px">
+            <div>
+              <label class="field-label" for="unitCat">类别</label>
+              <select id="unitCat">
+                <option value="len">长度（m / cm / mm / km / in / ft）</option>
+                <option value="mass">质量（kg / g / mg / t / lb）</option>
+                <option value="temp">温度（°C / °F / K）</option>
+                <option value="press">压强（Pa / kPa / MPa / bar / atm / mmHg）</option>
+                <option value="energy">能量（J / kJ / cal / kcal / eV / kWh）</option>
+                <option value="data">存储（B / KB / MB / GB / TB, 1024）</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="unitVal">输入数值</label>
+              <input type="number" id="unitVal" class="inp" step="any" value="1" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="field-label" for="unitFrom">从</label>
+              <select id="unitFrom"></select>
+            </div>
+            <div>
+              <label class="field-label" for="unitTo">换算为</label>
+              <select id="unitTo"></select>
+            </div>
+          </div>
+          <div class="hash-out" id="unitOut" style="margin-top:12px;font-size:17px;font-weight:800">—</div>
+
+          <hr style="border:none;border-top:1px solid var(--border-color);margin:18px 0" />
+          <h3 class="sec-title">进制实时联动（2 / 8 / 10 / 16）</h3>
+          <div class="grid-2" style="margin-top:10px">
+            <div><label class="field-label" for="radBin">二进制 (BIN)</label><input id="radBin" class="inp" placeholder="如 101010" /></div>
+            <div><label class="field-label" for="radOct">八进制 (OCT)</label><input id="radOct" class="inp" placeholder="如 52" /></div>
+            <div><label class="field-label" for="radDec">十进制 (DEC)</label><input id="radDec" class="inp" placeholder="如 42" /></div>
+            <div><label class="field-label" for="radHex">十六进制 (HEX)</label><input id="radHex" class="inp" placeholder="如 2A" /></div>
+          </div>
+        </section>
+
+        <!-- 5. Password & Random Picker -->
+        <section class="panel" id="panel-rand">
+          <h2 class="sec-title">强密码生成器（CSPRNG）</h2>
+          <p class="sec-sub">使用 <code>crypto.getRandomValues</code> 本地安全随机生成。</p>
+          <div class="pw-out">
+            <span id="pwOut">—</span>
+            <button type="button" class="btn" id="btnPwCopy" style="flex-shrink:0">复制</button>
+          </div>
+          <div class="chk-row">
+            <label>长度 <input type="number" id="pwLen" class="inp" min="6" max="64" value="16" style="width:68px;height:32px;padding:0 8px" /></label>
+            <label><input type="checkbox" id="pwUpper" checked /> 大写</label>
+            <label><input type="checkbox" id="pwLower" checked /> 小写</label>
+            <label><input type="checkbox" id="pwNum" checked /> 数字</label>
+            <label><input type="checkbox" id="pwSym" checked /> 符号</label>
+          </div>
+          <button type="button" class="btn primary" id="btnPwGen">重新生成</button>
+
+          <hr style="border:none;border-top:1px solid var(--border-color);margin:18px 0" />
+          <h3 class="sec-title">随机抽签 / 决定器</h3>
+          <label class="field-label" for="pickList" style="margin-top:8px">每行一个候选项</label>
+          <textarea id="pickList" style="min-height:92px" placeholder="高数&#10;大物&#10;C语言&#10;英语">高数&#10;大物&#10;C语言&#10;英语</textarea>
+          <div class="btn-row" style="margin-top:8px">
+            <button type="button" class="btn primary" id="btnPickOne">抽 1 个</button>
+            <button type="button" class="btn" id="btnPickShuffle">打乱排序</button>
+          </div>
+          <div class="pick-result" id="pickOut" style="display:none"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    'use strict';
+    var $ = function (id) { return document.getElementById(id); };
+    var toastTimer = null;
+    function toast(msg) {
+      var el = $('toast');
+      el.textContent = msg;
+      el.classList.add('visible');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.classList.remove('visible'); }, 2000);
+    }
+    async function copy(text, msg) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+        else { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }
+        toast(msg || '已复制');
+      } catch (e) { toast('复制失败'); }
+    }
+
+    // Theme
+    $('themeBtn').addEventListener('click', function () {
+      var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem('pyxcn_theme', next); } catch (e) {}
+      var meta = $('themeColorMeta');
+      if (meta) meta.setAttribute('content', next === 'dark' ? '#232326' : '#FFFFFF');
+    });
+
+    // Tabs
+    function activateTab(name) {
+      document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === name); });
+      document.querySelectorAll('.panel').forEach(function (p) { p.classList.toggle('active', p.id === 'panel-' + name); });
+      try { history.replaceState(null, '', '#' + name); } catch (e) {}
+    }
+    document.querySelectorAll('.tab-btn').forEach(function (b) {
+      b.addEventListener('click', function () { activateTab(b.dataset.tab); });
+    });
+    var initHash = location.hash.replace(/^#/, '');
+    if (['pomo', 'codec', 'hash', 'unit', 'rand'].indexOf(initHash) !== -1) activateTab(initHash);
+
+    // 1. Pomodoro
+    var POMO_KEY = 'pyxcn_pomo_v1';
+    var CIRC = 2 * Math.PI * 52;
+    var pomoTotal = 25 * 60, pomoLeft = 25 * 60, pomoTimer = null, pomoLabel = '专注 25m';
+    function getTodayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+    function loadPomoCount() {
+      try { var o = JSON.parse(localStorage.getItem(POMO_KEY) || '{}'); return o.day === getTodayKey() ? (o.cnt || 0) : 0; } catch (e) { return 0; }
+    }
+    function incPomoCount() {
+      var n = loadPomoCount() + 1;
+      try { localStorage.setItem(POMO_KEY, JSON.stringify({ day: getTodayKey(), cnt: n })); } catch (e) {}
+      $('pomoDoneCnt').textContent = n;
+    }
+    function beep() {
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        var ctx = new AC();
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.frequency.value = 660;
+        gain.gain.value = 0.08;
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(function () { osc.stop(); ctx.close(); }, 350);
+      } catch (e) {}
+    }
+    function renderPomo() {
+      var m = Math.floor(pomoLeft / 60), s = pomoLeft % 60;
+      $('pomoTime').textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      $('pomoLabel').textContent = pomoLabel;
+      var frac = pomoTotal > 0 ? (1 - pomoLeft / pomoTotal) : 0;
+      $('pomoArc').setAttribute('stroke-dashoffset', (CIRC * frac).toFixed(2));
+      $('pomoToggleBtn').textContent = pomoTimer ? '暂停' : '开始';
+    }
+    $('pomoDoneCnt').textContent = loadPomoCount();
+    renderPomo();
+    document.querySelectorAll('[data-pomo-preset]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (pomoTimer) { clearInterval(pomoTimer); pomoTimer = null; }
+        document.querySelectorAll('[data-pomo-preset]').forEach(function (x) { x.classList.remove('primary'); });
+        b.classList.add('primary');
+        pomoTotal = pomoLeft = Number(b.dataset.pomoPreset) * 60;
+        pomoLabel = b.dataset.label + ' ' + b.dataset.pomoPreset + 'm';
+        renderPomo();
+      });
+    });
+    $('pomoSetCustomBtn').addEventListener('click', function () {
+      var mins = Math.max(1, Math.min(180, Number($('pomoCustomMin').value) || 25));
+      if (pomoTimer) { clearInterval(pomoTimer); pomoTimer = null; }
+      pomoTotal = pomoLeft = mins * 60;
+      pomoLabel = '自定义 ' + mins + 'm';
+      renderPomo();
+    });
+    $('pomoToggleBtn').addEventListener('click', function () {
+      if (pomoTimer) { clearInterval(pomoTimer); pomoTimer = null; renderPomo(); return; }
+      pomoTimer = setInterval(function () {
+        if (pomoLeft > 0) { pomoLeft--; renderPomo(); }
+        else {
+          clearInterval(pomoTimer); pomoTimer = null;
+          beep(); toast('计时完成！');
+          if (pomoTotal >= 20 * 60) incPomoCount();
+          renderPomo();
+        }
+      }, 1000);
+      renderPomo();
+    });
+    $('pomoResetBtn').addEventListener('click', function () {
+      if (pomoTimer) { clearInterval(pomoTimer); pomoTimer = null; }
+      pomoLeft = pomoTotal;
+      renderPomo();
+    });
+
+    // 2. Codec
+    function setCodec(out, msg, isErr) {
+      $('codecOut').value = out;
+      var st = $('codecStatus');
+      st.textContent = msg;
+      st.className = 'status-msg ' + (isErr ? 'err' : 'ok');
+    }
+    function utf8ToB64(str) {
+      var bytes = new TextEncoder().encode(str);
+      var bin = '';
+      for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+    function b64ToUtf8(b64) {
+      var clean = b64.trim().replace(/-/g, '+').replace(/_/g, '/');
+      var pad = clean.length % 4 ? '='.repeat(4 - (clean.length % 4)) : '';
+      var bin = atob(clean + pad);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+    $('btnJsonPretty').addEventListener('click', function () {
+      try { setCodec(JSON.stringify(JSON.parse($('codecIn').value), null, 2), 'JSON 校验通过并已格式化', false); }
+      catch (e) { setCodec('', 'JSON 解析失败：' + e.message, true); }
+    });
+    $('btnJsonMin').addEventListener('click', function () {
+      try { setCodec(JSON.stringify(JSON.parse($('codecIn').value)), 'JSON 已压缩', false); }
+      catch (e) { setCodec('', 'JSON 解析失败：' + e.message, true); }
+    });
+    $('btnB64Enc').addEventListener('click', function () {
+      try { setCodec(utf8ToB64($('codecIn').value), 'Base64 编码完成', false); }
+      catch (e) { setCodec('', '编码失败：' + e.message, true); }
+    });
+    $('btnB64Dec').addEventListener('click', function () {
+      try { setCodec(b64ToUtf8($('codecIn').value), 'Base64 解码完成', false); }
+      catch (e) { setCodec('', '解码失败：' + e.message, true); }
+    });
+    $('btnUrlEnc').addEventListener('click', function () { setCodec(encodeURIComponent($('codecIn').value), 'URL 编码完成', false); });
+    $('btnUrlDec').addEventListener('click', function () {
+      try { setCodec(decodeURIComponent($('codecIn').value), 'URL 解码完成', false); }
+      catch (e) { setCodec('', 'URL 解码失败', true); }
+    });
+    $('btnJwtDec').addEventListener('click', function () {
+      try {
+        var parts = $('codecIn').value.trim().split('.');
+        if (parts.length < 2) throw new Error('非有效 JWT（需包含 Header.Payload）');
+        var hdr = JSON.parse(b64ToUtf8(parts[0]));
+        var pay = JSON.parse(b64ToUtf8(parts[1]));
+        setCodec(JSON.stringify({ header: hdr, payload: pay }, null, 2), 'JWT 本地解码成功（不校验签名）', false);
+      } catch (e) { setCodec('', 'JWT 解码失败：' + e.message, true); }
+    });
+    $('btnCodecCopy').addEventListener('click', function () { copy($('codecOut').value, '已复制输出结果'); });
+    $('btnCodecSwap').addEventListener('click', function () { $('codecIn').value = $('codecOut').value; toast('已填回输入框'); });
+
+    // 3. Hash
+    var lastHash = '';
+    function compareHash() {
+      var exp = $('hashExpect').value.trim().toLowerCase();
+      var st = $('hashStatus');
+      if (!lastHash || !exp) { st.textContent = ''; st.className = 'status-msg'; return; }
+      if (lastHash.toLowerCase() === exp) { st.textContent = '✓ 完全一致'; st.className = 'status-msg ok'; }
+      else { st.textContent = '✗ 不一致'; st.className = 'status-msg err'; }
+    }
+    async function digestBuf(buf) {
+      var algo = $('hashAlgo').value;
+      var d = new Uint8Array(await crypto.subtle.digest(algo, buf));
+      var hex = '';
+      for (var i = 0; i < d.length; i++) hex += d[i].toString(16).padStart(2, '0');
+      lastHash = hex;
+      $('hashOut').textContent = hex;
+      compareHash();
+    }
+    function hashTextNow() { digestBuf(new TextEncoder().encode($('hashText').value)); }
+    $('hashText').addEventListener('input', hashTextNow);
+    $('hashAlgo').addEventListener('change', hashTextNow);
+    $('hashExpect').addEventListener('input', compareHash);
+    $('btnHashCopy').addEventListener('click', function () { if (lastHash) copy(lastHash, '已复制哈希值'); });
+    var hDrop = $('hashDrop'), hFile = $('hashFile');
+    hDrop.addEventListener('click', function () { hFile.click(); });
+    hFile.addEventListener('change', async function () {
+      var f = hFile.files && hFile.files[0];
+      if (!f) return;
+      await digestBuf(await f.arrayBuffer());
+      toast('已计算文件：' + f.name);
+    });
+    hDrop.addEventListener('dragover', function (e) { e.preventDefault(); hDrop.classList.add('drag'); });
+    hDrop.addEventListener('dragleave', function () { hDrop.classList.remove('drag'); });
+    hDrop.addEventListener('drop', async function (e) {
+      e.preventDefault(); hDrop.classList.remove('drag');
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (!f) return;
+      await digestBuf(await f.arrayBuffer());
+      toast('已计算文件：' + f.name);
+    });
+
+    // 4. Units & Radix
+    var UNITS = {
+      len: { m: 1, cm: 0.01, mm: 0.001, km: 1000, in: 0.0254, ft: 0.3048 },
+      mass: { kg: 1, g: 0.001, mg: 1e-6, t: 1000, lb: 0.45359237 },
+      temp: { '°C': 1, '°F': 1, K: 1 },
+      press: { Pa: 1, kPa: 1000, MPa: 1e6, bar: 1e5, atm: 101325, mmHg: 133.322387 },
+      energy: { J: 1, kJ: 1000, cal: 4.184, kcal: 4184, eV: 1.602176634e-19, kWh: 3.6e6 },
+      data: { B: 1, KB: 1024, MB: 1024 ** 2, GB: 1024 ** 3, TB: 1024 ** 4 },
+    };
+    function fillUnitOpts() {
+      var cat = $('unitCat').value, keys = Object.keys(UNITS[cat]);
+      $('unitFrom').innerHTML = keys.map(function (k) { return '<option>' + k + '</option>'; }).join('');
+      $('unitTo').innerHTML = keys.map(function (k) { return '<option>' + k + '</option>'; }).join('');
+      if (keys.length > 1) $('unitTo').selectedIndex = 1;
+      calcUnit();
+    }
+    function calcUnit() {
+      var cat = $('unitCat').value, val = Number($('unitVal').value), f = $('unitFrom').value, t = $('unitTo').value;
+      if (!Number.isFinite(val)) { $('unitOut').textContent = '—'; return; }
+      var res;
+      if (cat === 'temp') {
+        var c = f === '°C' ? val : f === '°F' ? (val - 32) * 5 / 9 : val - 273.15;
+        res = t === '°C' ? c : t === '°F' ? c * 9 / 5 + 32 : c + 273.15;
+      } else {
+        res = val * UNITS[cat][f] / UNITS[cat][t];
+      }
+      var formatted = (Math.abs(res) > 0 && (Math.abs(res) < 1e-4 || Math.abs(res) >= 1e9)) ? res.toExponential(6) : Number(res.toPrecision(10)).toString();
+      $('unitOut').textContent = val + ' ' + f + ' = ' + formatted + ' ' + t;
+    }
+    $('unitCat').addEventListener('change', fillUnitOpts);
+    $('unitVal').addEventListener('input', calcUnit);
+    $('unitFrom').addEventListener('change', calcUnit);
+    $('unitTo').addEventListener('change', calcUnit);
+    fillUnitOpts();
+
+    function syncRadix(srcId, base) {
+      var raw = $(srcId).value.trim().replace(/^0[xXbBoO]/, '');
+      if (!raw) { ['radBin', 'radOct', 'radDec', 'radHex'].forEach(function (id) { if (id !== srcId) $(id).value = ''; }); return; }
+      var n = parseInt(raw, base);
+      if (!Number.isFinite(n)) return;
+      if (srcId !== 'radBin') $('radBin').value = n.toString(2);
+      if (srcId !== 'radOct') $('radOct').value = n.toString(8);
+      if (srcId !== 'radDec') $('radDec').value = n.toString(10);
+      if (srcId !== 'radHex') $('radHex').value = n.toString(16).toUpperCase();
+    }
+    $('radBin').addEventListener('input', function () { syncRadix('radBin', 2); });
+    $('radOct').addEventListener('input', function () { syncRadix('radOct', 8); });
+    $('radDec').addEventListener('input', function () { syncRadix('radDec', 10); });
+    $('radHex').addEventListener('input', function () { syncRadix('radHex', 16); });
+
+    // 5. Password & Random Picker
+    function genPw() {
+      var pool = '';
+      if ($('pwUpper').checked) pool += 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+      if ($('pwLower').checked) pool += 'abcdefghijkmnopqrstuvwxyz';
+      if ($('pwNum').checked) pool += '23456789';
+      if ($('pwSym').checked) pool += '!@#$%^&*_-+=?';
+      if (!pool) { toast('至少勾选一类字符'); return; }
+      var len = Math.max(6, Math.min(64, Number($('pwLen').value) || 16));
+      var buf = new Uint32Array(len);
+      crypto.getRandomValues(buf);
+      var out = '';
+      for (var i = 0; i < len; i++) out += pool[buf[i] % pool.length];
+      $('pwOut').textContent = out;
+    }
+    genPw();
+    $('btnPwGen').addEventListener('click', genPw);
+    $('btnPwCopy').addEventListener('click', function () { copy($('pwOut').textContent, '已复制强密码'); });
+
+    $('btnPickOne').addEventListener('click', function () {
+      var items = $('pickList').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+      if (!items.length) { toast('请先输入候选项'); return; }
+      var buf = new Uint32Array(1); crypto.getRandomValues(buf);
+      var el = $('pickOut'); el.style.display = 'block';
+      el.textContent = '抽中：' + items[buf[0] % items.length];
+    });
+    $('btnPickShuffle').addEventListener('click', function () {
+      var items = $('pickList').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+      if (!items.length) { toast('请先输入候选项'); return; }
+      for (var i = items.length - 1; i > 0; i--) {
+        var b = new Uint32Array(1); crypto.getRandomValues(b);
+        var j = b[0] % (i + 1);
+        var t = items[i]; items[i] = items[j]; items[j] = t;
+      }
+      var el = $('pickOut'); el.style.display = 'block';
+      el.textContent = items.map(function (v, idx) { return (idx + 1) + '. ' + v; }).join('  ·  ');
+    });
+  })();
+  </script>
+  <script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); }); }</script>
+  <script src="/cmdk.js?v=20261227f" defer></script>
+</body>
+</html>

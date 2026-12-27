@@ -42,6 +42,12 @@
     @media (max-width:720px){.top-nav{display:none}}
   </style>
   <link rel="stylesheet" href="/watch.css?v=20261226w" media="(max-width: 320px), (max-width: 480px) and (max-height: 480px)" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="pyxcn" />
+  <meta property="og:title" content="Minecraft | pyxcn" />
+  <meta property="og:description" content="pyxcn Minecraft 专区：集美中学与厦门二中独立 3D 模拟投影与 2D 交互地图。" />
+  <meta property="og:url" content="https://pyxcn.dpdns.org/mc/" />
+  <meta name="twitter:card" content="summary" />
 </head>
 <body>
   <header class="gh-header">
@@ -85,6 +91,6 @@
     try{var pid='zone-mc',vk='pyxcn_v_'+pid,last=parseInt(sessionStorage.getItem(vk)||'0',10);if(!last||Date.now()-last>5000){sessionStorage.setItem(vk,String(Date.now()));var p=JSON.stringify({id:pid,action:'view'});if(navigator.sendBeacon)navigator.sendBeacon('/api/stats',new Blob([p],{type:'text/plain'}));else fetch('/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},body:p,keepalive:true}).catch(function(){});}}catch(e){}
     if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
   </script>
-  <script src="/cmdk.js?v=20261227e" defer></script>
+  <script src="/cmdk.js?v=20261227f" defer></script>
 </body>
 </html>

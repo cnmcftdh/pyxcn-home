@@ -90,17 +90,16 @@ window.PYXCN_DATA = {
       bg: 'linear-gradient(125deg, #1a1f2c 0%, #2c3547 58%, #3c485e 100%)',
       accent: '#7ED321',
     },
-    // 考试已结束，暂时下线思政入口
-    // {
-    //   id: 'sc-sixiu',
-    //   tag: '公共课',
-    //   title: '思想政治复习',
-    //   sub: '《思想道德与法治》材料分析题',
-    //   actionType: 'post',
-    //   actionValue: 'sixiu-material-analysis-29',
-    //   bg: 'linear-gradient(125deg, #0ea5e9 0%, #2563eb 100%)',
-    //   accent: '#ffffff',
-    // },
+    {
+      id: 'sc-tools',
+      tag: '实用工具',
+      title: '实用百宝箱',
+      sub: '番茄钟 · JSON · SHA-256 · 换算',
+      actionType: 'url',
+      actionValue: '/tools/',
+      bg: 'linear-gradient(125deg, #0ea5e9 0%, #2563eb 100%)',
+      accent: '#ffffff',
+    },
     {
       id: 'sc-theme',
       tag: '护眼模式',
@@ -200,6 +199,20 @@ window.PYXCN_DATA = {
   ],
 
   posts: [
+    {
+      id: 'tools-hub',
+      title: '实用百宝箱 — 番茄钟 · JSON/JWT · SHA-256 · 单位/进制换算 · 强密码',
+      category: 'notes',
+      pinned: false,
+      date: '2026-12-27',
+      views: 0,
+      likes: 0,
+      summary: '纯浏览器本地运行的五合一工具页：番茄专注计时器（含 Watch X3 适配）、JSON/Base64/URL/JWT 编解码、Web Crypto 文件与文本哈希校验、理工科常用单位与进制换算、CSPRNG 强密码与抽签。',
+      thumbStyle: { label: '百宝箱', sub: 'LOCAL TOOLS', color: '#165DFF', bgTint: '#EEF4FF', icon: 'layers' },
+      tags: ['工具', '番茄钟', 'JSON', 'SHA-256', '单位换算'],
+      url: '/tools/',
+      markdown: '',
+    },
     {
       id: 'zone-wows',
       title: 'WoWS — 国服查水表（随机/联合/排位）· 录像复盘 · 反和谐图鉴',

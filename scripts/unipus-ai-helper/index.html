@@ -239,6 +239,7 @@
     }
   </style>
   <link rel="stylesheet" href="/watch.css?v=20261226w" media="(max-width: 320px), (max-width: 480px) and (max-height: 480px)" />
+  <link rel="manifest" href="/manifest.webmanifest" />
 </head>
 <body>
   <header class="gh-header" role="banner">
@@ -710,6 +711,7 @@
       })();
     })();
   </script>
-  <script src="/cmdk.js?v=20261227e" defer></script>
+  <script src="/cmdk.js?v=20261227f" defer></script>
+  <script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); }); }</script>
 </body>
 </html>

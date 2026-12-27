@@ -39,6 +39,12 @@
     @media (max-width:720px){.top-nav{display:none}}
   </style>
   <link rel="stylesheet" href="/watch.css?v=20261226w" media="(max-width: 320px), (max-width: 480px) and (max-height: 480px)" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="pyxcn" />
+  <meta property="og:title" content="WoWS | pyxcn" />
+  <meta property="og:description" content="pyxcn WoWS：国服 360 查水表（随机战 / 联合作战 / 排位赛）、本地 .wowsreplay 录像时间轴复盘与反和谐舰船图鉴对比。" />
+  <meta property="og:url" content="https://pyxcn.dpdns.org/wows/" />
+  <meta name="twitter:card" content="summary" />
 </head>
 <body>
   <header class="gh-header">
@@ -86,6 +92,6 @@
     try{var pid='zone-wows',vk='pyxcn_v_'+pid,last=parseInt(sessionStorage.getItem(vk)||'0',10);if(!last||Date.now()-last>5000){sessionStorage.setItem(vk,String(Date.now()));var p=JSON.stringify({id:pid,action:'view'});if(navigator.sendBeacon)navigator.sendBeacon('/api/stats',new Blob([p],{type:'text/plain'}));else fetch('/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},body:p,keepalive:true}).catch(function(){});}}catch(e){}
     if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
   </script>
-  <script src="/cmdk.js?v=20261227e" defer></script>
+  <script src="/cmdk.js?v=20261227f" defer></script>
 </body>
 </html>
