@@ -254,6 +254,8 @@
         <button type="button" class="tab-btn" data-tab="hash">哈希校验</button>
         <button type="button" class="tab-btn" data-tab="unit">单位 / 进制</button>
         <button type="button" class="tab-btn" data-tab="rand">密码 / 抽签</button>
+        <button type="button" class="tab-btn" data-tab="diff">文本对比</button>
+        <button type="button" class="tab-btn" data-tab="color">色彩 / 对比度</button>
       </div>
 
       <div class="card">
@@ -412,6 +414,38 @@
           </div>
           <div class="pick-result" id="pickOut" style="display:none"></div>
         </section>
+
+        <!-- 6. Text Diff (LCS) -->
+        <section class="panel" id="panel-diff">
+          <h2 class="sec-title">文本逐行对比（LCS Diff）</h2>
+          <p class="sec-sub">纯本地逐行对比两段文本或代码差异，标注新增（绿）与删除（红）。</p>
+          <div class="grid-2">
+            <div><label class="field-label" for="diffA">原文 A</label><textarea id="diffA" placeholder="粘贴旧版本文本...">line 1&#10;line 2&#10;line 3</textarea></div>
+            <div><label class="field-label" for="diffB">新文 B</label><textarea id="diffB" placeholder="粘贴新版本文本...">line 1&#10;line 2 modified&#10;line 3&#10;line 4</textarea></div>
+          </div>
+          <div class="btn-row" style="margin:10px 0">
+            <button type="button" class="btn primary" id="btnRunDiff">对比差异</button>
+            <span id="diffSummary" class="status-msg" style="margin-top:0"></span>
+          </div>
+          <div id="diffOut" class="hash-out" style="white-space:pre-wrap;line-height:1.55;max-height:320px;overflow-y:auto">—</div>
+        </section>
+
+        <!-- 7. Color & Contrast -->
+        <section class="panel" id="panel-color">
+          <h2 class="sec-title">色彩转换 & WCAG 对比度检测</h2>
+          <p class="sec-sub">实时互转 HEX / RGB / HSL，并检测相对白底与黑底的 WCAG 2.1 AA/AAA 可读性。</p>
+          <div class="btn-row" style="margin-bottom:12px">
+            <input type="color" id="clrPicker" value="#7ED321" style="width:52px;height:40px;border:none;background:none;cursor:pointer" aria-label="选择颜色" />
+            <input type="text" id="clrHex" class="inp" value="#7ED321" style="max-width:140px;font-family:monospace" aria-label="HEX 色值" />
+            <div id="clrSwatch" style="flex:1;min-width:120px;height:40px;border-radius:8px;border:1px solid var(--border-strong);background:#7ED321"></div>
+          </div>
+          <div class="grid-2">
+            <div class="hash-out" id="clrRgb">RGB: rgb(126, 211, 33)</div>
+            <div class="hash-out" id="clrHsl">HSL: hsl(89, 73%, 48%)</div>
+            <div class="hash-out" id="clrWhite" style="background:#fff;color:#111">白底对比度：—</div>
+            <div class="hash-out" id="clrBlack" style="background:#000;color:#fff">黑底对比度：—</div>
+          </div>
+        </section>
       </div>
     </div>
   </main>
@@ -457,7 +491,7 @@
       b.addEventListener('click', function () { activateTab(b.dataset.tab); });
     });
     var initHash = location.hash.replace(/^#/, '');
-    if (['pomo', 'codec', 'hash', 'unit', 'rand'].indexOf(initHash) !== -1) activateTab(initHash);
+    if (['pomo', 'codec', 'hash', 'unit', 'rand', 'diff', 'color'].indexOf(initHash) !== -1) activateTab(initHash);
 
     // 1. Pomodoro
     var POMO_KEY = 'pyxcn_pomo_v1';
@@ -713,9 +747,74 @@
       var el = $('pickOut'); el.style.display = 'block';
       el.textContent = items.map(function (v, idx) { return (idx + 1) + '. ' + v; }).join('  ·  ');
     });
+
+    // 6. LCS Line Diff
+    function runDiff() {
+      var a = $('diffA').value.replace(/\r\n/g, '\n').split('\n');
+      var b = $('diffB').value.replace(/\r\n/g, '\n').split('\n');
+      var m = a.length, n = b.length;
+      if (m * n > 250000) { $('diffSummary').textContent = '文本过大（建议 <= 500 行）'; return; }
+      var dp = Array.from({ length: m + 1 }, function () { return new Int32Array(n + 1); });
+      for (var i = m - 1; i >= 0; i--) {
+        for (var j = n - 1; j >= 0; j--) {
+          dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+        }
+      }
+      var i2 = 0, j2 = 0, added = 0, removed = 0, lines = [];
+      function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+      while (i2 < m && j2 < n) {
+        if (a[i2] === b[j2]) { lines.push('<div style="padding:1px 6px">  ' + esc(a[i2]) + '</div>'); i2++; j2++; }
+        else if (dp[i2 + 1][j2] >= dp[i2][j2 + 1]) { removed++; lines.push('<div style="padding:1px 6px;background:rgba(220,38,38,0.14);color:#dc2626">- ' + esc(a[i2]) + '</div>'); i2++; }
+        else { added++; lines.push('<div style="padding:1px 6px;background:rgba(22,163,74,0.14);color:#16a34a">+ ' + esc(b[j2]) + '</div>'); j2++; }
+      }
+      while (i2 < m) { removed++; lines.push('<div style="padding:1px 6px;background:rgba(220,38,38,0.14);color:#dc2626">- ' + esc(a[i2++]) + '</div>'); }
+      while (j2 < n) { added++; lines.push('<div style="padding:1px 6px;background:rgba(22,163,74,0.14);color:#16a34a">+ ' + esc(b[j2++]) + '</div>'); }
+      $('diffSummary').textContent = '新增 +' + added + ' 行 · 删除 -' + removed + ' 行';
+      $('diffSummary').className = 'status-msg ok';
+      $('diffOut').innerHTML = lines.join('');
+    }
+    $('btnRunDiff').addEventListener('click', runDiff);
+
+    // 7. Color & WCAG Contrast
+    function relLum(r, g, b) {
+      var a = [r, g, b].map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+      return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
+    }
+    function rgbToHsl(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      var max = Math.max(r, g, b), min = Math.min(r, g, b), h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        var d = max - min; s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h /= 6;
+      }
+      return [Math.round(h * 360), Math.round(s * 100), Math.round(l * 100)];
+    }
+    function wcagTag(ratio) { return ratio >= 7 ? 'AAA' : ratio >= 4.5 ? 'AA' : ratio >= 3 ? 'AA(大字)' : '不足'; }
+    function updateColor(hex) {
+      var clean = String(hex || '').trim().replace(/^#/, '');
+      if (clean.length === 3) clean = clean.split('').map(function (c) { return c + c; }).join('');
+      if (!/^[0-9a-fA-F]{6}$/.test(clean)) return;
+      var full = '#' + clean.toUpperCase();
+      var r = parseInt(clean.slice(0, 2), 16), g = parseInt(clean.slice(2, 4), 16), b = parseInt(clean.slice(4, 6), 16);
+      var hsl = rgbToHsl(r, g, b);
+      var lum = relLum(r, g, b);
+      var cw = (1.05) / (lum + 0.05);
+      var cb = (lum + 0.05) / (0.05);
+      $('clrPicker').value = full; $('clrHex').value = full; $('clrSwatch').style.background = full;
+      $('clrRgb').textContent = 'RGB: rgb(' + r + ', ' + g + ', ' + b + ')';
+      $('clrHsl').textContent = 'HSL: hsl(' + hsl[0] + ', ' + hsl[1] + '%, ' + hsl[2] + '%)';
+      $('clrWhite').textContent = '白底对比度：' + cw.toFixed(2) + ':1（' + wcagTag(cw) + '）';
+      $('clrBlack').textContent = '黑底对比度：' + cb.toFixed(2) + ':1（' + wcagTag(cb) + '）';
+    }
+    $('clrPicker').addEventListener('input', function (e) { updateColor(e.target.value); });
+    $('clrHex').addEventListener('input', function (e) { updateColor(e.target.value); });
+    updateColor('#7ED321');
   })();
   </script>
   <script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); }); }</script>
-  <script src="/cmdk.js?v=20261227f" defer></script>
+  <script src="/cmdk.js?v=20261227g" defer></script>
 </body>
 </html>

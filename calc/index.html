@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="pyxcn 理工科计算与实验数据实验室：安全科学计算器、矩阵运算与 RREF/解方程、函数图像与数值微积分/求根、大学物理与材料实验不确定度与最小二乘线性回归。" />
+  <link rel="canonical" href="https://pyxcn.dpdns.org/calc/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="pyxcn" />
+  <meta property="og:title" content="理工科计算与实验数据实验室 — pyxcn" />
+  <meta property="og:description" content="科学计算器 · 矩阵/RREF/解方程 · 函数图像与数值积分 · 实验不确定度与最小二乘回归，纯本地运行。" />
+  <meta property="og:url" content="https://pyxcn.dpdns.org/calc/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="theme-color" content="#FFFFFF" id="themeColorMeta" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23FF9A2E' stroke='%231D2129' stroke-width='3'/%3E%3Cline x1='15' y1='15' x2='49' y2='49' stroke='%231D2129' stroke-width='3'/%3E%3Cpath d='M32 32 L54 18 A26 26 0 0 1 56 38 Z' fill='%237ED321' opacity='0.88'/%3E%3C/svg%3E" />
+  <title>理工科计算与实验数据实验室 — pyxcn</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('pyxcn_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+        var meta = document.getElementById('themeColorMeta');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#232326' : '#FFFFFF');
+      } catch (e) { document.documentElement.dataset.theme = 'light'; }
+    })();
+  </script>
+  <style>
+    :root {
+      --theme-color: #7ED321;
+      --theme-dark: #5da611;
+      --theme-soft: rgba(126, 211, 33, 0.14);
+      --accent-blue: #165DFF;
+      --accent-red: #dc2626;
+      --accent-green: #16a34a;
+      --bg-canvas: #F7F8FA;
+      --bg-card: #FFFFFF;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-subtle: #F2F3F5;
+      --border-color: #EDF0F5;
+      --border-strong: #DCE1EA;
+      --text-1: #1D2129;
+      --text-2: #4E5969;
+      --text-3: #86909C;
+      --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.035);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --ease: 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      color-scheme: light;
+    }
+    [data-theme="dark"] {
+      --bg-canvas: #17171A;
+      --bg-card: #232326;
+      --bg-header: rgba(35, 35, 38, 0.94);
+      --bg-subtle: #2E2E32;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-1: rgba(255, 255, 255, 0.92);
+      --text-2: rgba(255, 255, 255, 0.72);
+      --text-3: rgba(255, 255, 255, 0.5);
+      --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.28);
+      color-scheme: dark;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { overflow-x: clip; max-width: 100%; }
+    body {
+      font-family: "MiSans", Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg-canvas); color: var(--text-1);
+      font-size: 14px; line-height: 1.6; min-height: 100dvh; display: flex; flex-direction: column;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    svg { display: block; }
+
+    .container { width: 100%; max-width: 1000px; margin: 0 auto; padding: 0 16px; }
+    .gh-header {
+      position: sticky; top: 0; z-index: 40; height: 56px;
+      background: var(--bg-header); border-bottom: 1px solid var(--border-color);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    }
+    .header-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .header-left { display: flex; align-items: center; gap: 16px; min-width: 0; }
+    .gh-logo { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; flex-shrink: 0; }
+    .top-nav { display: flex; align-items: center; gap: 4px; }
+    .top-nav a { padding: 6px 10px; border-radius: 7px; font-size: 13px; font-weight: 500; color: var(--text-2); white-space: nowrap; }
+    .top-nav a:hover { background: var(--bg-subtle); color: var(--text-1); }
+    .top-nav a.is-active { background: var(--theme-soft); color: var(--theme-dark); font-weight: 700; }
+    [data-theme="dark"] .top-nav a.is-active { color: var(--theme-color); }
+    .icon-action { width: 36px; height: 36px; border-radius: 50%; border: none; background: transparent; color: var(--text-2); display: grid; place-items: center; flex-shrink: 0; }
+    .icon-action:hover { background: var(--bg-subtle); }
+    .sun-btn .icon-moon { display: none; }
+    [data-theme="dark"] .sun-btn .icon-sun { display: none; }
+    [data-theme="dark"] .sun-btn .icon-moon { display: block; }
+
+    .page-main { flex: 1; padding: 18px 0 56px; }
+    .breadcrumb { font-size: 12.5px; color: var(--text-3); margin-bottom: 12px; }
+    .hero-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+    .hero-title { font-size: 22px; font-weight: 800; }
+    .hero-sub { font-size: 12.5px; color: var(--text-3); }
+
+    .tab-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;
+      padding: 5px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-card);
+    }
+    .tab-btn {
+      flex: 1 1 auto; min-height: 36px; padding: 0 12px; border-radius: 8px;
+      border: none; background: transparent; color: var(--text-2);
+      font-size: 13px; font-weight: 600; white-space: nowrap; transition: all var(--ease);
+    }
+    .tab-btn:hover { background: var(--bg-subtle); color: var(--text-1); }
+    .tab-btn.active { background: var(--theme-color); color: #fff; }
+
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow-card);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .sec-title { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+    .sec-sub { font-size: 12.5px; color: var(--text-3); margin-bottom: 14px; }
+
+    .btn {
+      height: 36px; padding: 0 13px; border-radius: 8px;
+      border: 1px solid var(--border-strong); background: var(--bg-subtle);
+      color: var(--text-1); font-size: 13px; font-weight: 600; transition: all var(--ease);
+    }
+    .btn:hover { border-color: var(--theme-color); }
+    .btn.primary { background: var(--theme-color); border-color: var(--theme-color); color: #fff; }
+    .btn.primary:hover { background: var(--theme-dark); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .field-label { display: block; font-size: 12px; font-weight: 700; color: var(--text-2); margin-bottom: 5px; }
+    textarea, .inp, select {
+      width: 100%; border-radius: var(--radius-sm); border: 1.5px solid var(--border-strong);
+      background: var(--bg-canvas); color: var(--text-1); padding: 8px 12px; font-size: 13.5px; outline: none;
+    }
+    textarea { min-height: 98px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace; line-height: 1.5; }
+    .inp, select { height: 38px; font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace; }
+    textarea:focus, .inp:focus, select:focus { border-color: var(--theme-color); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+
+    .out-box {
+      padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border-color);
+      background: var(--bg-subtle); font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace;
+      font-size: 13.5px; white-space: pre-wrap; word-break: break-word; min-height: 44px;
+    }
+    .out-big { font-size: 24px; font-weight: 800; color: var(--text-1); text-align: right; font-variant-numeric: tabular-nums; }
+    .err-txt { color: var(--accent-red); font-weight: 600; }
+
+    /* Keypad */
+    .keypad { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+    .kp {
+      height: 40px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background: var(--bg-subtle); color: var(--text-1); font-size: 13px; font-weight: 700;
+    }
+    .kp:hover { border-color: var(--theme-color); }
+    .kp.op { background: var(--theme-soft); color: var(--theme-dark); border-color: transparent; }
+    [data-theme="dark"] .kp.op { color: var(--theme-color); }
+    .kp.eq { background: var(--theme-color); color: #fff; border-color: var(--theme-color); }
+
+    .hist-list { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; max-height: 180px; overflow-y: auto; }
+    .hist-item {
+      display: flex; justify-content: space-between; gap: 10px; padding: 7px 10px;
+      border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-canvas);
+      font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace; font-size: 12.5px; cursor: pointer;
+    }
+    .hist-item:hover { border-color: var(--theme-color); }
+
+    .plot-canvas {
+      width: 100%; height: 320px; display: block; border-radius: 10px;
+      border: 1px solid var(--border-color); background: var(--bg-canvas); margin-top: 12px;
+      touch-action: none;
+    }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+    .stat-card {
+      padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border-color); background: var(--bg-subtle);
+    }
+    .stat-card span { display: block; font-size: 11.5px; color: var(--text-3); }
+    .stat-card b { display: block; font-size: 15px; font-weight: 800; font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace; margin-top: 2px; word-break: break-all; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); z-index: 90;
+      padding: 8px 16px; border-radius: 999px; background: #1D2129; color: #fff;
+      font-size: 13px; font-weight: 600; opacity: 0; transform: translate(-50%, 10px);
+      pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.visible { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 720px) { .top-nav { display: none; } .grid-2, .grid-3, .grid-4, .stat-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { textarea, .inp, select { font-size: 16px; } .card { padding: 15px 14px; } .plot-canvas { height: 240px; } }
+  </style>
+  <link rel="stylesheet" href="/watch.css?v=20261227b" media="(max-width: 320px), (max-width: 480px) and (max-height: 480px)" />
+</head>
+<body>
+  <header class="gh-header">
+    <div class="container header-inner">
+      <div class="header-left">
+        <a class="gh-logo" href="/">
+          <svg viewBox="0 0 40 40" width="26" height="26" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="20" cy="20" r="18" fill="#FF9A2E" stroke="#1D2129" stroke-width="2"/>
+            <path d="M20 2 A18 18 0 0 1 38 20 L20 20 Z" fill="#7ED321" opacity="0.9"/>
+            <line x1="7" y1="7" x2="33" y2="33" stroke="#1D2129" stroke-width="2"/>
+            <circle cx="20" cy="20" r="18" fill="none" stroke="#1D2129" stroke-width="2"/>
+          </svg>
+          <span>pyxcn</span>
+        </a>
+        <nav class="top-nav" aria-label="主导航">
+          <a href="/">首页</a>
+          <a href="/calc/" class="is-active">理工计算</a>
+          <a href="/periodic/">周期表</a>
+          <a href="/tools/">百宝箱</a>
+          <a href="/drop/">Drop</a>
+        </nav>
+      </div>
+      <button type="button" class="icon-action sun-btn" id="themeBtn" aria-label="切换主题" title="切换主题">
+        <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="12" r="5"></circle>
+          <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="12" y1="2" x2="12" y2="5"></line><line x1="12" y1="19" x2="12" y2="22"></line>
+            <line x1="2" y1="12" x2="5" y2="12"></line><line x1="19" y1="12" x2="22" y2="12"></line>
+            <line x1="4.9" y1="4.9" x2="7.1" y2="7.1"></line><line x1="16.9" y1="16.9" x2="19.1" y2="19.1"></line>
+            <line x1="4.9" y1="19.1" x2="7.1" y2="16.9"></line><line x1="16.9" y1="7.1" x2="19.1" y2="4.9"></line>
+          </g>
+        </svg>
+        <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">首页</a> / <span>理工科计算与实验数据实验室</span></div>
+      <div class="hero-head">
+        <h1 class="hero-title">理工科计算与实验数据实验室</h1>
+        <span class="hero-sub">安全递归下降引擎 · 零 eval · 纯本地离线计算</span>
+      </div>
+
+      <div class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="sci">科学计算器</button>
+        <button type="button" class="tab-btn" data-tab="mat">矩阵 / 线代</button>
+        <button type="button" class="tab-btn" data-tab="plot">图像 / 积分 / 求根</button>
+        <button type="button" class="tab-btn" data-tab="lab">实验不确定度 & 回归</button>
+      </div>
+
+      <div class="card">
+        <!-- 1. Scientific Calculator -->
+        <section class="panel active" id="panel-sci">
+          <div class="btn-row" style="justify-content:space-between;margin-bottom:8px">
+            <span class="field-label" style="margin:0">表达式（支持 <code>2sin(pi/6)+3!</code>、<code>nCr(10,3)</code>、<code>ans</code>）</span>
+            <button type="button" class="btn" id="sciModeBtn" style="height:30px;padding:0 10px;font-size:12px">角度制：RAD</button>
+          </div>
+          <input id="sciInput" class="inp" style="font-size:16px;height:44px" placeholder="例如：2sin(pi/6) + sqrt(16) + 5!" autocomplete="off" />
+          <div class="out-box out-big" id="sciOut" style="margin-top:8px">0</div>
+          <div class="keypad" id="sciKeypad">
+            <button type="button" class="kp op" data-ins="sin(">sin</button>
+            <button type="button" class="kp op" data-ins="cos(">cos</button>
+            <button type="button" class="kp op" data-ins="tan(">tan</button>
+            <button type="button" class="kp op" data-ins="ln(">ln</button>
+            <button type="button" class="kp op" data-ins="log(">log10</button>
+            <button type="button" class="kp op" data-ins="sqrt(">√</button>
+            <button type="button" class="kp op" data-ins="^">x^y</button>
+            <button type="button" class="kp op" data-ins="!">n!</button>
+            <button type="button" class="kp op" data-ins="pi">π</button>
+            <button type="button" class="kp op" data-ins="e">e</button>
+            <button type="button" class="kp" data-ins="7">7</button>
+            <button type="button" class="kp" data-ins="8">8</button>
+            <button type="button" class="kp" data-ins="9">9</button>
+            <button type="button" class="kp op" data-ins="/">÷</button>
+            <button type="button" class="kp" id="sciBksp">⌫</button>
+            <button type="button" class="kp" data-ins="4">4</button>
+            <button type="button" class="kp" data-ins="5">5</button>
+            <button type="button" class="kp" data-ins="6">6</button>
+            <button type="button" class="kp op" data-ins="*">×</button>
+            <button type="button" class="kp" id="sciClear">AC</button>
+            <button type="button" class="kp" data-ins="1">1</button>
+            <button type="button" class="kp" data-ins="2">2</button>
+            <button type="button" class="kp" data-ins="3">3</button>
+            <button type="button" class="kp op" data-ins="-">−</button>
+            <button type="button" class="kp op" data-ins="ans">ans</button>
+            <button type="button" class="kp" data-ins="0">0</button>
+            <button type="button" class="kp" data-ins=".">.</button>
+            <button type="button" class="kp" data-ins="(">(</button>
+            <button type="button" class="kp" data-ins=")">)</button>
+            <button type="button" class="kp eq" id="sciEq">=</button>
+          </div>
+          <div class="btn-row" style="justify-content:space-between;margin-top:12px">
+            <span class="field-label" style="margin:0">历史记录（点击回填）</span>
+            <button type="button" class="btn" id="sciHistClear" style="height:28px;padding:0 10px;font-size:12px">清空历史</button>
+          </div>
+          <div class="hist-list" id="sciHist"></div>
+        </section>
+
+        <!-- 2. Linear Algebra / Matrix -->
+        <section class="panel" id="panel-mat">
+          <h2 class="sec-title">矩阵运算 & 线性方程组求解</h2>
+          <p class="sec-sub">每行一行元素，空格或逗号分隔；支持小数与精确分数显示。</p>
+          <div class="grid-2">
+            <div>
+              <label class="field-label" for="matA">矩阵 A</label>
+              <textarea id="matA">2 1 -1
+-3 -1 2
+-2 1 2</textarea>
+            </div>
+            <div>
+              <label class="field-label" for="matB">矩阵 B（或方程组右端向量 b）</label>
+              <textarea id="matB">8
+-11
+-3</textarea>
+            </div>
+          </div>
+          <div class="btn-row" style="margin:10px 0">
+            <button type="button" class="btn primary" data-mop="det">det(A)</button>
+            <button type="button" class="btn primary" data-mop="inv">A⁻¹ 求逆</button>
+            <button type="button" class="btn primary" data-mop="rref">RREF(A)</button>
+            <button type="button" class="btn primary" data-mop="solve">解 Ax = b</button>
+            <button type="button" class="btn" data-mop="trans">Aᵀ 转置</button>
+            <button type="button" class="btn" data-mop="rank">秩 / 迹</button>
+            <button type="button" class="btn" data-mop="add">A + B</button>
+            <button type="button" class="btn" data-mop="sub">A − B</button>
+            <button type="button" class="btn" data-mop="mul">A × B</button>
+            <button type="button" class="btn" id="matFracBtn">分数显示：关</button>
+          </div>
+          <div class="out-box" id="matOut">点击上方按钮计算矩阵结果</div>
+          <div class="btn-row" style="margin-top:8px">
+            <button type="button" class="btn" id="matCopyBtn">复制结果</button>
+          </div>
+        </section>
+
+        <!-- 3. Function Plot, Numerical Integration, Derivatives & Roots -->
+        <section class="panel" id="panel-plot">
+          <h2 class="sec-title">函数图像 · 数值积分 · 求导 · 求根</h2>
+          <p class="sec-sub">采用自适应 Simpson 积分、五点中心差分求导与区间扫描二分求实根。</p>
+          <div class="grid-4">
+            <div style="grid-column:span 2">
+              <label class="field-label" for="fnExpr">函数 f(x)</label>
+              <input id="fnExpr" class="inp" value="sin(x) + 0.25*x^2 - 1" />
+            </div>
+            <div>
+              <label class="field-label" for="fnA">左端点 a</label>
+              <input id="fnA" class="inp" type="number" step="any" value="-5" />
+            </div>
+            <div>
+              <label class="field-label" for="fnB">右端点 b</label>
+              <input id="fnB" class="inp" type="number" step="any" value="5" />
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top:10px">
+            <label style="font-size:12px;color:var(--text-2)">求导点 x₀ <input id="fnX0" class="inp" type="number" step="any" value="1" style="width:86px;display:inline-block;margin-left:4px" /></label>
+            <button type="button" class="btn primary" id="fnRunBtn">绘图并计算</button>
+            <button type="button" class="btn" id="fnZoomIn">放大</button>
+            <button type="button" class="btn" id="fnZoomOut">缩小</button>
+            <span id="fnHover" style="font-size:12px;color:var(--text-3);margin-left:auto"></span>
+          </div>
+          <canvas id="fnCanvas" class="plot-canvas"></canvas>
+          <div class="stat-grid" id="fnStats"></div>
+        </section>
+
+        <!-- 4. Lab Uncertainty & Linear Regression -->
+        <section class="panel" id="panel-lab">
+          <h2 class="sec-title">一、单变量测量与不确定度评定（大物 / 材料实验）</h2>
+          <p class="sec-sub">输入多次测量数据（空格、逗号或换行分隔），自动计算均值、样本标准差 s、A/B 类及合成不确定度。</p>
+          <div class="grid-2">
+            <div>
+              <label class="field-label" for="labData">测量数据 x₁, x₂, …</label>
+              <textarea id="labData">10.12 10.15 10.11 10.14 10.13 10.16</textarea>
+            </div>
+            <div>
+              <label class="field-label" for="labIns">仪器误差限 Δ_ins（B 类 u_B = Δ_ins / √3）</label>
+              <input id="labIns" class="inp" type="number" step="any" value="0.02" />
+              <div class="btn-row" style="margin-top:10px">
+                <button type="button" class="btn primary" id="labCalcBtn">计算不确定度</button>
+                <button type="button" class="btn" id="labCopyBtn">复制 x̄ ± uc</button>
+              </div>
+            </div>
+          </div>
+          <div class="stat-grid" id="labStats"></div>
+
+          <hr style="border:none;border-top:1px solid var(--border-color);margin:20px 0" />
+          <h2 class="sec-title">二、一元线性回归（最小二乘法 y = kx + b）</h2>
+          <p class="sec-sub">每行一组 <code>x, y</code>（逗号或空格分隔），计算斜率 k、截距 b、相关系数 r、R² 及不确定度并绘制拟合图。</p>
+          <textarea id="regData">1, 2.12
+2, 3.98
+3, 6.05
+4, 8.11
+5, 9.95
+6, 12.08</textarea>
+          <div class="btn-row" style="margin-top:8px">
+            <button type="button" class="btn primary" id="regRunBtn">拟合回归</button>
+            <button type="button" class="btn" id="regCopyBtn">复制拟合方程</button>
+          </div>
+          <div class="stat-grid" id="regStats"></div>
+          <canvas id="regCanvas" class="plot-canvas" style="height:260px"></canvas>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    'use strict';
+    var $ = function (id) { return document.getElementById(id); };
+    var toastTimer = null;
+    function toast(msg) {
+      var el = $('toast'); if (!el) return;
+      el.textContent = msg; el.classList.add('visible');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.classList.remove('visible'); }, 2000);
+    }
+    async function copy(text, msg) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+        else { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }
+        toast(msg || '已复制');
+      } catch (e) { toast('复制失败'); }
+    }
+
+    $('themeBtn').addEventListener('click', function () {
+      var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem('pyxcn_theme', next); } catch (e) {}
+      var meta = $('themeColorMeta');
+      if (meta) meta.setAttribute('content', next === 'dark' ? '#232326' : '#FFFFFF');
+      drawPlot(); drawReg();
+    });
+
+    function activateTab(name) {
+      document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === name); });
+      document.querySelectorAll('.panel').forEach(function (p) { p.classList.toggle('active', p.id === 'panel-' + name); });
+      try { history.replaceState(null, '', '#' + name); } catch (e) {}
+      if (name === 'plot') setTimeout(drawPlot, 20);
+      if (name === 'lab') setTimeout(drawReg, 20);
+    }
+    document.querySelectorAll('.tab-btn').forEach(function (b) {
+      b.addEventListener('click', function () { activateTab(b.dataset.tab); });
+    });
+    var ih = location.hash.replace(/^#/, '');
+    if (['sci', 'mat', 'plot', 'lab'].indexOf(ih) !== -1) activateTab(ih);
+
+    // ================ Safe Recursive-Descent Math Evaluator (ZERO eval) ================
+    function factorial(n) {
+      if (!Number.isFinite(n) || n < 0 || Math.floor(n) !== n || n > 170) return NaN;
+      var r = 1; for (var i = 2; i <= n; i++) r *= i; return r;
+    }
+    function nCr(n, r) {
+      if (r < 0 || n < 0 || r > n || Math.floor(n) !== n || Math.floor(r) !== r) return NaN;
+      r = Math.min(r, n - r);
+      var res = 1; for (var i = 1; i <= r; i++) res = res * (n - r + i) / i;
+      return Math.round(res);
+    }
+    function nPr(n, r) {
+      if (r < 0 || n < 0 || r > n || Math.floor(n) !== n || Math.floor(r) !== r) return NaN;
+      var res = 1; for (var i = 0; i < r; i++) res *= (n - i);
+      return res;
+    }
+
+    function tokenizeMath(raw) {
+      var s = String(raw || '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/π/g, 'pi');
+      var toks = [], i = 0;
+      while (i < s.length) {
+        var ch = s[i];
+        if (/\s/.test(ch)) { i++; continue; }
+        if (/[0-9.]/.test(ch)) {
+          var st = i, dot = false;
+          while (i < s.length && (/[0-9]/.test(s[i]) || (!dot && s[i] === '.'))) {
+            if (s[i] === '.') dot = true; i++;
+          }
+          if (i < s.length && (s[i] === 'e' || s[i] === 'E') && /[0-9+-]/.test(s[i + 1] || '')) {
+            i++; if (s[i] === '+' || s[i] === '-') i++;
+            while (i < s.length && /[0-9]/.test(s[i])) i++;
+          }
+          var val = Number(s.slice(st, i));
+          if (!Number.isFinite(val)) throw new Error('无效数字');
+          toks.push({ t: 'num', v: val }); continue;
+        }
+        if (/[a-zA-Z_]/.test(ch)) {
+          var s0 = i; while (i < s.length && /[a-zA-Z0-9_]/.test(s[i])) i++;
+          toks.push({ t: 'id', v: s.slice(s0, i).toLowerCase() }); continue;
+        }
+        if ('+-*/^%!(),'.indexOf(ch) !== -1) { toks.push({ t: 'op', v: ch }); i++; continue; }
+        throw new Error('不支持的字符：' + ch);
+      }
+      var out = [];
+      for (var k = 0; k < toks.length; k++) {
+        var cur = toks[k], prev = out[out.length - 1];
+        if (prev) {
+          var prevVal = prev.t === 'num' || (prev.t === 'op' && (prev.v === ')' || prev.v === '!')) || (prev.t === 'id' && cur.t === 'num');
+          var curStart = cur.t === 'id' || (cur.t === 'op' && cur.v === '(') || cur.t === 'num';
+          if (prevVal && curStart && !(prev.t === 'id' && cur.t === 'op' && cur.v === '(')) {
+            out.push({ t: 'op', v: '*' });
+          }
+        }
+        out.push(cur);
+      }
+      return out;
+    }
+
+    function evalMath(expr, vars, degMode) {
+      var toks = tokenizeMath(expr);
+      if (!toks.length) throw new Error('空表达式');
+      var pos = 0;
+      var toRad = function (v) { return degMode ? v * Math.PI / 180 : v; };
+      var fromRad = function (v) { return degMode ? v * 180 / Math.PI : v; };
+      var FUNCS = {
+        sin: function (a) { return Math.sin(toRad(a[0])); },
+        cos: function (a) { return Math.cos(toRad(a[0])); },
+        tan: function (a) { return Math.tan(toRad(a[0])); },
+        asin: function (a) { return fromRad(Math.asin(a[0])); },
+        acos: function (a) { return fromRad(Math.acos(a[0])); },
+        atan: function (a) { return fromRad(Math.atan(a[0])); },
+        sinh: function (a) { return Math.sinh(a[0]); },
+        cosh: function (a) { return Math.cosh(a[0]); },
+        tanh: function (a) { return Math.tanh(a[0]); },
+        ln: function (a) { return Math.log(a[0]); },
+        log: function (a) { return Math.log10 ? Math.log10(a[0]) : Math.log(a[0]) / Math.LN10; },
+        log2: function (a) { return Math.log2 ? Math.log2(a[0]) : Math.log(a[0]) / Math.LN2; },
+        sqrt: function (a) { return Math.sqrt(a[0]); },
+        cbrt: function (a) { return Math.cbrt(a[0]); },
+        abs: function (a) { return Math.abs(a[0]); },
+        exp: function (a) { return Math.exp(a[0]); },
+        floor: function (a) { return Math.floor(a[0]); },
+        ceil: function (a) { return Math.ceil(a[0]); },
+        round: function (a) { return Math.round(a[0]); },
+        max: function (a) { return Math.max.apply(null, a); },
+        min: function (a) { return Math.min.apply(null, a); },
+        pow: function (a) { return Math.pow(a[0], a[1]); },
+        ncr: function (a) { return nCr(a[0], a[1]); },
+        npr: function (a) { return nPr(a[0], a[1]); },
+      };
+      var CONSTS = Object.assign({ pi: Math.PI, e: Math.E }, vars || {});
+      function peek() { return toks[pos]; }
+      function next() { return toks[pos++]; }
+      function parseExpr() {
+        var v = parseTerm();
+        while (peek() && peek().t === 'op' && (peek().v === '+' || peek().v === '-')) {
+          var op = next().v; var r = parseTerm();
+          v = op === '+' ? v + r : v - r;
+        }
+        return v;
+      }
+      function parseTerm() {
+        var v = parseUnary();
+        while (peek() && peek().t === 'op' && (peek().v === '*' || peek().v === '/' || peek().v === '%')) {
+          var op = next().v; var r = parseUnary();
+          v = op === '*' ? v * r : op === '/' ? v / r : v % r;
+        }
+        return v;
+      }
+      function parseUnary() {
+        if (peek() && peek().t === 'op' && (peek().v === '+' || peek().v === '-')) {
+          var op = next().v; return op === '-' ? -parseUnary() : parseUnary();
+        }
+        return parsePow();
+      }
+      function parsePow() {
+        var v = parsePostfix();
+        if (peek() && peek().t === 'op' && peek().v === '^') {
+          next(); return Math.pow(v, parseUnary());
+        }
+        return v;
+      }
+      function parsePostfix() {
+        var v = parsePrimary();
+        while (peek() && peek().t === 'op' && peek().v === '!') { next(); v = factorial(v); }
+        return v;
+      }
+      function parsePrimary() {
+        var tk = peek();
+        if (!tk) throw new Error('表达式不完整');
+        if (tk.t === 'num') { next(); return tk.v; }
+        if (tk.t === 'id') {
+          next();
+          if (peek() && peek().t === 'op' && peek().v === '(') {
+            next();
+            var args = [];
+            if (!(peek() && peek().t === 'op' && peek().v === ')')) {
+              args.push(parseExpr());
+              while (peek() && peek().t === 'op' && peek().v === ',') { next(); args.push(parseExpr()); }
+            }
+            if (!(peek() && peek().t === 'op' && peek().v === ')')) throw new Error('缺少右括号');
+            next();
+            if (!FUNCS[tk.v]) throw new Error('未知函数：' + tk.v);
+            return FUNCS[tk.v](args);
+          }
+          if (Object.prototype.hasOwnProperty.call(CONSTS, tk.v)) return CONSTS[tk.v];
+          throw new Error('未知符号：' + tk.v);
+        }
+        if (tk.t === 'op' && tk.v === '(') {
+          next(); var v = parseExpr();
+          if (!(peek() && peek().t === 'op' && peek().v === ')')) throw new Error('缺少右括号');
+          next(); return v;
+        }
+        throw new Error('语法错误');
+      }
+      var res = parseExpr();
+      if (pos < toks.length) throw new Error('多余符号');
+      return res;
+    }
+
+    function fmtNum(v) {
+      if (!Number.isFinite(v)) return String(v);
+      if (Math.abs(v) < 1e-12) return '0';
+      if (Math.abs(v) >= 1e10 || (Math.abs(v) > 0 && Math.abs(v) < 1e-5)) return v.toExponential(6);
+      return Number(v.toPrecision(12)).toString();
+    }
+
+    // ================ 1. Scientific Calculator ================
+    var degMode = false, lastAns = 0, HIST_KEY = 'pyxcn_calc_hist_v1';
+    function loadHist() { try { return JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); } catch (e) { return []; } }
+    function saveHist(arr) { try { localStorage.setItem(HIST_KEY, JSON.stringify(arr.slice(0, 20))); } catch (e) {} }
+    function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function renderHist() {
+      var arr = loadHist();
+      $('sciHist').innerHTML = arr.length ? arr.map(function (h, i) {
+        return '<div class="hist-item" data-hi="' + i + '"><span>' + esc(h.e) + '</span><b>= ' + esc(h.r) + '</b></div>';
+      }).join('') : '<div style="font-size:12px;color:var(--text-3)">暂无计算历史</div>';
+      $('sciHist').querySelectorAll('[data-hi]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          var item = loadHist()[Number(el.dataset.hi)];
+          if (item) { $('sciInput').value = item.e; runSci(); }
+        });
+      });
+    }
+    function runSci() {
+      var expr = $('sciInput').value.trim();
+      if (!expr) { $('sciOut').textContent = '0'; return; }
+      try {
+        var val = evalMath(expr, { ans: lastAns }, degMode);
+        if (!Number.isFinite(val)) throw new Error('结果非有限数');
+        lastAns = val;
+        var out = fmtNum(val);
+        $('sciOut').classList.remove('err-txt');
+        $('sciOut').textContent = out;
+        var h = loadHist(); h.unshift({ e: expr, r: out }); saveHist(h); renderHist();
+      } catch (e) {
+        $('sciOut').classList.add('err-txt');
+        $('sciOut').textContent = '错误：' + e.message;
+      }
+    }
+    $('sciModeBtn').addEventListener('click', function () {
+      degMode = !degMode;
+      $('sciModeBtn').textContent = '角度制：' + (degMode ? 'DEG' : 'RAD');
+    });
+    $('sciKeypad').querySelectorAll('[data-ins]').forEach(function (b) {
+      b.addEventListener('click', function () { var inp = $('sciInput'); inp.value += b.dataset.ins; inp.focus(); });
+    });
+    $('sciBksp').addEventListener('click', function () { var inp = $('sciInput'); inp.value = inp.value.slice(0, -1); });
+    $('sciClear').addEventListener('click', function () { $('sciInput').value = ''; $('sciOut').textContent = '0'; });
+    $('sciEq').addEventListener('click', runSci);
+    $('sciInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') runSci(); });
+    $('sciHistClear').addEventListener('click', function () { saveHist([]); renderHist(); });
+    renderHist();
+
+    // ================ 2. Matrix & Linear Algebra ================
+    var matFrac = false;
+    function toFracStr(x) {
+      if (!Number.isFinite(x)) return String(x);
+      if (Math.abs(x) < 1e-10) return '0';
+      if (!matFrac) return Number(x.toFixed(6)).toString();
+      var sign = x < 0 ? '-' : ''; x = Math.abs(x);
+      var h1 = 1, h2 = 0, k1 = 0, k2 = 1, b = x;
+      for (var i = 0; i < 12; i++) {
+        var a = Math.floor(b);
+        var h = a * h1 + h2, k = a * k1 + k2;
+        if (k > 1000) break;
+        h2 = h1; h1 = h; k2 = k1; k1 = k;
+        if (Math.abs(x - h1 / k1) < 1e-8) break;
+        b = 1 / (b - a);
+      }
+      return k1 === 1 ? sign + h1 : sign + h1 + '/' + k1;
+    }
+    function parseMatrix(text) {
+      var rows = String(text || '').trim().split(/\n+/).map(function (r) {
+        return r.trim().split(/[\s,;\t]+/).filter(Boolean).map(Number);
+      }).filter(function (r) { return r.length; });
+      if (!rows.length) throw new Error('矩阵为空');
+      var cols = rows[0].length;
+      for (var i = 0; i < rows.length; i++) {
+        if (rows[i].length !== cols) throw new Error('每行列数必须一致');
+        if (rows[i].some(function (v) { return !Number.isFinite(v); })) throw new Error('存在非数字元素');
+      }
+      return rows;
+    }
+    function fmtMatrix(M) {
+      return M.map(function (r) { return '[ ' + r.map(toFracStr).join('\t') + ' ]'; }).join('\n');
+    }
+    function rref(M) {
+      var A = M.map(function (r) { return r.slice(); });
+      var m = A.length, n = A[0].length, lead = 0, rank = 0;
+      for (var r = 0; r < m && lead < n; r++) {
+        var i = r;
+        while (i < m && Math.abs(A[i][lead]) < 1e-10) i++;
+        if (i === m) { lead++; r--; continue; }
+        var tmp = A[i]; A[i] = A[r]; A[r] = tmp;
+        var lv = A[r][lead];
+        for (var j = 0; j < n; j++) A[r][j] /= lv;
+        for (var k = 0; k < m; k++) {
+          if (k === r) continue;
+          var f = A[k][lead];
+          for (var j2 = 0; j2 < n; j2++) A[k][j2] -= f * A[r][j2];
+        }
+        lead++; rank++;
+      }
+      return { mat: A, rank: rank };
+    }
+    function matDet(M) {
+      var n = M.length; if (n !== M[0].length) throw new Error('非方阵，无法求行列式');
+      var A = M.map(function (r) { return r.slice(); }), det = 1;
+      for (var i = 0; i < n; i++) {
+        var piv = i;
+        for (var r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[piv][i])) piv = r;
+        if (Math.abs(A[piv][i]) < 1e-12) return 0;
+        if (piv !== i) { var t = A[i]; A[i] = A[piv]; A[piv] = t; det = -det; }
+        det *= A[i][i];
+        for (var r2 = i + 1; r2 < n; r2++) {
+          var f = A[r2][i] / A[i][i];
+          for (var c = i + 1; c < n; c++) A[r2][c] -= f * A[i][c];
+        }
+      }
+      return det;
+    }
+    function matInv(M) {
+      var n = M.length; if (n !== M[0].length) throw new Error('非方阵，无法求逆');
+      var aug = M.map(function (r, i) { var id = new Array(n).fill(0); id[i] = 1; return r.concat(id); });
+      var res = rref(aug);
+      if (res.rank < n) throw new Error('矩阵奇异（det = 0），不可逆');
+      return res.mat.map(function (r) { return r.slice(n); });
+    }
+    function runMat(op) {
+      try {
+        var A = parseMatrix($('matA').value), out = '';
+        if (op === 'det') out = 'det(A) = ' + toFracStr(matDet(A));
+        else if (op === 'inv') out = 'A⁻¹ =\n' + fmtMatrix(matInv(A));
+        else if (op === 'rref') { var rr = rref(A); out = 'RREF(A)（rank = ' + rr.rank + '）=\n' + fmtMatrix(rr.mat); }
+        else if (op === 'trans') {
+          var T = A[0].map(function (_, c) { return A.map(function (r) { return r[c]; }); });
+          out = 'Aᵀ =\n' + fmtMatrix(T);
+        } else if (op === 'rank') {
+          var rk = rref(A).rank;
+          var tr = A.length === A[0].length ? toFracStr(A.reduce(function (s, r, i) { return s + r[i]; }, 0)) : '非方阵';
+          out = '维度：' + A.length + '×' + A[0].length + '\n秩 rank(A) = ' + rk + '\n迹 tr(A) = ' + tr;
+        } else if (op === 'solve') {
+          var b = parseMatrix($('matB').value);
+          if (A.length !== A[0].length) throw new Error('系数矩阵 A 需为方阵');
+          var bVec = b[0].length === 1 ? b.map(function (r) { return r[0]; }) : (b.length === 1 ? b[0] : null);
+          if (!bVec || bVec.length !== A.length) throw new Error('向量 b 维度需等于 A 的行数');
+          var aug = A.map(function (r, i) { return r.concat([bVec[i]]); });
+          if (rref(A).rank < A.length) throw new Error('系数矩阵奇异，无唯一解');
+          var rr2 = rref(aug);
+          out = '唯一解 x =\n' + rr2.mat.map(function (r, i) { return 'x' + (i + 1) + ' = ' + toFracStr(r[A.length]); }).join('\n');
+        } else {
+          var B = parseMatrix($('matB').value);
+          if (op === 'add' || op === 'sub') {
+            if (A.length !== B.length || A[0].length !== B[0].length) throw new Error('矩阵维度不匹配');
+            var sgn = op === 'add' ? 1 : -1;
+            out = (op === 'add' ? 'A + B' : 'A − B') + ' =\n' + fmtMatrix(A.map(function (r, i) { return r.map(function (v, j) { return v + sgn * B[i][j]; }); }));
+          } else if (op === 'mul') {
+            if (A[0].length !== B.length) throw new Error('A 列数必须等于 B 行数');
+            var P = A.map(function (r) {
+              return B[0].map(function (_, j) {
+                var sum = 0; for (var k = 0; k < B.length; k++) sum += r[k] * B[k][j]; return sum;
+              });
+            });
+            out = 'A × B =\n' + fmtMatrix(P);
+          }
+        }
+        $('matOut').classList.remove('err-txt');
+        $('matOut').textContent = out;
+      } catch (e) {
+        $('matOut').classList.add('err-txt');
+        $('matOut').textContent = '错误：' + e.message;
+      }
+    }
+    document.querySelectorAll('[data-mop]').forEach(function (b) { b.addEventListener('click', function () { runMat(b.dataset.mop); }); });
+    $('matFracBtn').addEventListener('click', function () {
+      matFrac = !matFrac; $('matFracBtn').textContent = '分数显示：' + (matFrac ? '开' : '关');
+    });
+    $('matCopyBtn').addEventListener('click', function () { copy($('matOut').textContent, '已复制矩阵结果'); });
+
+    // ================ 3. Plot, Adaptive Simpson, Derivatives & Roots ================
+    function simpson(f, a, b, eps, maxDepth) {
+      function step(l, r, fl, fm, fr, whole, depth) {
+        var m = (l + r) / 2, lm = (l + m) / 2, rm = (m + r) / 2;
+        var flm = f(lm), frm = f(rm);
+        var left = (m - l) / 6 * (fl + 4 * flm + fm);
+        var right = (r - m) / 6 * (fm + 4 * frm + fr);
+        if (depth <= 0 || Math.abs(left + right - whole) <= 15 * eps) return left + right + (left + right - whole) / 15;
+        return step(l, m, fl, flm, fm, left, depth - 1) + step(m, r, fm, frm, fr, right, depth - 1);
+      }
+      var m = (a + b) / 2, fa = f(a), fm = f(m), fb = f(b);
+      return step(a, b, fa, fm, fb, (b - a) / 6 * (fa + 4 * fm + fb), maxDepth || 12);
+    }
+    function findRoots(f, a, b) {
+      var N = 400, dx = (b - a) / N, roots = [];
+      var prevX = a, prevY = f(a);
+      for (var i = 1; i <= N; i++) {
+        var curX = a + i * dx, curY = f(curX);
+        if (Number.isFinite(prevY) && Number.isFinite(curY)) {
+          if (Math.abs(curY) < 1e-10) roots.push(curX);
+          else if (prevY * curY < 0) {
+            var lo = prevX, hi = curX, flo = prevY;
+            for (var it = 0; it < 50; it++) {
+              var mid = (lo + hi) / 2, fm = f(mid);
+              if (Math.abs(fm) < 1e-12) { lo = hi = mid; break; }
+              if (flo * fm <= 0) hi = mid; else { lo = mid; flo = fm; }
+            }
+            var r = (lo + hi) / 2;
+            if (!roots.length || Math.abs(r - roots[roots.length - 1]) > 1e-4) roots.push(r);
+          }
+        }
+        prevX = curX; prevY = curY;
+      }
+      return roots;
+    }
+
+    var plotState = { f: null, a: -5, b: 5, ymin: -5, ymax: 5 };
+    function drawPlot() {
+      var canvas = $('fnCanvas');
+      if (!canvas || !canvas.offsetWidth) return;
+      var expr = $('fnExpr').value.trim();
+      var a = Number($('fnA').value), b = Number($('fnB').value), x0 = Number($('fnX0').value);
+      if (!expr || !Number.isFinite(a) || !Number.isFinite(b) || a >= b) return;
+      var f = function (x) { try { return evalMath(expr, { x: x }, false); } catch (e) { return NaN; } };
+
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var w = canvas.offsetWidth, h = canvas.offsetHeight;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      var ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      var isDark = document.documentElement.dataset.theme === 'dark';
+      ctx.fillStyle = isDark ? '#17171A' : '#FFFFFF';
+      ctx.fillRect(0, 0, w, h);
+
+      var samples = [], ys = [];
+      for (var i = 0; i <= w; i++) {
+        var x = a + (i / w) * (b - a), y = f(x);
+        samples.push({ x: x, y: y });
+        if (Number.isFinite(y) && Math.abs(y) < 1e6) ys.push(y);
+      }
+      var ymin = ys.length ? Math.min.apply(null, ys) : -5;
+      var ymax = ys.length ? Math.max.apply(null, ys) : 5;
+      if (ymax - ymin < 1e-6) { ymin -= 1; ymax += 1; }
+      var pad = (ymax - ymin) * 0.12; ymin -= pad; ymax += pad;
+      plotState = { f: f, a: a, b: b, ymin: ymin, ymax: ymax };
+
+      var toX = function (x) { return (x - a) / (b - a) * w; };
+      var toY = function (y) { return h - (y - ymin) / (ymax - ymin) * h; };
+
+      ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.08)' : '#ECEFF4'; ctx.lineWidth = 1;
+      for (var gx = 1; gx < 10; gx++) { var px = gx * w / 10; ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke(); }
+      for (var gy = 1; gy < 6; gy++) { var py = gy * h / 6; ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(w, py); ctx.stroke(); }
+      ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.35)' : '#94A3B8'; ctx.lineWidth = 1.2;
+      if (a <= 0 && b >= 0) { var x0p = toX(0); ctx.beginPath(); ctx.moveTo(x0p, 0); ctx.lineTo(x0p, h); ctx.stroke(); }
+      if (ymin <= 0 && ymax >= 0) { var y0p = toY(0); ctx.beginPath(); ctx.moveTo(0, y0p); ctx.lineTo(w, y0p); ctx.stroke(); }
+
+      ctx.strokeStyle = '#165DFF'; ctx.lineWidth = 2.2; ctx.beginPath();
+      var pen = false;
+      for (var j = 0; j < samples.length; j++) {
+        var s = samples[j];
+        if (!Number.isFinite(s.y) || Math.abs(s.y) > 1e6) { pen = false; continue; }
+        var sy = toY(s.y);
+        if (!pen) { ctx.moveTo(j, sy); pen = true; } else ctx.lineTo(j, sy);
+      }
+      ctx.stroke();
+
+      var integ = simpson(f, a, b, 1e-7, 12);
+      var hh = 1e-4;
+      var df1 = (-f(x0 + 2 * hh) + 8 * f(x0 + hh) - 8 * f(x0 - hh) + f(x0 - 2 * hh)) / (12 * hh);
+      var df2 = (-f(x0 + 2 * hh) + 16 * f(x0 + hh) - 30 * f(x0) + 16 * f(x0 - hh) - f(x0 - 2 * hh)) / (12 * hh * hh);
+      var roots = findRoots(f, a, b);
+
+      ctx.fillStyle = '#E63946';
+      roots.forEach(function (r) { ctx.beginPath(); ctx.arc(toX(r), toY(0), 4.5, 0, Math.PI * 2); ctx.fill(); });
+
+      $('fnStats').innerHTML =
+        '<div class="stat-card"><span>定积分 ∫[' + a + ', ' + b + '] f(x)dx</span><b>' + fmtNum(integ) + '</b></div>' +
+        '<div class="stat-card"><span>f(' + x0 + ') / f\'(' + x0 + ') / f\'\'(' + x0 + ')</span><b>' + fmtNum(f(x0)) + ' / ' + fmtNum(df1) + ' / ' + fmtNum(df2) + '</b></div>' +
+        '<div class="stat-card"><span>区间实根（' + roots.length + ' 个）</span><b>' + (roots.length ? roots.map(function (r) { return Number(r.toFixed(5)); }).join(', ') : '无实根') + '</b></div>';
+    }
+    $('fnRunBtn').addEventListener('click', drawPlot);
+    $('fnZoomIn').addEventListener('click', function () {
+      var a = Number($('fnA').value), b = Number($('fnB').value), c = (a + b) / 2, hw = (b - a) * 0.35;
+      $('fnA').value = Number((c - hw).toFixed(4)); $('fnB').value = Number((c + hw).toFixed(4)); drawPlot();
+    });
+    $('fnZoomOut').addEventListener('click', function () {
+      var a = Number($('fnA').value), b = Number($('fnB').value), c = (a + b) / 2, hw = (b - a) * 0.75;
+      $('fnA').value = Number((c - hw).toFixed(4)); $('fnB').value = Number((c + hw).toFixed(4)); drawPlot();
+    });
+    $('fnCanvas').addEventListener('pointermove', function (e) {
+      if (!plotState.f) return;
+      var rect = e.target.getBoundingClientRect();
+      var x = plotState.a + ((e.clientX - rect.left) / rect.width) * (plotState.b - plotState.a);
+      $('fnHover').textContent = 'x = ' + x.toFixed(4) + ', f(x) = ' + fmtNum(plotState.f(x));
+    });
+
+    // ================ 4. Lab Uncertainty & Linear Regression ================
+    var lastLabStr = '', lastRegStr = '';
+    function calcLab() {
+      var vals = $('labData').value.trim().split(/[\s,;\t]+/).filter(Boolean).map(Number).filter(Number.isFinite);
+      if (vals.length < 2) { toast('至少输入 2 个有效数值'); return; }
+      var n = vals.length;
+      var mean = vals.reduce(function (s, v) { return s + v; }, 0) / n;
+      var ss = vals.reduce(function (s, v) { return s + (v - mean) * (v - mean); }, 0);
+      var sSample = Math.sqrt(ss / (n - 1));
+      var uA = sSample / Math.sqrt(n);
+      var ins = Math.abs(Number($('labIns').value) || 0);
+      var uB = ins / Math.sqrt(3);
+      var uC = Math.sqrt(uA * uA + uB * uB);
+      var rel = mean !== 0 ? (uC / Math.abs(mean) * 100) : 0;
+      var sorted = vals.slice().sort(function (a, b) { return a - b; });
+      var med = n % 2 ? sorted[(n - 1) / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
+      lastLabStr = mean.toPrecision(6) + ' ± ' + uC.toPrecision(3) + '（相对不确定度 ' + rel.toFixed(3) + '%）';
+      $('labStats').innerHTML =
+        '<div class="stat-card"><span>样本数 n / 均值 x̄</span><b>' + n + ' / ' + fmtNum(mean) + '</b></div>' +
+        '<div class="stat-card"><span>样本标准差 s / 中位数</span><b>' + fmtNum(sSample) + ' / ' + fmtNum(med) + '</b></div>' +
+        '<div class="stat-card"><span>A 类不确定度 u_A</span><b>' + fmtNum(uA) + '</b></div>' +
+        '<div class="stat-card"><span>B 类不确定度 u_B</span><b>' + fmtNum(uB) + '</b></div>' +
+        '<div class="stat-card"><span>合成不确定度 u_c</span><b>' + fmtNum(uC) + '</b></div>' +
+        '<div class="stat-card"><span>相对不确定度 E</span><b>' + rel.toFixed(3) + '%</b></div>';
+    }
+    $('labCalcBtn').addEventListener('click', calcLab);
+    $('labCopyBtn').addEventListener('click', function () { if (lastLabStr) copy(lastLabStr, '已复制不确定度结果'); });
+
+    function drawReg() {
+      var pts = $('regData').value.trim().split(/\n+/).map(function (line) {
+        var p = line.trim().split(/[\s,;\t]+/).filter(Boolean).map(Number);
+        return p.length >= 2 && Number.isFinite(p[0]) && Number.isFinite(p[1]) ? { x: p[0], y: p[1] } : null;
+      }).filter(Boolean);
+      if (pts.length < 2) return;
+      var n = pts.length;
+      var mx = pts.reduce(function (s, p) { return s + p.x; }, 0) / n;
+      var my = pts.reduce(function (s, p) { return s + p.y; }, 0) / n;
+      var sxx = 0, syy = 0, sxy = 0;
+      pts.forEach(function (p) { sxx += (p.x - mx) ** 2; syy += (p.y - my) ** 2; sxy += (p.x - mx) * (p.y - my); });
+      var k = sxy / sxx, b = my - k * mx;
+      var r = sxy / Math.sqrt(sxx * syy), r2 = r * r;
+      var rss = pts.reduce(function (s, p) { return s + (p.y - (k * p.x + b)) ** 2; }, 0);
+      var sy = n > 2 ? Math.sqrt(rss / (n - 2)) : 0;
+      var uk = n > 2 ? sy / Math.sqrt(sxx) : 0;
+      var ub = n > 2 ? sy * Math.sqrt(1 / n + mx * mx / sxx) : 0;
+      lastRegStr = 'y = ' + fmtNum(k) + 'x ' + (b >= 0 ? '+ ' : '- ') + fmtNum(Math.abs(b)) + ' (r = ' + r.toFixed(6) + ', R² = ' + r2.toFixed(6) + ')';
+      $('regStats').innerHTML =
+        '<div class="stat-card"><span>斜率 k ± u_k</span><b>' + fmtNum(k) + ' ± ' + fmtNum(uk) + '</b></div>' +
+        '<div class="stat-card"><span>截距 b ± u_b</span><b>' + fmtNum(b) + ' ± ' + fmtNum(ub) + '</b></div>' +
+        '<div class="stat-card"><span>相关系数 r / R²</span><b>' + r.toFixed(6) + ' / ' + r2.toFixed(6) + '</b></div>';
+
+      var canvas = $('regCanvas');
+      if (!canvas || !canvas.offsetWidth) return;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var w = canvas.offsetWidth, h = canvas.offsetHeight;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      var ctx = canvas.getContext('2d'); ctx.scale(dpr, dpr);
+      var isDark = document.documentElement.dataset.theme === 'dark';
+      ctx.fillStyle = isDark ? '#17171A' : '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+
+      var xs = pts.map(function (p) { return p.x; }), ys = pts.map(function (p) { return p.y; });
+      var xmin = Math.min.apply(null, xs), xmax = Math.max.apply(null, xs);
+      var ymin = Math.min.apply(null, ys), ymax = Math.max.apply(null, ys);
+      var xp = (xmax - xmin || 1) * 0.12, yp = (ymax - ymin || 1) * 0.15;
+      xmin -= xp; xmax += xp; ymin -= yp; ymax += yp;
+      var toX = function (x) { return (x - xmin) / (xmax - xmin) * (w - 36) + 22; };
+      var toY = function (y) { return h - 22 - (y - ymin) / (ymax - ymin) * (h - 36); };
+
+      ctx.strokeStyle = '#7ED321'; ctx.lineWidth = 2.2; ctx.beginPath();
+      ctx.moveTo(toX(xmin), toY(k * xmin + b)); ctx.lineTo(toX(xmax), toY(k * xmax + b)); ctx.stroke();
+      ctx.fillStyle = '#165DFF';
+      pts.forEach(function (p) { ctx.beginPath(); ctx.arc(toX(p.x), toY(p.y), 4.5, 0, Math.PI * 2); ctx.fill(); });
+    }
+    $('regRunBtn').addEventListener('click', drawReg);
+    $('regCopyBtn').addEventListener('click', function () { if (lastRegStr) copy(lastRegStr, '已复制拟合方程'); });
+
+    calcLab();
+    window.PYXCN_CALC_API = { evalMath: evalMath, matDet: matDet, matInv: matInv, rref: rref, simpson: simpson, findRoots: findRoots };
+  })();
+  </script>
+  <script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); }); }</script>
+  <script src="/cmdk.js?v=20261227g" defer></script>
+</body>
+</html>

@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="pyxcn 交互式 118 元素周期表与化学式摩尔质量计算器：完整 IUPAC 相对原子质量、电负性、电子排布、分类筛选及支持括号与结晶水的摩尔质量/质量分数计算。" />
+  <link rel="canonical" href="https://pyxcn.dpdns.org/periodic/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="pyxcn" />
+  <meta property="og:title" content="元素周期表 & 摩尔质量计算器 — pyxcn" />
+  <meta property="og:description" content="118 种完整化学元素交互式周期表 + 支持括号与结晶水（如 CuSO4·5H2O）的摩尔质量与元素质量分数计算器。" />
+  <meta property="og:url" content="https://pyxcn.dpdns.org/periodic/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="theme-color" content="#FFFFFF" id="themeColorMeta" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23FF9A2E' stroke='%231D2129' stroke-width='3'/%3E%3Cline x1='15' y1='15' x2='49' y2='49' stroke='%231D2129' stroke-width='3'/%3E%3Cpath d='M32 32 L54 18 A26 26 0 0 1 56 38 Z' fill='%237ED321' opacity='0.88'/%3E%3C/svg%3E" />
+  <title>元素周期表 & 摩尔质量计算器 — pyxcn</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('pyxcn_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+        var meta = document.getElementById('themeColorMeta');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#232326' : '#FFFFFF');
+      } catch (e) { document.documentElement.dataset.theme = 'light'; }
+    })();
+  </script>
+  <style>
+    :root {
+      --theme-color: #7ED321;
+      --theme-dark: #5da611;
+      --theme-soft: rgba(126, 211, 33, 0.14);
+      --bg-canvas: #F7F8FA;
+      --bg-card: #FFFFFF;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-subtle: #F2F3F5;
+      --border-color: #EDF0F5;
+      --border-strong: #DCE1EA;
+      --text-1: #1D2129;
+      --text-2: #4E5969;
+      --text-3: #86909C;
+      --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.035);
+      --radius: 12px;
+      --ease: 0.16s ease;
+      color-scheme: light;
+    }
+    [data-theme="dark"] {
+      --bg-canvas: #17171A;
+      --bg-card: #232326;
+      --bg-header: rgba(35, 35, 38, 0.94);
+      --bg-subtle: #2E2E32;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-1: rgba(255, 255, 255, 0.92);
+      --text-2: rgba(255, 255, 255, 0.72);
+      --text-3: rgba(255, 255, 255, 0.5);
+      --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.28);
+      color-scheme: dark;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { overflow-x: clip; max-width: 100%; }
+    body {
+      font-family: "MiSans", Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg-canvas); color: var(--text-1); font-size: 14px; line-height: 1.55;
+      min-height: 100dvh; display: flex; flex-direction: column;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    svg { display: block; }
+
+    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+    .gh-header {
+      position: sticky; top: 0; z-index: 40; height: 56px;
+      background: var(--bg-header); border-bottom: 1px solid var(--border-color);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    }
+    .header-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .header-left { display: flex; align-items: center; gap: 16px; }
+    .gh-logo { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; }
+    .top-nav { display: flex; align-items: center; gap: 4px; }
+    .top-nav a { padding: 6px 10px; border-radius: 7px; font-size: 13px; font-weight: 500; color: var(--text-2); }
+    .top-nav a:hover { background: var(--bg-subtle); color: var(--text-1); }
+    .top-nav a.is-active { background: var(--theme-soft); color: var(--theme-dark); font-weight: 700; }
+    [data-theme="dark"] .top-nav a.is-active { color: var(--theme-color); }
+    .icon-action { width: 36px; height: 36px; border-radius: 50%; border: none; background: transparent; color: var(--text-2); display: grid; place-items: center; }
+    .icon-action:hover { background: var(--bg-subtle); }
+    .sun-btn .icon-moon { display: none; }
+    [data-theme="dark"] .sun-btn .icon-sun { display: none; }
+    [data-theme="dark"] .sun-btn .icon-moon { display: block; }
+
+    .page-main { flex: 1; padding: 18px 0 56px; }
+    .breadcrumb { font-size: 12.5px; color: var(--text-3); margin-bottom: 10px; }
+    .hero-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+    .hero-title { font-size: 22px; font-weight: 800; }
+    .hero-sub { font-size: 12.5px; color: var(--text-3); }
+
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow-card); margin-bottom: 14px;
+    }
+    .row-flex { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .inp {
+      flex: 1; min-width: 180px; height: 38px; padding: 0 12px; border-radius: 8px;
+      border: 1.5px solid var(--border-strong); background: var(--bg-canvas); color: var(--text-1); outline: none;
+    }
+    .inp:focus { border-color: var(--theme-color); }
+    .btn {
+      height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background: var(--bg-subtle); color: var(--text-1); font-size: 13px; font-weight: 600;
+    }
+    .btn.primary { background: var(--theme-color); border-color: var(--theme-color); color: #fff; }
+    .btn.primary:hover { background: var(--theme-dark); }
+
+    .molar-res { margin-top: 12px; display: none; }
+    .molar-res.show { display: block; }
+    .molar-total { font-size: 20px; font-weight: 800; margin-bottom: 8px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .comp-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+    .comp-item {
+      padding: 8px 10px; border-radius: 8px; background: var(--bg-subtle); border: 1px solid var(--border-color); font-size: 12.5px;
+    }
+    .comp-bar { height: 5px; border-radius: 99px; background: var(--border-strong); margin-top: 5px; overflow: hidden; }
+    .comp-bar > i { display: block; height: 100%; background: var(--theme-color); }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .leg-btn {
+      padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-strong);
+      background: var(--bg-subtle); font-size: 12px; font-weight: 600; color: var(--text-2);
+    }
+    .leg-btn.active { border-color: var(--theme-color); background: var(--theme-soft); color: var(--text-1); }
+
+    .pt-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 6px; }
+    .pt-grid {
+      display: grid; grid-template-columns: repeat(18, minmax(52px, 1fr)); gap: 4px; min-width: 980px;
+    }
+    .el-cell {
+      position: relative; display: flex; flex-direction: column; justify-content: space-between;
+      padding: 5px 4px; border-radius: 7px; border: 1px solid var(--border-color);
+      background: var(--bg-subtle); text-align: center; min-height: 62px; transition: transform var(--ease), opacity var(--ease);
+    }
+    .el-cell:hover { transform: scale(1.06); z-index: 3; border-color: var(--theme-color); }
+    .el-cell.dim { opacity: 0.22; }
+    .el-cell.sel { outline: 2.5px solid var(--theme-color); z-index: 4; }
+    .el-z { font-size: 9.5px; color: var(--text-3); text-align: left; line-height: 1; }
+    .el-sym { font-size: 16px; font-weight: 800; line-height: 1.15; }
+    .el-zh { font-size: 10.5px; color: var(--text-2); line-height: 1.1; }
+    .el-mass { font-size: 9px; color: var(--text-3); line-height: 1; }
+
+    .c-alkali { background: rgba(239, 68, 68, 0.13); border-color: rgba(239, 68, 68, 0.35); }
+    .c-alkaline { background: rgba(249, 115, 22, 0.13); border-color: rgba(249, 115, 22, 0.35); }
+    .c-trans { background: rgba(234, 179, 8, 0.13); border-color: rgba(234, 179, 8, 0.35); }
+    .c-post { background: rgba(34, 197, 94, 0.13); border-color: rgba(34, 197, 94, 0.35); }
+    .c-metalloid { background: rgba(20, 184, 166, 0.14); border-color: rgba(20, 184, 166, 0.35); }
+    .c-nonmetal { background: rgba(59, 130, 246, 0.13); border-color: rgba(59, 130, 246, 0.35); }
+    .c-halogen { background: rgba(139, 92, 246, 0.13); border-color: rgba(139, 92, 246, 0.35); }
+    .c-noble { background: rgba(236, 72, 153, 0.13); border-color: rgba(236, 72, 153, 0.35); }
+    .c-lanth { background: rgba(6, 182, 212, 0.13); border-color: rgba(6, 182, 212, 0.35); }
+    .c-act { background: rgba(168, 85, 247, 0.13); border-color: rgba(168, 85, 247, 0.35); }
+
+    .detail-box { display: grid; grid-template-columns: 110px 1fr; gap: 16px; align-items: center; }
+    .detail-tile {
+      width: 110px; height: 110px; border-radius: 14px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; border: 2px solid var(--border-strong);
+    }
+    .detail-tile .z { font-size: 13px; color: var(--text-3); }
+    .detail-tile .sym { font-size: 38px; font-weight: 900; line-height: 1.05; }
+    .detail-tile .zh { font-size: 14px; font-weight: 700; }
+    .detail-props { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; }
+    .prop { padding: 8px 10px; border-radius: 8px; background: var(--bg-subtle); font-size: 12.5px; }
+    .prop span { display: block; font-size: 11px; color: var(--text-3); }
+    .prop b { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); z-index: 90;
+      padding: 8px 16px; border-radius: 999px; background: #1D2129; color: #fff;
+      font-size: 13px; font-weight: 600; opacity: 0; transform: translate(-50%, 10px);
+      pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.visible { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 720px) { .top-nav { display: none; } .detail-box { grid-template-columns: 1fr; justify-items: center; } }
+    @media (max-width: 640px) { .inp { font-size: 16px; } }
+  </style>
+  <link rel="stylesheet" href="/watch.css?v=20261227b" media="(max-width: 320px), (max-width: 480px) and (max-height: 480px)" />
+</head>
+<body>
+  <header class="gh-header">
+    <div class="container header-inner">
+      <div class="header-left">
+        <a class="gh-logo" href="/">
+          <svg viewBox="0 0 40 40" width="26" height="26" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="20" cy="20" r="18" fill="#FF9A2E" stroke="#1D2129" stroke-width="2"/>
+            <path d="M20 2 A18 18 0 0 1 38 20 L20 20 Z" fill="#7ED321" opacity="0.9"/>
+            <line x1="7" y1="7" x2="33" y2="33" stroke="#1D2129" stroke-width="2"/>
+            <circle cx="20" cy="20" r="18" fill="none" stroke="#1D2129" stroke-width="2"/>
+          </svg>
+          <span>pyxcn</span>
+        </a>
+        <nav class="top-nav" aria-label="主导航">
+          <a href="/">首页</a>
+          <a href="/periodic/" class="is-active">元素周期表</a>
+          <a href="/calc/">理工计算</a>
+          <a href="/tools/">百宝箱</a>
+        </nav>
+      </div>
+      <button type="button" class="icon-action sun-btn" id="themeBtn" aria-label="切换主题" title="切换主题">
+        <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="12" r="5"></circle>
+          <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="12" y1="2" x2="12" y2="5"></line><line x1="12" y1="19" x2="12" y2="22"></line>
+            <line x1="2" y1="12" x2="5" y2="12"></line><line x1="19" y1="12" x2="22" y2="12"></line>
+            <line x1="4.9" y1="4.9" x2="7.1" y2="7.1"></line><line x1="16.9" y1="16.9" x2="19.1" y2="19.1"></line>
+            <line x1="4.9" y1="19.1" x2="7.1" y2="16.9"></line><line x1="16.9" y1="7.1" x2="19.1" y2="4.9"></line>
+          </g>
+        </svg>
+        <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      <div class="breadcrumb"><a href="/">首页</a> / <span>元素周期表 & 摩尔质量计算器</span></div>
+      <div class="hero-head">
+        <h1 class="hero-title">交互式元素周期表 & 摩尔质量计算器</h1>
+        <span class="hero-sub">118 种完整元素 · 材料/化学专业课速查</span>
+      </div>
+
+      <section class="card">
+        <div class="row-flex">
+          <input id="formulaIn" class="inp" placeholder="输入化学式（如 Fe2O3、Al2(SO4)3、CuSO4·5H2O、KAl(SO4)2·12H2O）" value="CuSO4·5H2O" autocomplete="off" />
+          <button type="button" class="btn primary" id="formulaCalcBtn">计算摩尔质量</button>
+          <button type="button" class="btn" id="formulaCopyBtn">复制结果</button>
+        </div>
+        <div class="molar-res" id="molarRes">
+          <div class="molar-total" id="molarTotal"></div>
+          <div class="comp-list" id="molarComp"></div>
+        </div>
+      </section>
+
+      <section class="card" id="detailCard"></section>
+
+      <section class="card">
+        <div class="row-flex" style="margin-bottom:10px">
+          <input id="elSearch" class="inp" placeholder="搜索元素（原子序数 / 符号 / 中文 / 英文，如 26、Fe、铁、Iron）..." autocomplete="off" />
+        </div>
+        <div class="legend" id="catLegend"></div>
+        <div class="pt-scroll">
+          <div class="pt-grid" id="ptGrid"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    'use strict';
+    var $ = function (id) { return document.getElementById(id); };
+    var toastTimer = null;
+    function toast(msg) {
+      var el = $('toast'); el.textContent = msg; el.classList.add('visible');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.classList.remove('visible'); }, 2000);
+    }
+    async function copy(text, msg) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+        else { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }
+        toast(msg || '已复制');
+      } catch (e) { toast('复制失败'); }
+    }
+
+    $('themeBtn').addEventListener('click', function () {
+      var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem('pyxcn_theme', next); } catch (e) {}
+      var meta = $('themeColorMeta');
+      if (meta) meta.setAttribute('content', next === 'dark' ? '#232326' : '#FFFFFF');
+    });
+
+    var CATS = {
+      all: '全部 118', alkali: '碱金属', alkaline: '碱土金属', trans: '过渡金属',
+      post: '贫金属', metalloid: '类金属', nonmetal: '非金属', halogen: '卤素',
+      noble: '稀有气体', lanth: '镧系', act: '锕系'
+    };
+
+    var ELS = [
+      [1,'H','氢','Hydrogen',1.008,'nonmetal',1,1,2.20,'气态','1s¹'],
+      [2,'He','氦','Helium',4.0026,'noble',1,18,null,'气态','1s²'],
+      [3,'Li','锂','Lithium',6.94,'alkali',2,1,0.98,'固态','[He] 2s¹'],
+      [4,'Be','铍','Beryllium',9.0122,'alkaline',2,2,1.57,'固态','[He] 2s²'],
+      [5,'B','硼','Boron',10.81,'metalloid',2,13,2.04,'固态','[He] 2s² 2p¹'],
+      [6,'C','碳','Carbon',12.011,'nonmetal',2,14,2.55,'固态','[He] 2s² 2p²'],
+      [7,'N','氮','Nitrogen',14.007,'nonmetal',2,15,3.04,'气态','[He] 2s² 2p³'],
+      [8,'O','氧','Oxygen',15.999,'nonmetal',2,16,3.44,'气态','[He] 2s² 2p⁴'],
+      [9,'F','氟','Fluorine',18.998,'halogen',2,17,3.98,'气态','[He] 2s² 2p⁵'],
+      [10,'Ne','氖','Neon',20.180,'noble',2,18,null,'气态','[He] 2s² 2p⁶'],
+      [11,'Na','钠','Sodium',22.990,'alkali',3,1,0.93,'固态','[Ne] 3s¹'],
+      [12,'Mg','镁','Magnesium',24.305,'alkaline',3,2,1.31,'固态','[Ne] 3s²'],
+      [13,'Al','铝','Aluminium',26.982,'post',3,13,1.61,'固态','[Ne] 3s² 3p¹'],
+      [14,'Si','硅','Silicon',28.085,'metalloid',3,14,1.90,'固态','[Ne] 3s² 3p²'],
+      [15,'P','磷','Phosphorus',30.974,'nonmetal',3,15,2.19,'固态','[Ne] 3s² 3p³'],
+      [16,'S','硫','Sulfur',32.06,'nonmetal',3,16,2.58,'固态','[Ne] 3s² 3p⁴'],
+      [17,'Cl','氯','Chlorine',35.45,'halogen',3,17,3.16,'气态','[Ne] 3s² 3p⁵'],
+      [18,'Ar','氩','Argon',39.948,'noble',3,18,null,'气态','[Ne] 3s² 3p⁶'],
+      [19,'K','钾','Potassium',39.098,'alkali',4,1,0.82,'固态','[Ar] 4s¹'],
+      [20,'Ca','钙','Calcium',40.078,'alkaline',4,2,1.00,'固态','[Ar] 4s²'],
+      [21,'Sc','钪','Scandium',44.956,'trans',4,3,1.36,'固态','[Ar] 3d¹ 4s²'],
+      [22,'Ti','钛','Titanium',47.867,'trans',4,4,1.54,'固态','[Ar] 3d² 4s²'],
+      [23,'V','钒','Vanadium',50.942,'trans',4,5,1.63,'固态','[Ar] 3d³ 4s²'],
+      [24,'Cr','铬','Chromium',51.996,'trans',4,6,1.66,'固态','[Ar] 3d⁵ 4s¹'],
+      [25,'Mn','锰','Manganese',54.938,'trans',4,7,1.55,'固态','[Ar] 3d⁵ 4s²'],
+      [26,'Fe','铁','Iron',55.845,'trans',4,8,1.83,'固态','[Ar] 3d⁶ 4s²'],
+      [27,'Co','钴','Cobalt',58.933,'trans',4,9,1.88,'固态','[Ar] 3d⁷ 4s²'],
+      [28,'Ni','镍','Nickel',58.693,'trans',4,10,1.91,'固态','[Ar] 3d⁸ 4s²'],
+      [29,'Cu','铜','Copper',63.546,'trans',4,11,1.90,'固态','[Ar] 3d¹⁰ 4s¹'],
+      [30,'Zn','锌','Zinc',65.38,'trans',4,12,1.65,'固态','[Ar] 3d¹⁰ 4s²'],
+      [31,'Ga','镓','Gallium',69.723,'post',4,13,1.81,'固态','[Ar] 3d¹⁰ 4s² 4p¹'],
+      [32,'Ge','锗','Germanium',72.630,'metalloid',4,14,2.01,'固态','[Ar] 3d¹⁰ 4s² 4p²'],
+      [33,'As','砷','Arsenic',74.922,'metalloid',4,15,2.18,'固态','[Ar] 3d¹⁰ 4s² 4p³'],
+      [34,'Se','硒','Selenium',78.971,'nonmetal',4,16,2.55,'固态','[Ar] 3d¹⁰ 4s² 4p⁴'],
+      [35,'Br','溴','Bromine',79.904,'halogen',4,17,2.96,'液态','[Ar] 3d¹⁰ 4s² 4p⁵'],
+      [36,'Kr','氪','Krypton',83.798,'noble',4,18,3.00,'气态','[Ar] 3d¹⁰ 4s² 4p⁶'],
+      [37,'Rb','铷','Rubidium',85.468,'alkali',5,1,0.82,'固态','[Kr] 5s¹'],
+      [38,'Sr','锶','Strontium',87.62,'alkaline',5,2,0.95,'固态','[Kr] 5s²'],
+      [39,'Y','钇','Yttrium',88.906,'trans',5,3,1.22,'固态','[Kr] 4d¹ 5s²'],
+      [40,'Zr','锆','Zirconium',91.224,'trans',5,4,1.33,'固态','[Kr] 4d² 5s²'],
+      [41,'Nb','铌','Niobium',92.906,'trans',5,5,1.60,'固态','[Kr] 4d⁴ 5s¹'],
+      [42,'Mo','钼','Molybdenum',95.95,'trans',5,6,2.16,'固态','[Kr] 4d⁵ 5s¹'],
+      [43,'Tc','锝','Technetium',98,'trans',5,7,1.90,'固态','[Kr] 4d⁵ 5s²'],
+      [44,'Ru','钌','Ruthenium',101.07,'trans',5,8,2.20,'固态','[Kr] 4d⁷ 5s¹'],
+      [45,'Rh','铑','Rhodium',102.91,'trans',5,9,2.28,'固态','[Kr] 4d⁸ 5s¹'],
+      [46,'Pd','钯','Palladium',106.42,'trans',5,10,2.20,'固态','[Kr] 4d¹⁰'],
+      [47,'Ag','银','Silver',107.87,'trans',5,11,1.93,'固态','[Kr] 4d¹⁰ 5s¹'],
+      [48,'Cd','镉','Cadmium',112.41,'trans',5,12,1.69,'固态','[Kr] 4d¹⁰ 5s²'],
+      [49,'In','铟','Indium',114.82,'post',5,13,1.78,'固态','[Kr] 4d¹⁰ 5s² 5p¹'],
+      [50,'Sn','锡','Tin',118.71,'post',5,14,1.96,'固态','[Kr] 4d¹⁰ 5s² 5p²'],
+      [51,'Sb','锑','Antimony',121.76,'metalloid',5,15,2.05,'固态','[Kr] 4d¹⁰ 5s² 5p³'],
+      [52,'Te','碲','Tellurium',127.60,'metalloid',5,16,2.10,'固态','[Kr] 4d¹⁰ 5s² 5p⁴'],
+      [53,'I','碘','Iodine',126.90,'halogen',5,17,2.66,'固态','[Kr] 4d¹⁰ 5s² 5p⁵'],
+      [54,'Xe','氙','Xenon',131.29,'noble',5,18,2.60,'气态','[Kr] 4d¹⁰ 5s² 5p⁶'],
+      [55,'Cs','铯','Caesium',132.91,'alkali',6,1,0.79,'固态','[Xe] 6s¹'],
+      [56,'Ba','钡','Barium',137.33,'alkaline',6,2,0.89,'固态','[Xe] 6s²'],
+      [57,'La','镧','Lanthanum',138.91,'lanth',9,4,1.10,'固态','[Xe] 5d¹ 6s²'],
+      [58,'Ce','铈','Cerium',140.12,'lanth',9,5,1.12,'固态','[Xe] 4f¹ 5d¹ 6s²'],
+      [59,'Pr','镨','Praseodymium',140.91,'lanth',9,6,1.13,'固态','[Xe] 4f³ 6s²'],
+      [60,'Nd','钕','Neodymium',144.24,'lanth',9,7,1.14,'固态','[Xe] 4f⁴ 6s²'],
+      [61,'Pm','钷','Promethium',145,'lanth',9,8,1.13,'固态','[Xe] 4f⁵ 6s²'],
+      [62,'Sm','钐','Samarium',150.36,'lanth',9,9,1.17,'固态','[Xe] 4f⁶ 6s²'],
+      [63,'Eu','铕','Europium',151.96,'lanth',9,10,1.20,'固态','[Xe] 4f⁷ 6s²'],
+      [64,'Gd','钆','Gadolinium',157.25,'lanth',9,11,1.20,'固态','[Xe] 4f⁷ 5d¹ 6s²'],
+      [65,'Tb','铽','Terbium',158.93,'lanth',9,12,1.20,'固态','[Xe] 4f⁹ 6s²'],
+      [66,'Dy','镝','Dysprosium',162.50,'lanth',9,13,1.22,'固态','[Xe] 4f¹⁰ 6s²'],
+      [67,'Ho','钬','Holmium',164.93,'lanth',9,14,1.23,'固态','[Xe] 4f¹¹ 6s²'],
+      [68,'Er','铒','Erbium',167.26,'lanth',9,15,1.24,'固态','[Xe] 4f¹² 6s²'],
+      [69,'Tm','铥','Thulium',168.93,'lanth',9,16,1.25,'固态','[Xe] 4f¹³ 6s²'],
+      [70,'Yb','镱','Ytterbium',173.05,'lanth',9,17,1.10,'固态','[Xe] 4f¹⁴ 6s²'],
+      [71,'Lu','镥','Lutetium',174.97,'lanth',9,18,1.27,'固态','[Xe] 4f¹⁴ 5d¹ 6s²'],
+      [72,'Hf','铪','Hafnium',178.49,'trans',6,4,1.30,'固态','[Xe] 4f¹⁴ 5d² 6s²'],
+      [73,'Ta','钽','Tantalum',180.95,'trans',6,5,1.50,'固态','[Xe] 4f¹⁴ 5d³ 6s²'],
+      [74,'W','钨','Tungsten',183.84,'trans',6,6,2.36,'固态','[Xe] 4f¹⁴ 5d⁴ 6s²'],
+      [75,'Re','铼','Rhenium',186.21,'trans',6,7,1.90,'固态','[Xe] 4f¹⁴ 5d⁵ 6s²'],
+      [76,'Os','锇','Osmium',190.23,'trans',6,8,2.20,'固态','[Xe] 4f¹⁴ 5d⁶ 6s²'],
+      [77,'Ir','铱','Iridium',192.22,'trans',6,9,2.20,'固态','[Xe] 4f¹⁴ 5d⁷ 6s²'],
+      [78,'Pt','铂','Platinum',195.08,'trans',6,10,2.28,'固态','[Xe] 4f¹⁴ 5d⁹ 6s¹'],
+      [79,'Au','金','Gold',196.97,'trans',6,11,2.54,'固态','[Xe] 4f¹⁴ 5d¹⁰ 6s¹'],
+      [80,'Hg','汞','Mercury',200.59,'trans',6,12,2.00,'液态','[Xe] 4f¹⁴ 5d¹⁰ 6s²'],
+      [81,'Tl','铊','Thallium',204.38,'post',6,13,1.62,'固态','[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p¹'],
+      [82,'Pb','铅','Lead',207.2,'post',6,14,2.33,'固态','[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p²'],
+      [83,'Bi','铋','Bismuth',208.98,'post',6,15,2.02,'固态','[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p³'],
+      [84,'Po','钋','Polonium',209,'post',6,16,2.00,'固态','[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁴'],
+      [85,'At','砹','Astatine',210,'halogen',6,17,2.20,'固态','[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁵'],
+      [86,'Rn','氡','Radon',222,'noble',6,18,2.20,'气态','[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁶'],
+      [87,'Fr','钫','Francium',223,'alkali',7,1,0.70,'固态','[Rn] 7s¹'],
+      [88,'Ra','镭','Radium',226,'alkaline',7,2,0.90,'固态','[Rn] 7s²'],
+      [89,'Ac','锕','Actinium',227,'act',10,4,1.10,'固态','[Rn] 6d¹ 7s²'],
+      [90,'Th','钍','Thorium',232.04,'act',10,5,1.30,'固态','[Rn] 6d² 7s²'],
+      [91,'Pa','镤','Protactinium',231.04,'act',10,6,1.50,'固态','[Rn] 5f² 6d¹ 7s²'],
+      [92,'U','铀','Uranium',238.03,'act',10,7,1.38,'固态','[Rn] 5f³ 6d¹ 7s²'],
+      [93,'Np','镎','Neptunium',237,'act',10,8,1.36,'固态','[Rn] 5f⁴ 6d¹ 7s²'],
+      [94,'Pu','钚','Plutonium',244,'act',10,9,1.28,'固态','[Rn] 5f⁶ 7s²'],
+      [95,'Am','镅','Americium',243,'act',10,10,1.30,'固态','[Rn] 5f⁷ 7s²'],
+      [96,'Cm','锔','Curium',247,'act',10,11,1.30,'固态','[Rn] 5f⁷ 6d¹ 7s²'],
+      [97,'Bk','锫','Berkelium',247,'act',10,12,1.30,'固态','[Rn] 5f⁹ 7s²'],
+      [98,'Cf','锎','Californium',251,'act',10,13,1.30,'固态','[Rn] 5f¹⁰ 7s²'],
+      [99,'Es','锿','Einsteinium',252,'act',10,14,1.30,'固态','[Rn] 5f¹¹ 7s²'],
+      [100,'Fm','镄','Fermium',257,'act',10,15,1.30,'固态','[Rn] 5f¹² 7s²'],
+      [101,'Md','钔','Mendelevium',258,'act',10,16,1.30,'固态','[Rn] 5f¹³ 7s²'],
+      [102,'No','锘','Nobelium',259,'act',10,17,1.30,'固态','[Rn] 5f¹⁴ 7s²'],
+      [103,'Lr','铹','Lawrencium',266,'act',10,18,1.30,'固态','[Rn] 5f¹⁴ 7s² 7p¹'],
+      [104,'Rf','𬬻','Rutherfordium',267,'trans',7,4,null,'未知','[Rn] 5f¹⁴ 6d² 7s²'],
+      [105,'Db','𬭊','Dubnium',268,'trans',7,5,null,'未知','[Rn] 5f¹⁴ 6d³ 7s²'],
+      [106,'Sg','𬭳','Seaborgium',269,'trans',7,6,null,'未知','[Rn] 5f¹⁴ 6d⁴ 7s²'],
+      [107,'Bh','𬭛','Bohrium',270,'trans',7,7,null,'未知','[Rn] 5f¹⁴ 6d⁵ 7s²'],
+      [108,'Hs','𬭶','Hassium',277,'trans',7,8,null,'未知','[Rn] 5f¹⁴ 6d⁶ 7s²'],
+      [109,'Mt','鿏','Meitnerium',278,'trans',7,9,null,'未知','[Rn] 5f¹⁴ 6d⁷ 7s²'],
+      [110,'Ds','𫟼','Darmstadtium',281,'trans',7,10,null,'未知','[Rn] 5f¹⁴ 6d⁸ 7s²'],
+      [111,'Rg','𬬭','Roentgenium',282,'trans',7,11,null,'未知','[Rn] 5f¹⁴ 6d⁹ 7s²'],
+      [112,'Cn','鿔','Copernicium',285,'trans',7,12,null,'未知','[Rn] 5f¹⁴ 6d¹⁰ 7s²'],
+      [113,'Nh','鿭','Nihonium',286,'post',7,13,null,'未知','[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p¹'],
+      [114,'Fl','𫓧','Flerovium',289,'post',7,14,null,'未知','[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p²'],
+      [115,'Mc','镆','Moscovium',290,'post',7,15,null,'未知','[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p³'],
+      [116,'Lv','𫟷','Livermorium',293,'post',7,16,null,'未知','[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁴'],
+      [117,'Ts','鿬','Tennessine',294,'halogen',7,17,null,'未知','[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁵'],
+      [118,'Og','鿫','Oganesson',294,'noble',7,18,null,'未知','[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁶']
+    ];
+
+    var bySym = {};
+    ELS.forEach(function (e) { bySym[e[1]] = e; });
+
+    function parseFormula(raw) {
+      var str = String(raw || '').replace(/\s+/g, '').replace(/[•*]/g, '·');
+      if (!str) throw new Error('请输入化学式');
+      var parts = str.split('·'), totals = {};
+      parts.forEach(function (part) {
+        if (!part) throw new Error('化学式格式错误');
+        var m = part.match(/^(\d+)(.*)$/);
+        var mult = m ? Number(m[1]) : 1;
+        var body = m ? m[2] : part;
+        var pos = 0;
+        function parseGroup() {
+          var map = {};
+          while (pos < body.length) {
+            var ch = body[pos];
+            if (ch === ')' || ch === ']') break;
+            if (ch === '(' || ch === '[') {
+              var close = ch === '(' ? ')' : ']'; pos++;
+              var sub = parseGroup();
+              if (body[pos] !== close) throw new Error('括号不匹配');
+              pos++;
+              var n = readNum();
+              Object.keys(sub).forEach(function (k) { map[k] = (map[k] || 0) + sub[k] * n; });
+            } else if (/[A-Z]/.test(ch)) {
+              var sym = ch; pos++;
+              while (pos < body.length && /[a-z]/.test(body[pos])) { sym += body[pos]; pos++; }
+              if (!bySym[sym]) throw new Error('未知元素符号：' + sym);
+              var cnt = readNum();
+              map[sym] = (map[sym] || 0) + cnt;
+            } else throw new Error('无效字符：' + ch);
+          }
+          return map;
+        }
+        function readNum() {
+          var s = pos; while (pos < body.length && /[0-9]/.test(body[pos])) pos++;
+          return pos > s ? Number(body.slice(s, pos)) : 1;
+        }
+        var res = parseGroup();
+        if (pos < body.length) throw new Error('多余括号或符号');
+        Object.keys(res).forEach(function (k) { totals[k] = (totals[k] || 0) + res[k] * mult; });
+      });
+      var mass = 0;
+      Object.keys(totals).forEach(function (k) { mass += bySym[k][4] * totals[k]; });
+      return { counts: totals, mass: mass };
+    }
+
+    var lastMolarCopy = '';
+    function calcFormula() {
+      try {
+        var fStr = $('formulaIn').value.trim();
+        var r = parseFormula(fStr);
+        $('molarRes').classList.add('show');
+        $('molarTotal').textContent = fStr + '  →  M = ' + r.mass.toFixed(3) + ' g/mol';
+        var keys = Object.keys(r.counts).sort(function (a, b) { return bySym[b][4] * r.counts[b] - bySym[a][4] * r.counts[a]; });
+        $('molarComp').innerHTML = keys.map(function (sym) {
+          var e = bySym[sym], cnt = r.counts[sym], subM = e[4] * cnt, pct = (subM / r.mass * 100);
+          return '<div class="comp-item"><b>' + sym + '（' + e[2] + '）× ' + cnt + '</b>' +
+            '<div>' + subM.toFixed(3) + ' g/mol · <b>' + pct.toFixed(2) + '%</b></div>' +
+            '<div class="comp-bar"><i style="width:' + pct.toFixed(1) + '%"></i></div></div>';
+        }).join('');
+        lastMolarCopy = fStr + ' 摩尔质量 = ' + r.mass.toFixed(3) + ' g/mol | ' + keys.map(function (sym) {
+          return sym + ': ' + (bySym[sym][4] * r.counts[sym] / r.mass * 100).toFixed(2) + '%';
+        }).join(', ');
+      } catch (err) {
+        $('molarRes').classList.add('show');
+        $('molarTotal').textContent = '解析失败：' + err.message;
+        $('molarComp').innerHTML = '';
+        lastMolarCopy = '';
+      }
+    }
+    $('formulaCalcBtn').addEventListener('click', calcFormula);
+    $('formulaIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') calcFormula(); });
+    $('formulaCopyBtn').addEventListener('click', function () { if (lastMolarCopy) copy(lastMolarCopy, '已复制摩尔质量与质量分数'); });
+
+    var activeCat = 'all';
+    function renderDetail(z) {
+      var e = ELS[z - 1];
+      $('detailCard').innerHTML =
+        '<div class="detail-box">' +
+          '<div class="detail-tile c-' + e[5] + '"><span class="z">' + e[0] + '</span><span class="sym">' + e[1] + '</span><span class="zh">' + e[2] + '</span></div>' +
+          '<div class="detail-props">' +
+            '<div class="prop"><span>中英文名称</span><b>' + e[2] + ' · ' + e[3] + '</b></div>' +
+            '<div class="prop"><span>相对原子质量</span><b>' + e[4] + ' g/mol</b></div>' +
+            '<div class="prop"><span>元素分类</span><b>' + (CATS[e[5]] || e[5]) + '</b></div>' +
+            '<div class="prop"><span>标准物态</span><b>' + e[9] + '</b></div>' +
+            '<div class="prop"><span>鲍林电负性</span><b>' + (e[8] != null ? e[8] : '—') + '</b></div>' +
+            '<div class="prop"><span>电子排布</span><b>' + e[10] + '</b></div>' +
+          '</div>' +
+        '</div>';
+      document.querySelectorAll('.el-cell').forEach(function (c) { c.classList.toggle('sel', Number(c.dataset.z) === z); });
+    }
+    function renderLegend() {
+      $('catLegend').innerHTML = Object.keys(CATS).map(function (k) {
+        return '<button type="button" class="leg-btn' + (activeCat === k ? ' active' : '') + '" data-cat="' + k + '">' + CATS[k] + '</button>';
+      }).join('');
+      $('catLegend').querySelectorAll('[data-cat]').forEach(function (b) {
+        b.addEventListener('click', function () { activeCat = b.dataset.cat; renderLegend(); applyFilter(); });
+      });
+    }
+    function renderGrid() {
+      var html = ELS.map(function (e) {
+        return '<button type="button" class="el-cell c-' + e[5] + '" data-z="' + e[0] + '" style="grid-row:' + e[6] + ';grid-column:' + e[7] + '">' +
+          '<span class="el-z">' + e[0] + '</span><span class="el-sym">' + e[1] + '</span><span class="el-zh">' + e[2] + '</span><span class="el-mass">' + e[4] + '</span></button>';
+      }).join('');
+      html += '<div class="el-cell c-lanth" style="grid-row:6;grid-column:3;cursor:default"><span class="el-z">57–71</span><span class="el-sym" style="font-size:12px">La–Lu</span><span class="el-zh">镧系</span></div>';
+      html += '<div class="el-cell c-act" style="grid-row:7;grid-column:3;cursor:default"><span class="el-z">89–103</span><span class="el-sym" style="font-size:12px">Ac–Lr</span><span class="el-zh">锕系</span></div>';
+      $('ptGrid').innerHTML = html;
+      $('ptGrid').querySelectorAll('[data-z]').forEach(function (c) {
+        c.addEventListener('click', function () { renderDetail(Number(c.dataset.z)); });
+      });
+    }
+    function applyFilter() {
+      var q = $('elSearch').value.trim().toLowerCase();
+      document.querySelectorAll('#ptGrid [data-z]').forEach(function (c) {
+        var e = ELS[Number(c.dataset.z) - 1];
+        var catOk = activeCat === 'all' || e[5] === activeCat;
+        var qOk = !q || String(e[0]) === q || e[1].toLowerCase().indexOf(q) !== -1 || e[2].indexOf(q) !== -1 || e[3].toLowerCase().indexOf(q) !== -1;
+        c.classList.toggle('dim', !(catOk && qOk));
+      });
+    }
+    $('elSearch').addEventListener('input', applyFilter);
+
+    renderLegend(); renderGrid(); renderDetail(26); calcFormula();
+    window.PYXCN_PERIODIC_API = { ELS: ELS, parseFormula: parseFormula };
+  })();
+  </script>
+  <script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); }); }</script>
+  <script src="/cmdk.js?v=20261227g" defer></script>
+</body>
+</html>

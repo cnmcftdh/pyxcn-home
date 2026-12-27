@@ -92,6 +92,6 @@
     try{var pid='zone-wows',vk='pyxcn_v_'+pid,last=parseInt(sessionStorage.getItem(vk)||'0',10);if(!last||Date.now()-last>5000){sessionStorage.setItem(vk,String(Date.now()));var p=JSON.stringify({id:pid,action:'view'});if(navigator.sendBeacon)navigator.sendBeacon('/api/stats',new Blob([p],{type:'text/plain'}));else fetch('/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},body:p,keepalive:true}).catch(function(){});}}catch(e){}
     if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
   </script>
-  <script src="/cmdk.js?v=20261227f" defer></script>
+  <script src="/cmdk.js?v=20261227g" defer></script>
 </body>
 </html>

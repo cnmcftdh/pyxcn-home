@@ -1,12 +1,14 @@
-const CACHE_NAME = 'pyxcn-v20261227f';
+const CACHE_NAME = 'pyxcn-v20261227g';
 const PRECACHE_URLS = [
   '/',
   '/styles.css?v=20261226r',
-  '/data.js?v=20261227f',
+  '/data.js?v=20261227g',
   '/app.js?v=20261226r',
-  '/cmdk.js?v=20261227f',
+  '/cmdk.js?v=20261227g',
   '/watch.css?v=20261227b',
   '/tools/',
+  '/calc/',
+  '/periodic/',
   // 考试已结束，暂不预缓存思政页面入口 '/public/politics/',
   '/sixiu.css?v=20261227d',
   '/sixiu-data.js?v=20261226y',
