@@ -1515,59 +1515,68 @@
       }
     }
 
-    // 3. Real 3D-extruded holographic islands from wows/data/maps.json
+    // 3. Multi-layer topographic 3D holographic islands from wows/data/maps.json
     if (layers.islands) {
       var polys = getMapPolys(d);
       if (polys.length) {
-        // Depth-sort islands back-to-front by centroid distance to camera
         var islandItems = polys.map(function(poly){
           var cx = 0, cz = 0;
           for (var k = 0; k < poly.length; k++) { cx += poly[k][0] * half; cz += poly[k][1] * half; }
           cx /= poly.length; cz /= poly.length;
           var cr = camera.raw(cx, 0, cz);
-          // Height hint based on vertex spread
           var span = 0;
           for (var m = 0; m < poly.length; m++) {
             var dd = Math.hypot(poly[m][0] * half - cx, poly[m][1] * half - cz);
             if (dd > span) span = dd;
           }
-          var ridgeH = Math.max(7, Math.min(24, span * 0.24));
+          var ridgeH = Math.max(8, Math.min(34, span * 0.34));
           return { poly: poly, cx: cx, cz: cz, depth: cr.cz, ridgeH: ridgeH };
         }).sort(function(a, b){ return b.depth - a.depth; });
+
+        var tiers = opt3D
+          ? [ { s: 1.0, h: 0.0 }, { s: 0.76, h: 0.38 }, { s: 0.48, h: 0.74 }, { s: 0.22, h: 1.0 } ]
+          : [ { s: 1.0, h: 0.0 } ];
 
         for (var ii = 0; ii < islandItems.length; ii++) {
           var item = islandItems[ii];
           var pl = item.poly;
-          var basePts = [], topPts = [];
-          for (var vi = 0; vi < pl.length; vi++) {
-            var wx = pl[vi][0] * half, wz = pl[vi][1] * half;
-            basePts.push([wx, 0, wz]);
-            if (opt3D) {
-              // Taper top slightly inward for crisp 3D island ridge feel
-              topPts.push([item.cx + (wx - item.cx) * 0.72, item.ridgeH, item.cz + (wz - item.cz) * 0.72]);
+          var rings = tiers.map(function(tr){
+            var arr = [];
+            for (var vi = 0; vi < pl.length; vi++) {
+              var wx = pl[vi][0] * half, wz = pl[vi][1] * half;
+              arr.push([item.cx + (wx - item.cx) * tr.s, item.ridgeH * tr.h, item.cz + (wz - item.cz) * tr.s]);
             }
-          }
-          // Waterline footprint
-          ctx.fillStyle = 'rgba(10, 44, 68, 0.72)';
-          fillClippedPoly(ctx, camera, basePts);
+            return arr;
+          });
+
+          // Waterline base footprint
+          ctx.fillStyle = 'rgba(8, 36, 58, 0.76)';
+          fillClippedPoly(ctx, camera, rings[0]);
+
           if (opt3D) {
-            // Extruded holographic teal walls
-            ctx.fillStyle = 'rgba(20, 118, 158, 0.36)';
-            for (var wi = 0; wi < pl.length; wi++) {
-              var wn = (wi + 1) % pl.length;
-              fillClippedPoly(ctx, camera, [basePts[wi], basePts[wn], topPts[wn], topPts[wi]]);
+            // Draw stepped contour bands bottom -> peak
+            for (var ti = 0; ti < rings.length - 1; ti++) {
+              var rLo = rings[ti], rHi = rings[ti + 1];
+              var bandA = 0.26 + ti * 0.09;
+              ctx.fillStyle = 'rgba(18, ' + (108 + ti * 26) + ', ' + (152 + ti * 28) + ', ' + bandA.toFixed(2) + ')';
+              for (var wi = 0; wi < pl.length; wi++) {
+                var wn = (wi + 1) % pl.length;
+                fillClippedPoly(ctx, camera, [rLo[wi], rLo[wn], rHi[wn], rHi[wi]]);
+              }
+              ctx.strokeStyle = 'rgba(72, 224, 255, ' + (0.44 + ti * 0.14).toFixed(2) + ')';
+              ctx.lineWidth = 0.9;
+              strokeClippedPoly(ctx, camera, rHi);
             }
-            // Top plateau
-            ctx.fillStyle = 'rgba(42, 168, 206, 0.34)';
-            fillClippedPoly(ctx, camera, topPts);
-            ctx.strokeStyle = 'rgba(110, 231, 255, 0.55)';
-            ctx.lineWidth = 1;
-            strokeClippedPoly(ctx, camera, topPts);
+            // Glowing peak ridge cap
+            var peak = rings[rings.length - 1];
+            ctx.fillStyle = 'rgba(64, 200, 238, 0.38)';
+            fillClippedPoly(ctx, camera, peak);
           }
-          // Glowing cyan coastline
-          ctx.strokeStyle = 'rgba(56, 218, 255, 0.78)';
+
+          // Glowing cyan coastline rim
+          ctx.strokeStyle = 'rgba(56, 218, 255, 0.85)';
           ctx.lineWidth = 1.25;
-          strokeClippedPoly(ctx, camera, basePts);
+          strokeClippedPoly(ctx, camera, rings[0]);
         }
       }
     }
@@ -1743,7 +1752,174 @@
       }
     }
 
-    // 8. Ships sorted back-to-front by camera cz
+    // ===== 3D Holographic Warship Mesh Builder & Renderer =====
+    function drawShip3D(ctx, camera, st, stype, scheme, isSel, screenScale){
+      var cosH = Math.cos(st.yaw), sinH = Math.sin(st.yaw);
+      function toW(lx, ly, lz){
+        return [st.x + lx * cosH + lz * sinH, ly, st.z - lx * sinH + lz * cosH];
+      }
+      var rgb = scheme === 'self' ? '226,232,240' : (scheme === 'ally' ? '34,197,94' : (scheme === 'enemy' ? '239,68,68' : '148,163,184'));
+      var rim = scheme === 'self' ? 'rgba(253,224,71,.9)' : (scheme === 'ally' ? 'rgba(74,222,128,.72)' : (scheme === 'enemy' ? 'rgba(252,165,165,.72)' : 'rgba(148,163,184,.48)'));
+      var hl = scheme === 'self' ? 'rgba(255,255,255,.85)' : rim;
+
+      var spec = stype === 'Battleship' ? { len: 24, wid: 4.2, h: 2.6 }
+        : stype === 'AirCarrier' ? { len: 25, wid: 4.4, h: 2.2 }
+        : stype === 'Cruiser' ? { len: 20, wid: 3.0, h: 2.1 }
+        : stype === 'Destroyer' ? { len: 13.5, wid: 1.9, h: 1.4 }
+        : stype === 'Submarine' ? { len: 12, wid: 1.7, h: 1.1 }
+        : { len: 16, wid: 3.2, h: 2.0 }; // Auxiliary
+
+      var L = spec.len, W = spec.wid, H = spec.h;
+      var bowTip = [0, H * 1.12, L * 0.56];
+      var bowBase = [0, 0, L * 0.52];
+      var outline = [
+        [0, L * 0.54],
+        [W * 0.62, L * 0.28],
+        [W, L * 0.04],
+        [W * 0.94, -L * 0.34],
+        [W * 0.72, -L * 0.48],
+        [-W * 0.72, -L * 0.48],
+        [-W * 0.94, -L * 0.34],
+        [-W, L * 0.04],
+        [-W * 0.62, L * 0.28],
+      ];
+
+      // Subtle glowing waterline outline beneath hull
+      var halo = outline.map(function(q){ return toW(q[0] * 1.15, 0.08, q[1] * 1.04); });
+      ctx.strokeStyle = isSel ? 'rgba(56,189,248,.92)' : ('rgba(' + rgb + ',.38)');
+      ctx.lineWidth = isSel ? 1.8 : 1;
+      strokeClippedPoly(ctx, camera, halo);
+
+      // Low-LOD flat hull for 2D mode or far zoomed-out view
+      if (!opt3D || screenScale < 0.28) {
+        var flat = outline.map(function(q){ return toW(q[0], 1.2, q[1]); });
+        ctx.fillStyle = 'rgba(' + rgb + ',.88)';
+        fillClippedPoly(ctx, camera, flat);
+        ctx.strokeStyle = isSel ? '#38bdf8' : '#07101d';
+        ctx.lineWidth = isSel ? 1.8 : 0.9;
+        strokeClippedPoly(ctx, camera, flat);
+        return;
+      }
+
+      // Build 3D faces with painter's depth sorting
+      var faces = [];
+      function pushFace(ptsLocal, shade, strokeCol){
+        var wPts = ptsLocal.map(function(pt){ return toW(pt[0], pt[1], pt[2]); });
+        var czSum = 0, vis = false;
+        for (var i = 0; i < wPts.length; i++) {
+          var cr = camera.raw(wPts[i][0], wPts[i][1], wPts[i][2]);
+          czSum += cr.cz;
+          if (cr.cz >= camera.near) vis = true;
+        }
+        if (!vis) return;
+        faces.push({ pts: wPts, depth: czSum / wPts.length, shade: shade, stroke: strokeCol || null });
+      }
+      function addBox(x0, y0, z0, x1, y1, z1, baseShade){
+        var s = baseShade || 0.36;
+        pushFace([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]], s + 0.16, hl); // top
+        pushFace([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], s + 0.08, rim); // front
+        pushFace([[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[x1,y0,z0]], s - 0.04, rim); // back
+        pushFace([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]], s + 0.02, rim); // stbd
+        pushFace([[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]], s - 0.06, rim); // port
+      }
+
+      // Main armored hull sides & deck
+      var n = outline.length;
+      var deckPts = [];
+      for (var i = 0; i < n; i++) {
+        var sheer = i === 0 ? H * 1.16 : ((i === 1 || i === n - 1) ? H * 1.06 : H);
+        deckPts.push([outline[i][0], sheer, outline[i][1]]);
+      }
+      for (var j = 0; j < n; j++) {
+        var jn = (j + 1) % n;
+        var b0 = [outline[j][0] * 0.92, 0.1, outline[j][1]];
+        var b1 = [outline[jn][0] * 0.92, 0.1, outline[jn][1]];
+        pushFace([b0, b1, deckPts[jn], deckPts[j]], j < 4 ? 0.30 : 0.24, rim);
+      }
+      pushFace(deckPts, 0.42, hl);
+
+      // Extra detail arrays for masts & gun barrels drawn after hull faces
+      var segs = [];
+      function addMast(lx, y0, y1, lz){ segs.push([toW(lx, y0, lz), toW(lx, y1, lz), hl, 1.3]); }
+      function addBarrel(lx, ly, lz0, lz1){ segs.push([toW(lx, ly, lz0), toW(lx, ly, lz1), hl, 1.15]); }
+
+      if (stype === 'Battleship') {
+        addBox(-W*0.58, H, -L*0.24, W*0.58, H+1.5, L*0.18, 0.34); // main citadel deckhouse
+        addBox(-W*0.42, H+1.5, -L*0.02, W*0.42, H+3.6, L*0.13, 0.38); // armored conning tower
+        addBox(-W*0.30, H+3.6, L*0.01, W*0.30, H+5.5, L*0.10, 0.42); // bridge / pagoda
+        addBox(-W*0.22, H+1.5, -L*0.14, W*0.22, H+4.2, -L*0.04, 0.32); // fore funnel
+        addBox(-W*0.20, H+1.5, -L*0.23, W*0.20, H+3.6, -L*0.16, 0.30); // aft funnel
+        addBox(-W*0.26, H, -L*0.30, W*0.26, H+2.2, -L*0.23, 0.34); // aft director
+        addMast(0, H+5.5, H+9.4, L*0.055); // main mast
+        segs.push([toW(-W*0.45, H+7.6, L*0.055), toW(W*0.45, H+7.6, L*0.055), hl, 0.9]);
+        addMast(0, H+2.2, H+5.6, -L*0.265); // aft mast
+        // Turrets A, B (superfiring bow) & X, Y (aft)
+        addBox(-W*0.34, H, L*0.26, W*0.34, H+1.0, L*0.34, 0.40); addBarrel(-0.4, H+0.6, L*0.34, L*0.46); addBarrel(0.4, H+0.6, L*0.34, L*0.46);
+        addBox(-W*0.32, H+0.9, L*0.17, W*0.32, H+1.9, L*0.25, 0.42); addBarrel(-0.4, H+1.5, L*0.25, L*0.37); addBarrel(0.4, H+1.5, L*0.25, L*0.37);
+        addBox(-W*0.32, H+0.9, -L*0.36, W*0.32, H+1.8, -L*0.29, 0.40); addBarrel(-0.4, H+1.4, -L*0.36, -L*0.47); addBarrel(0.4, H+1.4, -L*0.36, -L*0.47);
+        addBox(-W*0.30, H, -L*0.44, W*0.30, H+0.9, -L*0.37, 0.38); addBarrel(-0.35, H+0.55, -L*0.44, -L*0.54); addBarrel(0.35, H+0.55, -L*0.44, -L*0.54);
+      } else if (stype === 'Cruiser') {
+        addBox(-W*0.52, H, -L*0.20, W*0.52, H+1.2, L*0.15, 0.34);
+        addBox(-W*0.38, H+1.2, 0, W*0.38, H+3.4, L*0.12, 0.40); // bridge
+        addBox(-W*0.20, H+1.2, -L*0.09, W*0.20, H+3.4, -L*0.02, 0.32); // funnel 1
+        addBox(-W*0.18, H+1.2, -L*0.18, W*0.18, H+2.9, -L*0.12, 0.30); // funnel 2
+        addMast(0, H+3.4, H+7.2, L*0.06);
+        segs.push([toW(-W*0.48, H+5.5, L*0.06), toW(W*0.48, H+5.5, L*0.06), hl, 0.85]);
+        addMast(0, H+1.2, H+4.4, -L*0.21);
+        addBox(-W*0.32, H, L*0.24, W*0.32, H+0.85, L*0.32, 0.40); addBarrel(0, H+0.5, L*0.32, L*0.44);
+        addBox(-W*0.30, H, -L*0.36, W*0.30, H+0.85, -L*0.28, 0.40); addBarrel(0, H+0.5, -L*0.36, -L*0.47);
+      } else if (stype === 'Destroyer') {
+        addBox(-W*0.48, H, L*0.02, W*0.48, H+1.8, L*0.18, 0.40); // bridge
+        addBox(-W*0.26, H, -L*0.08, W*0.26, H+1.5, -L*0.01, 0.32); // funnel 1
+        addBox(-W*0.24, H, -L*0.20, W*0.24, H+1.2, -L*0.13, 0.30); // funnel 2
+        addBox(-W*0.35, H, -L*0.30, W*0.35, H+0.7, -L*0.23, 0.36); // torpedo mount
+        addMast(0, H+1.8, H+4.8, L*0.10);
+        addBox(-W*0.28, H, L*0.28, W*0.28, H+0.7, L*0.35, 0.42); addBarrel(0, H+0.45, L*0.35, L*0.46);
+      } else if (stype === 'AirCarrier') {
+        // Wide overhanging flat-top flight deck
+        addBox(-W*1.20, H, -L*0.46, W*1.20, H+0.9, L*0.48, 0.44);
+        // Runway centerline stripe
+        segs.push([toW(0, H+0.96, -L*0.43), toW(0, H+0.96, L*0.44), 'rgba(255,255,255,.65)', 1.0]);
+        // Starboard island superstructure
+        addBox(W*0.56, H+0.9, -L*0.06, W*1.12, H+4.6, L*0.18, 0.42);
+        addBox(W*0.64, H+4.6, L*0.02, W*1.04, H+5.8, L*0.12, 0.46);
+        addMast(W*0.84, H+5.8, H+8.4, L*0.06);
+      } else if (stype === 'Submarine') {
+        // Central sail / conning tower
+        addBox(-W*0.34, H, -L*0.08, W*0.34, H+2.2, L*0.12, 0.44);
+        addMast(0, H+2.2, H+4.0, L*0.04);
+      } else {
+        // Auxiliary / transport
+        addBox(-W*0.72, H, L*0.04, W*0.72, H+1.8, L*0.28, 0.36); // cargo hold 1
+        addBox(-W*0.72, H, -L*0.20, W*0.72, H+1.6, 0, 0.34); // cargo hold 2
+        addBox(-W*0.56, H, -L*0.38, W*0.56, H+3.2, -L*0.24, 0.42); // aft bridge house
+        addMast(0, H+1.8, H+5.2, L*0.16);
+        addMast(0, H+3.2, H+6.0, -L*0.31);
+      }
+
+      // Sort ship faces back-to-front by camera depth
+      faces.sort(function(a, b){ return b.depth - a.depth; });
+      for (var fi = 0; fi < faces.length; fi++) {
+        var fc = faces[fi];
+        ctx.fillStyle = 'rgba(' + rgb + ',' + Math.max(0.14, Math.min(0.86, fc.shade)).toFixed(2) + ')';
+        fillClippedPoly(ctx, camera, fc.pts);
+        if (fc.stroke) {
+          ctx.strokeStyle = fc.stroke;
+          ctx.lineWidth = isSel ? 1.15 : 0.72;
+          strokeClippedPoly(ctx, camera, fc.pts);
+        }
+      }
+
+      // Draw crisp masts, yardarms & gun barrels
+      for (var si = 0; si < segs.length; si++) {
+        var sg = segs[si];
+        ctx.strokeStyle = sg[2];
+        ctx.lineWidth = sg[3];
+        drawSeg3D(ctx, camera, sg[0][0], sg[0][1], sg[0][2], sg[1][0], sg[1][1], sg[1][2]);
+      }
+    }
+
+    // 8. Ships sorted back-to-front by camera cz (true 3D holographic warship meshes)
     hitBoxes = [];
     var shipDraws = [];
     d.entities.forEach(function(ent){
@@ -1760,34 +1936,51 @@
     shipDraws.forEach(function(sd){
       var ent = sd.ent, st = sd.st, p = sd.p;
       var meta = resolveShipMeta(ent.shipId);
-      var stype = meta ? meta.type : 'Battleship';
-      var len = stype === 'Battleship' ? 19 : (stype === 'AirCarrier' ? 21 : (stype === 'Destroyer' ? 11 : (stype === 'Submarine' ? 10 : 15)));
-      var wid = stype === 'Battleship' ? 5.2 : (stype === 'AirCarrier' ? 6.2 : (stype === 'Destroyer' ? 2.6 : (stype === 'Submarine' ? 2.4 : 3.8)));
-      var cosH = Math.cos(st.yaw), sinH = Math.sin(st.yaw);
-      function hullPt(lx, lz){
-        return [st.x + lx * cosH + lz * sinH, 1.8, st.z - lx * sinH + lz * cosH];
-      }
-      var poly = [
-        hullPt(0, len * 0.65),
-        hullPt(wid, len * 0.18),
-        hullPt(wid * 0.9, -len * 0.55),
-        hullPt(-wid * 0.9, -len * 0.55),
-        hullPt(-wid, len * 0.18),
-      ];
+      var stype = entityClassType(ent);
       var isSel = ent.eid === selectedEid;
-      var fillCol = ent.isPlayer ? '#facc15' : (ent.relation === 1 ? '#22c55e' : '#ef4444');
-      if (isSel) {
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(12, len * p.s * 0.9), 0, Math.PI * 2); ctx.stroke();
-      }
-      ctx.fillStyle = fillCol;
-      fillClippedPoly(ctx, camera, poly);
-      ctx.strokeStyle = '#07101d';
-      ctx.lineWidth = 1;
-      strokeClippedPoly(ctx, camera, poly);
+      var scheme = ent.isPlayer ? 'self' : (ent.relation === 1 ? 'ally' : 'enemy');
+      drawShip3D(ctx, camera, st, stype, scheme, isSel, p.s);
 
-      hitBoxes.push({ eid: ent.eid, x: p.x, y: p.y, r: Math.max(14, len * p.s * 0.9) });
+      // Selection halo ring around selected ship
+      var hitR = Math.max(14, (stype === 'Battleship' || stype === 'AirCarrier' ? 14 : 10) * p.s);
+      if (isSel) {
+        ctx.strokeStyle = 'rgba(56,189,248,.65)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(14, hitR * 1.15), 0, Math.PI * 2); ctx.stroke();
+      }
+      hitBoxes.push({ eid: ent.eid, x: p.x, y: p.y, r: Math.max(16, hitR * 1.2) });
+
+      // Floating live HP damage popup (e.g. -2,824)
+      if (ent.hpSamples && ent.hpSamples.length >= 2) {
+        for (var hi = ent.hpSamples.length - 1; hi >= 1; hi--) {
+          var ht = ent.hpSamples[hi][0];
+          if (ht > curT) continue;
+          var age = curT - ht;
+          if (age > 2.6) break;
+          var drop = ent.hpSamples[hi - 1][1] - ent.hpSamples[hi][1];
+          if (drop >= 300) {
+            var rise = age * 10;
+            var alpha = Math.max(0, 1 - age / 2.6);
+            var dmgTxt = '-' + Math.round(drop).toLocaleString();
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.font = '800 10.5px system-ui, sans-serif';
+            var dw = ctx.measureText(dmgTxt).width + 12;
+            var dxP = p.x + 18, dyP = p.y - 16 - rise;
+            ctx.fillStyle = 'rgba(15,23,42,.88)';
+            ctx.strokeStyle = 'rgba(248,113,113,.65)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(dxP, dyP - 8, dw, 16, 4) : ctx.rect(dxP, dyP - 8, dw, 16);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fca5a5';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(dmgTxt, dxP + dw * 0.5, dyP);
+            ctx.restore();
+            break;
+          }
+        }
+      }
 
       if (layers.labels) {
         var lblType = entityClassType(ent);
@@ -1801,7 +1994,7 @@
         var tw = Math.max(96, Math.max(ctx.measureText(lblName).width + 26, ctx.measureText(ent.name).width + 14, ctx.measureText(hpTxt).width + 16));
         var th = maxHpL ? 40 : 28;
         var lx = p.x - tw * 0.5;
-        var ly = p.y - th - 18;
+        var ly = p.y - th - Math.max(24, Math.min(68, 12 * p.s));
         // Anti-overlap nudge
         for (var oi = 0; oi < placedLabels.length; oi++) {
           var o = placedLabels[oi];
@@ -1814,9 +2007,9 @@
         ctx.strokeStyle = isSel ? 'rgba(56,189,248,.9)' : 'rgba(148,197,255,.35)';
         ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(p.x, p.y - 6); ctx.lineTo(p.x, ly + th); ctx.stroke();
-        // Glassmorphic WoWSP nameplate
+        // Glassmorphic nameplate
         ctx.fillStyle = isSel ? 'rgba(10,36,58,.94)' : 'rgba(9,18,30,.88)';
-        ctx.strokeStyle = isSel ? '#38bdf8' : (ent.isPlayer ? 'rgba(250,204,21,.75)' : (ent.relation === 1 ? 'rgba(34,197,94,.55)' : 'rgba(239,68,68,.55)'));
+        ctx.strokeStyle = isSel ? '#ffffff' : (ent.isPlayer ? 'rgba(250,204,21,.75)' : (ent.relation === 1 ? 'rgba(34,197,94,.55)' : 'rgba(239,68,68,.55)'));
         ctx.lineWidth = isSel ? 1.5 : 1;
         ctx.beginPath();
         ctx.roundRect ? ctx.roundRect(lx, ly, tw, th, 5) : ctx.rect(lx, ly, tw, th);
@@ -1826,7 +2019,7 @@
         ctx.fillStyle = '#e2e8f0';
         ctx.font = '600 9px system-ui, sans-serif';
         ctx.fillText(ent.name, lx + tw * 0.5, ly + 3);
-        // Exact WoWSP class icon + Tier + Ship name
+        // Exact class icon + Tier + Ship name
         var icVariant = ent.isPlayer ? 'self' : (ent.relation === 2 ? 'enemy' : 'ally');
         drawCanvasClassIcon(ctx, lblType, icVariant, lx + 6, ly + 15, 16, 9);
         ctx.textAlign = 'left';
@@ -2264,7 +2457,11 @@
   });
   $('camResetBtn').addEventListener('click', function(){ if (!active) return; var se = active.data.entities.find(function(e){return e.eid===selectedEid;}); focusCameraOnShip(se, active.data.bounds, true); draw(); });
   $('presetIsoBtn').addEventListener('click', function(){ opt3D = true; cam.pitch = 0.62; $('tog3d').classList.add('on'); $('tog3d').textContent = '3D'; setPresetBtn('presetIsoBtn'); draw(); });
-  $('presetLowBtn').addEventListener('click', function(){ opt3D = true; cam.pitch = 0.34; $('tog3d').classList.add('on'); $('tog3d').textContent = '3D'; setPresetBtn('presetLowBtn'); draw(); });
+  $('presetLowBtn').addEventListener('click', function(){
+    opt3D = true; cam.pitch = 0.16; cam.dist = 175;
+    if (active) { var se = active.data.entities.find(function(e){return e.eid===selectedEid;}); focusCameraOnShip(se, active.data.bounds, false); }
+    $('tog3d').classList.add('on'); $('tog3d').textContent = '3D'; setPresetBtn('presetLowBtn'); draw();
+  });
   $('presetTopBtn').addEventListener('click', function(){ opt3D = false; $('tog3d').classList.remove('on'); $('tog3d').textContent = '2D'; setPresetBtn('presetTopBtn'); draw(); });
   $('toggleListBtn').addEventListener('click', function(){ $('replayListCol').classList.toggle('collapsed'); setTimeout(draw, 200); });
   $('opTaskHead').addEventListener('click', function(){
@@ -2327,7 +2524,7 @@
     if (Math.hypot(dx, dy) > 4) drag.moved = true;
     if (drag.orbit) {
       cam.yaw = drag.yaw + dx * 0.007;
-      cam.pitch = Math.max(0.22, Math.min(1.45, drag.pitch + dy * 0.006));
+      cam.pitch = Math.max(0.09, Math.min(1.45, drag.pitch + dy * 0.006));
     } else {
       var c = buildCamera($('tacCanvas').clientWidth || 800, $('tacCanvas').clientHeight || 600);
       var panScale = cam.dist * 0.0014;
@@ -2349,7 +2546,7 @@
   });
   $('tacCanvas').addEventListener('wheel', function(e){
     e.preventDefault();
-    cam.dist = Math.max(180, Math.min(3600, cam.dist * (e.deltaY < 0 ? 0.88 : 1.13)));
+    cam.dist = Math.max(55, Math.min(3600, cam.dist * (e.deltaY < 0 ? 0.88 : 1.13)));
     draw();
   }, { passive: false });
 
@@ -2378,7 +2575,7 @@
   });
 
   // Expose camera test harness
-  window.PYXCN_REPLAY_CAM_TEST = { buildCamera: buildCamera, drawSeg3D: drawSeg3D, setCam: function(c){ cam = Object.assign(cam, c); }, set3D: function(v){ opt3D = v; } };
+  window.PYXCN_REPLAY_CAM_TEST = { buildCamera: buildCamera, drawSeg3D: drawSeg3D, draw: draw, loadDemoReplay: loadDemoReplay, setCam: function(c){ cam = Object.assign(cam, c); }, set3D: function(v){ opt3D = v; } };
 
   window.addEventListener('resize', draw);
   if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('/sw.js').catch(function(){}); }); }
