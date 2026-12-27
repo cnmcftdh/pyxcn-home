@@ -441,6 +441,7 @@
     mcqHideAns: false,
     mcqBrowsePage: 1,
     mcqAutoNext: true,
+    mcqSearch: '',
     localUpdatedAt: 0,
     syncCode: '',
     syncStatus: 'idle',
@@ -639,6 +640,29 @@
       state.view = 'practice';
     } else if (main === 'mcq') {
       state.view = 'mcq';
+      const chPart = parts.find((p) => p.startsWith('ch='));
+      const idPart = parts.find((p) => p.startsWith('id='));
+      if (chPart) {
+        const chNum = Number(chPart.slice(3));
+        if (Number.isInteger(chNum) && chNum >= -2 && chNum <= 6) {
+          state.mcqChapter = chNum;
+          state.mcqType = 'all';
+          state.mcqSearch = '';
+          state.mcqOrder = [];
+        }
+      }
+      if (idPart && MCQ) {
+        const mid = Number(idPart.slice(3));
+        if (Number.isInteger(mid) && mid >= 1 && mid <= MCQ.questions.length) {
+          state.mcqChapter = -1;
+          state.mcqType = 'all';
+          state.mcqSearch = '';
+          state.mcqMode = 'practice';
+          state.mcqOrder = MCQ.questions.map((q) => q.id);
+          const pos = state.mcqOrder.indexOf(mid);
+          if (pos >= 0) state.mcqIdx = pos;
+        }
+      }
     } else if (main.startsWith('q=')) {
       const n = Number(main.slice(2));
       if (n >= 1 && n <= DATA.questions.length) {
@@ -660,9 +684,19 @@
 
     const chaptersHtml = DATA.chapters.map((ch) => {
       const items = DATA.questions.filter((q) => q.chapterIndex === ch.id);
+      const chMcqs = MCQ ? MCQ.questions.filter((q) => q.chapterIndex === ch.id) : [];
+      const chMcqDone = chMcqs.filter((q) => state.mcqPicked[q.id]).length;
+      const isChMcqActive = state.view === 'mcq' && state.mcqChapter === ch.id;
       return `
-        <div class="toc-ch-title">${esc(ch.code)} · ${items.length} 题</div>
+        <div class="toc-ch-title">${esc(ch.code)} · 材料 ${items.length}${chMcqs.length ? ` / 选择 ${chMcqs.length}` : ''}</div>
         <ul class="toc-list">
+          ${chMcqs.length ? `
+            <li>
+              <button type="button" class="toc-item toc-mcq-item${isChMcqActive ? ' active' : ''}" data-go-mcq-ch="${ch.id}">
+                <span class="toc-dot toc-dot-mcq">选</span>
+                <span class="toc-item-label">本单元选择题（${chMcqDone}/${chMcqs.length} 题）</span>
+              </button>
+            </li>` : ''}
           ${items.map((q) => {
             const isActive = state.view === 'question' && state.qId === q.id;
             const isDone = state.mastered.has(q.id);
@@ -697,11 +731,28 @@
         <span>抽题多选练习</span>
         <span style="font-size:11px;opacity:0.75">多选</span>
       </button>
-      <button type="button" class="toc-special${state.view === 'mcq' ? ' active' : ''}" data-go-view="mcq">
-        <span>全单元客观题库（${MCQ ? MCQ.questions.length : 603} 题）</span>
-        <span style="font-size:11px;opacity:0.75">全题型</span>
+      <button type="button" class="toc-special${state.view === 'mcq' && state.mcqChapter === -1 ? ' active' : ''}" data-go-mcq-all>
+        <span>全单元选择题汇总（${MCQ ? MCQ.questions.length : 603} 题）</span>
+        <span style="font-size:11px;opacity:0.75">汇总</span>
       </button>
       ${chaptersHtml}`;
+  }
+
+  function jumpToMcqQuestion(mcqId, hl = '') {
+    const q = getMcqById(mcqId);
+    if (!q || !MCQ) return;
+    clearMcqAutoTimer();
+    state.mcqChapter = -1;
+    state.mcqType = 'all';
+    state.mcqSearch = '';
+    state.mcqMode = 'practice';
+    state.mcqShuffle = false;
+    state.mcqOrder = MCQ.questions.map((item) => item.id);
+    const pos = state.mcqOrder.indexOf(q.id);
+    state.mcqIdx = pos >= 0 ? pos : 0;
+    state.mcqMultiDraft = new Set();
+    saveMcqState(true);
+    navigate('mcq', state.qId, hl);
   }
 
   function bindTocEvents(container) {
@@ -710,6 +761,24 @@
     });
     container.querySelectorAll('[data-go-view]').forEach((btn) => {
       btn.addEventListener('click', () => navigate(btn.getAttribute('data-go-view')));
+    });
+    container.querySelectorAll('[data-go-mcq-all]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.mcqChapter = -1;
+        state.mcqType = 'all';
+        state.mcqSearch = '';
+        resetMcqSession(true, false);
+        navigate('mcq');
+      });
+    });
+    container.querySelectorAll('[data-go-mcq-ch]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.mcqChapter = Number(btn.getAttribute('data-go-mcq-ch'));
+        state.mcqType = 'all';
+        state.mcqSearch = '';
+        resetMcqSession(true, false);
+        navigate('mcq');
+      });
     });
   }
 
@@ -1153,23 +1222,59 @@
       return tokens.every((t) => hay.includes(t));
     });
 
-    countEl.textContent = `${matches.length} 题`;
+    const mcqMatches = MCQ
+      ? MCQ.questions.filter((item) => {
+          const ch = getMcqChapterObj(item.chapterIndex);
+          const opts = item.options.map((o) => `${o.label} ${o.text}`).join(' ');
+          const hay = `${ch.name} 第${item.id}题 ${item.type} ${item.topic} ${item.stem} ${opts} ${item.answer}`.toLowerCase();
+          return tokens.every((t) => hay.includes(t));
+        })
+      : [];
+
+    const totalHits = matches.length + mcqMatches.length;
+    countEl.textContent = `${totalHits} 题`;
     resEl.classList.add('visible');
 
-    if (!matches.length) {
+    if (!totalHits) {
       resEl.innerHTML = `<div style="font-size:12px;color:var(--text-3);padding:8px 4px">没有找到匹配 “${esc(state.query)}” 的题目或知识点。</div>`;
       return;
     }
 
-    resEl.innerHTML = matches.map((m) => `
-      <button type="button" class="sr-item" data-sr-q="${m.id}">
-        <span class="sr-title">第 ${m.id} 题 · ${highlightHtml(m.title, state.query)}</span>
-        <span class="sr-snippet">${highlightHtml(m.summaryPoint, state.query)}</span>
-      </button>`).join('');
+    const parts = [];
+    if (matches.length) {
+      parts.push(`<div class="sr-group-head">材料分析题（${matches.length}）</div>`);
+      parts.push(matches.map((m) => `
+        <button type="button" class="sr-item" data-sr-q="${m.id}">
+          <span class="sr-title">第 ${m.id} 题 · ${highlightHtml(m.title, state.query)}</span>
+          <span class="sr-snippet">${highlightHtml(m.summaryPoint, state.query)}</span>
+        </button>`).join(''));
+    }
+    if (mcqMatches.length) {
+      parts.push(`<div class="sr-group-head">选择题题库（${mcqMatches.length}）</div>`);
+      const shown = mcqMatches.slice(0, 40);
+      parts.push(shown.map((m) => {
+        const ch = getMcqChapterObj(m.chapterIndex);
+        return `
+          <button type="button" class="sr-item" data-sr-mcq="${m.id}">
+            <span class="sr-title">[${esc(m.type)} · ${esc(ch.code)}] 第 ${m.id} 题 · 答案 ${esc(m.answer)}</span>
+            <span class="sr-snippet">${highlightHtml(m.stem, state.query)}</span>
+          </button>`;
+      }).join(''));
+      if (mcqMatches.length > 40) {
+        parts.push(`<div style="font-size:11.5px;color:var(--text-3);padding:4px 6px">仅显示前 40 条，可输入更具体关键词缩小范围。</div>`);
+      }
+    }
+
+    resEl.innerHTML = parts.join('');
 
     resEl.querySelectorAll('[data-sr-q]').forEach((btn) => {
       btn.addEventListener('click', () => {
         navigate('question', Number(btn.getAttribute('data-sr-q')), state.query.trim());
+      });
+    });
+    resEl.querySelectorAll('[data-sr-mcq]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        jumpToMcqQuestion(Number(btn.getAttribute('data-sr-mcq')), state.query.trim());
       });
     });
   }
@@ -1735,9 +1840,19 @@
   }
 
   function getMcqFilteredQuestions() {
-    const base = getMcqBasePool();
-    if (!state.mcqType || state.mcqType === 'all') return base;
-    return base.filter((q) => q.type === state.mcqType);
+    let base = getMcqBasePool();
+    if (state.mcqType && state.mcqType !== 'all') {
+      base = base.filter((q) => q.type === state.mcqType);
+    }
+    const kw = (state.mcqSearch || '').trim().toLowerCase();
+    if (!kw) return base;
+    const tokens = kw.split(/\s+/).filter(Boolean);
+    return base.filter((q) => {
+      const ch = getMcqChapterObj(q.chapterIndex);
+      const opts = q.options.map((o) => `${o.label} ${o.text}`).join(' ');
+      const hay = `${ch.name} 第${q.id}题 ${q.type} ${q.topic} ${q.stem} ${opts} ${q.answer}`.toLowerCase();
+      return tokens.every((t) => hay.includes(t));
+    });
   }
 
   function resetMcqSession(keepMode = true, clearPickedCurrent = false) {
@@ -1985,6 +2100,10 @@
           </div>
         `}
       </div>
+      <div class="mcq-search-bar">
+        <input type="search" id="mcqInlineSearch" class="mcq-search-input" value="${esc(state.mcqSearch || '')}" placeholder="搜本范围选择题（题干 / 选项 / 考点 / 题号）..." autocomplete="off" />
+        ${state.mcqSearch ? '<button type="button" class="mini-btn" id="mcqSearchClearBtn">清除</button>' : ''}
+      </div>
       <div class="ch-filter-row" aria-label="章节分类">${pillsHtml}</div>
       <div class="mcq-type-row" aria-label="题型筛选">${typePillsHtml}</div>`;
 
@@ -2029,9 +2148,10 @@
       const groupsHtml = [...grouped.entries()].map(([chIdx, list]) => {
         const ch = getMcqChapterObj(chIdx);
         const cardsHtml = list.map((q) => {
+          const mcqHl = (state.mcqSearch || state.hlQuery || '').trim();
           const optsHtml = q.options.map((o) => {
             const isAns = !state.mcqHideAns && isMcqOptionCorrect(q, o.label);
-            return `<div class="mcq-browse-opt${isAns ? ' is-ans' : ''}"><b>${esc(o.label)}.</b> ${esc(o.text)}</div>`;
+            return `<div class="mcq-browse-opt${isAns ? ' is-ans' : ''}"><b>${esc(o.label)}.</b> ${highlightHtml(o.text, mcqHl)}</div>`;
           }).join('');
           return `
             <article class="mcq-browse-card">
@@ -2042,7 +2162,7 @@
                 ${state.mcqWrong.has(q.id) ? '<span class="weak-tag bad">错题</span>' : ''}
                 ${!state.mcqHideAns ? `<span class="mcq-ans-badge">答案 ${esc(q.answer)}</span>` : '<span class="mcq-ans-badge muted">已隐藏</span>'}
               </div>
-              <div class="mcq-stem">${esc(q.stem)}</div>
+              <div class="mcq-stem">${highlightHtml(q.stem, mcqHl)}</div>
               ${q.note ? `<div class="mcq-note">${esc(q.note)}</div>` : ''}
               <div class="mcq-browse-opts">${optsHtml}</div>
             </article>`;
@@ -2150,7 +2270,7 @@
           ${isMulti ? `<span class="prac-opt-check" aria-hidden="true">${(isAnswered ? wasPicked : isDraft) ? '✓' : ''}</span>` : ''}
           <span class="prac-opt-letter">${esc(o.label)}</span>
           <span class="prac-opt-body">
-            <span class="prac-opt-text">${esc(o.text)}</span>
+            <span class="prac-opt-text">${highlightHtml(o.text, (state.mcqSearch || state.hlQuery || '').trim())}</span>
             ${badge}
           </span>
         </button>`;
@@ -2207,7 +2327,7 @@
           </div>
         </div>
 
-        <div class="mcq-stem mcq-stem-lg">${esc(q.stem)}</div>
+        <div class="mcq-stem mcq-stem-lg">${highlightHtml(q.stem, (state.mcqSearch || state.hlQuery || '').trim())}</div>
         ${q.note ? `<div class="mcq-note">${esc(q.note)}</div>` : ''}
         <div class="mcq-opt-list">${optsHtml}</div>
         ${multiBtnsHtml}
@@ -2331,6 +2451,35 @@
   }
 
   function bindMcqCommonEvents() {
+    const srInp = $('mcqInlineSearch');
+    if (srInp) {
+      srInp.addEventListener('input', (e) => {
+        const val = e.target.value;
+        const pos = typeof e.target.selectionStart === 'number' ? e.target.selectionStart : val.length;
+        clearMcqAutoTimer();
+        state.mcqSearch = val;
+        state.mcqBrowsePage = 1;
+        state.mcqOrder = [];
+        renderMcqView();
+        const nextInp = $('mcqInlineSearch');
+        if (nextInp) {
+          nextInp.focus();
+          try { nextInp.setSelectionRange(pos, pos); } catch (_) {}
+        }
+      });
+    }
+    const srClr = $('mcqSearchClearBtn');
+    if (srClr) {
+      srClr.addEventListener('click', () => {
+        clearMcqAutoTimer();
+        state.mcqSearch = '';
+        state.mcqBrowsePage = 1;
+        state.mcqOrder = [];
+        renderMcqView();
+        const nextInp = $('mcqInlineSearch');
+        if (nextInp) nextInp.focus();
+      });
+    }
     $('mainSheet').querySelectorAll('[data-mcq-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
         clearMcqAutoTimer();

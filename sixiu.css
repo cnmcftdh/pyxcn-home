@@ -1784,3 +1784,43 @@ mark.hl.active-hl {
   .sync-strip { flex-direction: column; align-items: stretch; }
   .sync-btns { justify-content: flex-end; }
 }
+
+/* ============ Per-Unit MCQ TOC + Search ============ */
+.toc-dot-mcq {
+  background: var(--accent-blue-soft) !important;
+  color: var(--accent-blue) !important;
+  font-weight: 800;
+}
+.toc-mcq-item.active .toc-dot-mcq {
+  background: var(--accent-blue) !important;
+  color: #fff !important;
+}
+.sr-group-head {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-3);
+  padding: 6px 4px 2px;
+  letter-spacing: 0.02em;
+}
+.mcq-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.mcq-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--text-1);
+  font-size: 13px;
+  outline: none;
+}
+.mcq-search-input:focus { border-color: var(--theme-color); }
+@media (max-width: 640px) {
+  .mcq-search-input { font-size: 16px; height: 38px; }
+}
