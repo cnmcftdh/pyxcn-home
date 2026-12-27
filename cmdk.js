@@ -3,7 +3,7 @@
   'use strict';
   if (window.PYXCN_CMDK) return;
 
-  var DATA_VER = '20261227g';
+  var DATA_VER = '20261227h';
   var THEME_KEY = 'pyxcn_theme';
 
   // ---------------- Safe Recursive-Descent Math Evaluator (NO eval/Function) ----------------
@@ -240,7 +240,7 @@
 
   var QUICK_ROUTES = [
     { title: '首页', sub: '返回 pyxcn 主页', badge: '页面', url: '/', kw: 'home 首页 index' },
-    { title: '理工科计算实验室', sub: '科学计算 · 矩阵/RREF · 积分求根 · 不确定度回归', badge: '数学', url: '/calc/', kw: 'calc math 计算器 矩阵 rref 积分 求根 不确定度 回归' },
+    // 暂时关闭入口: { title: '理工科计算实验室', sub: '科学计算 · 矩阵/RREF · 积分求根 · 不确定度回归', badge: '数学', url: '/calc/', kw: 'calc math 计算器 矩阵 rref 积分 求根 不确定度 回归' },
     { title: '元素周期表 & 摩尔质量', sub: '118 元素速查 · 支持结晶水摩尔质量计算', badge: '专业', url: '/periodic/', kw: 'periodic 化学 材料 元素 周期表 摩尔质量' },
     { title: '实用百宝箱', sub: '番茄钟 · JSON/Base64/JWT · SHA-256 · 换算 · 对比', badge: '工具', url: '/tools/', kw: 'tools 工具 番茄钟 json base64 jwt sha256 哈希 换算 进制 密码 diff 对比 色彩' },
     { title: 'Drop 跨设备快传', sub: '微软风格对话流 · 文字永久 · 文件 30 分钟', badge: '工具', url: '/drop/', kw: 'drop 快传 文件 传字' },

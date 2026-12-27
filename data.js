@@ -199,20 +199,21 @@ window.PYXCN_DATA = {
   ],
 
   posts: [
-    {
-      id: 'calc-lab',
-      title: '理工科计算与实验数据实验室 — 矩阵/RREF · 积分求根 · 不确定度回归',
-      category: 'math',
-      pinned: false,
-      date: '2026-12-27',
-      views: 0,
-      likes: 0,
-      summary: '纯本地安全计算引擎（零 eval）：科学计算器、矩阵求逆/RREF/解方程组、函数图像与自适应 Simpson 数值积分/求根，以及大学物理/材料实验 A/B 类不确定度与最小二乘线性回归拟合。',
-      thumbStyle: { label: '理工计算', sub: 'MATH LAB', color: '#165DFF', bgTint: '#EEF4FF', icon: 'layers' },
-      tags: ['数学', '线性代数', '数值积分', '不确定度', '回归'],
-      url: '/calc/',
-      markdown: '',
-    },
+    // 暂时关闭入口（保留 /calc/ 页面）
+    // {
+    //   id: 'calc-lab',
+    //   title: '理工科计算与实验数据实验室 — 矩阵/RREF · 积分求根 · 不确定度回归',
+    //   category: 'math',
+    //   pinned: false,
+    //   date: '2026-12-27',
+    //   views: 0,
+    //   likes: 0,
+    //   summary: '纯本地安全计算引擎（零 eval）：科学计算器、矩阵求逆/RREF/解方程组、函数图像与自适应 Simpson 数值积分/求根，以及大学物理/材料实验 A/B 类不确定度与最小二乘线性回归拟合。',
+    //   thumbStyle: { label: '理工计算', sub: 'MATH LAB', color: '#165DFF', bgTint: '#EEF4FF', icon: 'layers' },
+    //   tags: ['数学', '线性代数', '数值积分', '不确定度', '回归'],
+    //   url: '/calc/',
+    //   markdown: '',
+    // },
     {
       id: 'periodic-table',
       title: '交互式 118 元素周期表 & 化学式摩尔质量计算器',
