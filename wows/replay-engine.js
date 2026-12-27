@@ -114,35 +114,143 @@
     return out;
   }
 
+  var MAP_NAMES_ZH = {
+    '01_solomon_islands': '所罗门群岛',
+    '02_area': '大竞赛',
+    '04_archipelago': '群岛',
+    '05_ring': '环',
+    '08_ne_passage': '海峡',
+    '10_ne_big_race': '大竞赛',
+    '13_oc_new_dawn': '新的黎明',
+    '14_atlantic': '大西洋',
+    '15_ne_north': '北方水域',
+    '16_oc_new_dawn': '新的黎明',
+    '17_na_fault_line': '断层线',
+    '18_ne_ice_islands': '冰岛',
+    '19_oc_prey': '陷阱',
+    '20_ne_two_brothers': '两兄弟',
+    '22_tierra_del_fuego': '火地岛',
+    '23_shards': '碎钻群岛',
+    '25_sea_hope': '命运之海',
+    '28_naval_mission': '大西洋航线',
+    '34_oc_islands': '群岛',
+    '35_ne_north_winter': '北方群岛',
+    '37_ridge': '崇山峻岭',
+    '38_canada': '碎冰',
+    '40_okinawa': '冲绳',
+    '41_conquest': '三叉戟',
+    '42_neighbors': '邻海',
+    '44_path_warrior': '勇士之路',
+    '45_zigzag': '环礁',
+    '46_estuary': '河口',
+    '47_sleeping_giant': '沉睡的巨人',
+    '50_gold_harbor': '避风港',
+    '51_greece': '希腊',
+    '52_britain': '北方之海',
+    '53_shoreside': '奥古斯塔皇后湾',
+    '54_faroe': '法罗群岛',
+    '55_seychelles': '塞舌尔',
+    '56_kamchatka': '堪察加',
+    's01_navalbase': '“纽波特”海军基地',
+    's02_naval_base': '“纽波特”海军基地',
+    's03_barents': '巴伦支海',
+  };
+
+  var BATTLE_TYPE_ZH = {
+    pvp: '随机战',
+    pve: '联合作战',
+    brawl: '对决',
+    ranked: '排位赛',
+    rank: '排位赛',
+    rank_solo: '排位赛',
+    clan: '军团战',
+    event: '行动',
+    pve_premade: '行动',
+    coop: '联合作战',
+  };
+
+  function resolveMapNameZh(raw) {
+    if (!raw) return '未知海域';
+    var key = String(raw).toLowerCase();
+    if (MAP_NAMES_ZH[key]) return MAP_NAMES_ZH[key];
+    for (var k in MAP_NAMES_ZH) {
+      if (key.indexOf(k) !== -1) return MAP_NAMES_ZH[k];
+    }
+    return String(raw).replace(/^\d+_/, '').replace(/_/g, ' ');
+  }
+
+  function resolveBattleTypeZh(meta) {
+    var mg = String((meta && meta.matchGroup) || '').toLowerCase();
+    if (BATTLE_TYPE_ZH[mg]) return BATTLE_TYPE_ZH[mg];
+    var gt = String((meta && meta.gameType) || '').toLowerCase();
+    if (gt.indexOf('rank') !== -1) return '排位赛';
+    if (gt.indexOf('clan') !== -1) return '军团战';
+    if (gt.indexOf('brawl') !== -1) return '对决';
+    if (gt.indexOf('coop') !== -1 || gt.indexOf('pve') !== -1) return '联合作战';
+    if (gt.indexOf('scenario') !== -1 || gt.indexOf('event') !== -1) return '行动';
+    return mg ? mg.toUpperCase() : '随机战';
+  }
+
+  async function inflateOnce(slice) {
+    var ds = new DecompressionStream('deflate');
+    var reader = ds.readable.getReader();
+    var writer = ds.writable.getWriter();
+    var chunks = [];
+    var total = 0;
+
+    var writeDone = (async function () {
+      var CHUNK = 65536;
+      for (var off = 0; off < slice.byteLength; off += CHUNK) {
+        await writer.write(slice.subarray(off, Math.min(slice.byteLength, off + CHUNK)));
+      }
+      await writer.close();
+    })().catch(function () {});
+
+    var readErr = null;
+    try {
+      while (true) {
+        var step = await reader.read();
+        if (step.done) break;
+        if (step.value && step.value.byteLength) {
+          chunks.push(step.value);
+          total += step.value.byteLength;
+        }
+      }
+    } catch (err) {
+      readErr = err;
+    }
+    await writeDone;
+
+    var merged = new Uint8Array(total);
+    var pos = 0;
+    for (var i = 0; i < chunks.length; i++) {
+      merged.set(chunks[i], pos);
+      pos += chunks[i].byteLength;
+    }
+    return { data: merged, total: total, err: readErr };
+  }
+
   async function inflateZlib(bytes, expectedSize) {
     if (typeof DecompressionStream !== 'undefined') {
-      var ds = new DecompressionStream('deflate');
-      var writer = ds.writable.getWriter();
-      writer.write(bytes).catch(function () {});
-      writer.close().catch(function () {});
-      var reader = ds.readable.getReader();
-      var chunks = [];
-      var total = 0;
-      try {
-        while (true) {
-          var step = await reader.read();
-          if (step.done) break;
-          if (step.value && step.value.byteLength) {
-            chunks.push(step.value);
-            total += step.value.byteLength;
-          }
+      // 1) Try trimming 0..7 trailing Blowfish padding bytes so DecompressionStream sees exact zlib EOF
+      var lastErr = null;
+      var best = null;
+      var maxTrim = Math.min(7, Math.max(0, bytes.byteLength - 8));
+      for (var trim = 0; trim <= maxTrim; trim++) {
+        var res = await inflateOnce(trim === 0 ? bytes : bytes.subarray(0, bytes.byteLength - trim));
+        if (!res.err && res.total > 0) {
+          return res.data;
         }
-      } catch (err) {
-        // Blowfish 8-byte block padding can leave 1..7 trailing bytes after zlib EOF
-        if (!total || (expectedSize && total < expectedSize * 0.99)) throw err;
+        if (res.total > 0 && (!best || res.total > best.total)) {
+          best = res;
+        }
+        lastErr = res.err;
       }
-      var merged = new Uint8Array(total);
-      var off = 0;
-      for (var i = 0; i < chunks.length; i++) {
-        merged.set(chunks[i], off);
-        off += chunks[i].byteLength;
+      // 2) Fallback: if stream already decoded >=95% of expectedSize despite trailing junk, accept it
+      if (best && ((expectedSize && best.total >= expectedSize * 0.95) || (!expectedSize && best.total > 1024))) {
+        return best.data;
       }
-      return merged;
+      throw lastErr || new Error('zlib 解压失败');
     }
     if (typeof require === 'function') {
       var zlib = require('zlib');
@@ -281,6 +389,12 @@
     }
 
     // Build unified entities list sorted: self -> allies -> known enemies -> detected unknowns
+    var shotCountByEid = new Map();
+    for (var evi = 0; evi < events.length; evi++) {
+      var eeid = events[evi].eid;
+      shotCountByEid.set(eeid, (shotCountByEid.get(eeid) || 0) + 1);
+    }
+
     var entities = [];
     tracks.forEach(function (tr, eid) {
       if (tr.length < 1) return;
@@ -292,7 +406,6 @@
         isPlayer: false,
         isKnown: false,
       };
-      // Compute total distance traveled (in game coordinate units)
       var dist = 0;
       for (var i = 1; i < tr.length; i++) {
         dist += Math.hypot(tr[i][1] - tr[i - 1][1], tr[i][2] - tr[i - 1][2]);
@@ -308,6 +421,7 @@
         lastT: tr[tr.length - 1][0],
         samples: tr,
         dist: Math.round(dist * 10) / 10,
+        shotCount: shotCountByEid.get(eid) || 0,
       });
     });
 
@@ -317,7 +431,6 @@
       return b.samples.length - a.samples.length;
     });
 
-    // Symmetric square bounds centered at 0 for clean 10x10 tactical grid
     var absMax = Math.max(
       Math.abs(Number.isFinite(minX) ? minX : 500),
       Math.abs(Number.isFinite(maxX) ? maxX : 500),
@@ -329,6 +442,10 @@
 
     return {
       meta: meta,
+      mapNameZh: resolveMapNameZh(meta.mapDisplayName || meta.mapName),
+      battleTypeZh: resolveBattleTypeZh(meta),
+      dateTime: meta.dateTime || '',
+      playerVehicle: meta.playerVehicle || '',
       duration: Math.max(maxClock, 1),
       posPackets: posPackets,
       bounds: { minX: -halfBound, maxX: halfBound, minZ: -halfBound, maxZ: halfBound },
@@ -343,6 +460,10 @@
     if (!hdr.encrypted || hdr.encrypted.byteLength < 8) {
       return {
         meta: hdr.meta,
+        mapNameZh: resolveMapNameZh(hdr.meta.mapDisplayName || hdr.meta.mapName),
+        battleTypeZh: resolveBattleTypeZh(hdr.meta),
+        dateTime: hdr.meta.dateTime || '',
+        playerVehicle: hdr.meta.playerVehicle || '',
         duration: hdr.meta.duration || 0,
         posPackets: 0,
         bounds: { minX: -700, maxX: 700, minZ: -700, maxZ: 700 },
