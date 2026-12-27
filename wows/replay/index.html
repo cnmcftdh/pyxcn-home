@@ -136,14 +136,63 @@
     .hud-top-left .sep{color:rgba(148,163,184,.3)}
     .hud-btn{padding:3px 9px;border-radius:6px;border:1px solid rgba(56,189,248,.28);background:rgba(14,165,233,.12);color:#bae6fd;font-size:11.5px;font-weight:700;transition:.14s}
     .hud-btn:hover{background:rgba(14,165,233,.24);color:#fff}
-    .hud-team-strip{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:15;display:flex;align-items:center;gap:10px;padding:6px 14px;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px);box-shadow:var(--shadow);max-width:calc(100% - 340px);overflow-x:auto}
+    .hud-team-strip{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:15;display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 14px 8px;border-radius:14px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px);box-shadow:var(--shadow);max-width:calc(100% - 340px);overflow-x:auto}
+    .ts-top{display:flex;align-items:center;justify-content:center;gap:10px;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .ts-cnt{display:inline-flex;align-items:center;gap:5px}
+    .ts-cnt i{width:7px;height:7px;border-radius:50%;display:inline-block}
+    .ts-cnt.ally{color:#4ade80}.ts-cnt.ally i{background:#4ade80;box-shadow:0 0 6px rgba(74,222,128,.65)}
+    .ts-cnt.enemy{color:#f87171}.ts-cnt.enemy i{background:#f87171;box-shadow:0 0 6px rgba(248,113,113,.65)}
+    .ts-caps{display:inline-flex;align-items:center;gap:5px}
+    .ts-cap{width:20px;height:20px;border-radius:4px;border:1.5px solid rgba(226,232,240,.65);color:#e2e8f0;font-size:11px;font-weight:900;display:grid;place-items:center;background:rgba(15,23,42,.55);line-height:1}
+    .ts-cap.ally{border-color:#4ade80;color:#4ade80;background:rgba(34,197,94,.16)}
+    .ts-cap.enemy{border-color:#f87171;color:#f87171;background:rgba(239,68,68,.16)}
+    .ts-ships{display:flex;align-items:center;justify-content:center;gap:8px}
+    .ts-div{width:1px;height:13px;background:rgba(148,163,184,.35);flex:0 0 1px}
     .team-icons{display:flex;align-items:center;gap:4px}
+    .team-icons span{display:inline-flex;align-items:center;cursor:pointer;padding:1px 0;border-radius:3px;transition:transform .12s}
+    .team-icons span:hover{transform:translateY(-1px)}
+    .team-icons span.is-sel{outline:1.5px solid rgba(56,189,248,.9);outline-offset:1px}
     .t-ico{width:17px;height:13px;opacity:.96;transition:.15s;cursor:pointer}
     .t-ico.ally{color:var(--green)}
     .t-ico.self{color:var(--gold);filter:drop-shadow(0 0 4px rgba(250,204,21,.6))}
     .t-ico.enemy{color:var(--red)}
     .t-ico.sunk{opacity:.24;filter:grayscale(1)}
     .team-vs{font-size:10px;font-weight:900;color:var(--txt-3);letter-spacing:.08em}
+    .ts-hover-pill{position:absolute;z-index:29;display:none;pointer-events:none;padding:4px 10px;border-radius:999px;background:rgba(10,16,26,.94);border:1px solid var(--line-hi);color:#f1f5f9;font-size:11.5px;font-weight:700;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.5);transform:translate(-50%,-100%)}
+    .ts-hover-pill.show{display:block}
+    .ship-tooltip{position:absolute;top:74px;left:50%;transform:translateX(-50%);width:344px;max-width:calc(100% - 24px);max-height:calc(100% - 154px);overflow-y:auto;z-index:28;background:rgba(10,16,26,.95);border:1px solid var(--line-hi);border-left:3px solid var(--green);border-radius:12px;padding:14px 15px;box-shadow:0 16px 40px rgba(0,0,0,.6);backdrop-filter:blur(16px);display:none;scrollbar-width:thin;scrollbar-color:rgba(148,163,184,.3) transparent}
+    .ship-tooltip.open{display:block}
+    .ship-tooltip.is-enemy{border-left-color:var(--red)}
+    .ship-tooltip.is-self{border-left-color:var(--gold)}
+    .st-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px solid rgba(148,163,184,.14)}
+    .st-player{font-size:15.5px;font-weight:900;color:#f8fafc;line-height:1.25;word-break:break-all}
+    .st-clan{color:#94a3b8;font-size:12px;font-weight:700;margin-right:5px}
+    .st-sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px;font-size:12px;color:#cbd5e1;font-weight:700}
+    .st-sub .st-tier{color:#f8fafc;font-weight:900;font-size:12.5px}
+    .st-sub .st-ico{width:19px;height:11px;display:inline-block}
+    .st-sub .st-cls{color:#94a3b8;font-size:11px;font-weight:800;letter-spacing:.04em}
+    .st-sub .st-nat{color:#94a3b8;font-size:11px;font-weight:700;padding:1px 5px;border-radius:4px;background:rgba(148,163,184,.12)}
+    .st-close{width:24px;height:24px;border-radius:6px;color:#94a3b8;display:grid;place-items:center;flex:0 0 24px;font-size:13px;transition:.12s}
+    .st-close:hover{background:rgba(255,255,255,.08);color:#fff}
+    .st-sec{padding:10px 0;border-bottom:1px solid rgba(148,163,184,.12)}
+    .st-sec:last-child{border-bottom:none;padding-bottom:2px}
+    .st-sec-title{font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:7px;letter-spacing:.03em}
+    .st-kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+    .st-kpi b{display:block;font-size:14px;font-weight:900;font-variant-numeric:tabular-nums;color:#f1f5f9;line-height:1.25}
+    .st-kpi b.hi{color:#c084fc}.st-kpi b.good{color:#4ade80}.st-kpi b.mid{color:#fbbf24}.st-kpi b.low{color:#f87171}
+    .st-kpi span{display:block;font-size:10.5px;color:#64748b;margin-top:2px}
+    .st-stats-msg{font-size:11.5px;color:#64748b;padding:2px 0}
+    .st-hp-head{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;margin-bottom:5px}
+    .st-hp-head span{color:#94a3b8}.st-hp-head b{color:#f8fafc;font-variant-numeric:tabular-nums}
+    .st-hp-bar{width:100%;height:6px;border-radius:999px;background:rgba(148,163,184,.2);overflow:hidden;margin-bottom:8px}
+    .st-hp-bar i{display:block;height:100%;border-radius:999px;transition:width .18s}
+    .st-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;line-height:1.8}
+    .st-row span{color:#94a3b8}.st-row b{color:#f1f5f9;font-variant-numeric:tabular-nums;font-weight:700}
+    .st-group-lbl{font-size:10.5px;color:#64748b;margin:7px 0 2px;font-weight:700}
+    .st-group-lbl:first-of-type{margin-top:2px}
+    .st-chips{display:flex;flex-wrap:wrap;gap:5px}
+    .st-chip{padding:2px 8px;border-radius:999px;border:1px solid rgba(148,163,184,.28);background:rgba(30,41,59,.65);color:#e2e8f0;font-size:11px;font-weight:600;line-height:1.45}
+    .st-note{font-size:10.5px;color:#64748b;margin-top:7px;line-height:1.45}
 
     /* Left-Edge Quick Camera Tools */
     .cam-tools{position:absolute;top:60px;left:12px;z-index:15;display:flex;flex-direction:column;gap:5px}
@@ -154,7 +203,8 @@
     .hud-ship{position:absolute;left:12px;bottom:14px;z-index:16;display:flex;align-items:flex-end;gap:10px;max-width:560px;pointer-events:auto}
     .hs-left{width:236px;min-width:210px;display:flex;flex-direction:column;gap:4px;padding:9px 12px 8px;border-radius:12px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:var(--shadow)}
     .hs-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-    .hs-name{font-size:13.5px;font-weight:800;color:var(--txt-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .hs-name{font-size:13.5px;font-weight:800;color:var(--txt-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+    .hs-name:hover{color:var(--cyan)}
     .hs-hp{font-size:11.5px;font-weight:700;color:#cbd5e1;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:96px;text-align:right}
     .hs-hp.dead{color:#f87171}
     .hs-sil{width:100%;height:56px;display:flex;align-items:center;justify-content:center}
@@ -280,6 +330,7 @@
       .replay-list-col.collapsed{width:280px}
       .hud-top-left{max-width:calc(100% - 24px);font-size:11px;padding:5px 8px}
       .hud-team-strip{top:56px;max-width:calc(100% - 24px)}
+      .ship-tooltip{top:122px;max-height:calc(100% - 196px)}
       .hud-mini{width:128px;height:128px;bottom:68px;right:10px}
       .hud-ship{bottom:68px;left:10px;right:146px;min-width:0;max-width:none;flex-direction:column;gap:8px;padding:8px 10px}
       .hs-stats{border-left:none;border-top:1px solid var(--line);padding:6px 0 0}
@@ -446,6 +497,8 @@
         <div id="replayHud" style="display:none">
           <div class="hud-top-left" id="hudMeta"></div>
           <div class="hud-team-strip" id="teamStrip"></div>
+          <div class="ts-hover-pill" id="tsHoverPill"></div>
+          <div class="ship-tooltip" id="shipTooltip"></div>
           <div class="op-panel" id="opTaskPanel" style="display:none">
             <div class="op-head" id="opTaskHead">
               <b><span>▤</span> 任务 <span class="op-sub" id="opTaskTitle">行动</span></b>
@@ -516,9 +569,11 @@
             <select class="speed-sel" id="speedSel" title="倍速">
               <option value="0.5">0.5x</option>
               <option value="1">1x</option>
-              <option value="2" selected>2x</option>
+              <option value="2">2x</option>
               <option value="4">4x</option>
-              <option value="8">8x</option>
+              <option value="8" selected>8x</option>
+              <option value="16">16x</option>
+              <option value="32">32x</option>
             </select>
             <button type="button" class="ctrl-ic" id="ctrlFsBtn" title="全屏">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
@@ -660,7 +715,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="../replay-engine.js?v=20261227n"></script>
+<script src="../replay-engine.js?v=20261227o"></script>
 <script>
 (function(){
   'use strict';
@@ -674,7 +729,6 @@
   function toast(msg){ var el=$('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){el.classList.remove('show');},2200); }
 
   // ===== Ship & Map Databases =====
-  var TYPE_CN = { Destroyer:'驱逐', Cruiser:'巡洋', Battleship:'战列', AirCarrier:'航母', Submarine:'潜艇' };
   var NATION_CN = { japan:'R系', usa:'M系', ussr:'S系', germany:'D系', uk:'Y系', france:'F系', italy:'I系', pan_asia:'C系', europe:'E系', netherlands:'HL系', spain:'X系', commonwealth:'CW系', pan_america:'FM系' };
   var MODE_LABEL = { pvp:'随机战（PvP）', pve:'联合作战（PvE）', rank:'排位赛（Rank）' };
 
@@ -887,10 +941,12 @@
   var active = null;
   var curT = 0;
   var playing = false;
-  var speed = 2;
+  var speed = 8;
   var lastTs = 0;
   var rafId = 0;
   var selectedEid = 0;
+  var tooltipEid = 0;
+  var playerStatsCache = new Map();
   var hitBoxes = [];
 
   var opt3D = true;
@@ -1441,16 +1497,38 @@
 
     var allies = d.entities.filter(function(e){ return e.relation !== 2; });
     var enemies = d.entities.filter(function(e){ return e.relation === 2; });
+    var alliesAlive = allies.filter(function(e){ return Boolean(sampleAt(e, curT)); }).length;
+    var enemiesAlive = enemies.filter(function(e){ return Boolean(sampleAt(e, curT)); }).length;
     function iconStrip(list, side){
       return list.map(function(e){
         var meta = resolveShipMeta(e.shipId);
         var stype = entityClassType(e);
         var alive = Boolean(sampleAt(e, curT));
         var variant = !alive ? (side === 'enemy' ? 'sunk-enemy' : 'sunk') : (e.isPlayer ? 'self' : side);
-        return '<span title="' + esc((meta?meta.name:'') + ' · ' + e.name) + '" data-pickeid="' + e.eid + '">' + classIconSvg(stype, 't-ico' + (alive?'':' sunk'), variant) + '</span>';
+        var hoverTxt = e.name + ' · ' + (meta ? meta.name : (TYPE_CN[stype] || stype));
+        var clsSel = (e.eid === selectedEid && tooltipEid === e.eid) ? ' class="is-sel"' : '';
+        return '<span' + clsSel + ' data-pickeid="' + e.eid + '" data-hovertxt="' + esc(hoverTxt) + '">' + classIconSvg(stype, 't-ico' + (alive?'':' sunk'), variant) + '</span>';
       }).join('');
     }
-    $('teamStrip').innerHTML = '<div class="team-icons">' + iconStrip(allies, 'ally') + '</div><span class="team-vs">VS</span><div class="team-icons">' + iconStrip(enemies, 'enemy') + '</div>';
+    var capsHtml = '';
+    if (d.zones && d.zones.length) {
+      capsHtml = '<div class="ts-caps">' + d.zones.slice(0, 6).map(function(z){
+        var ownerCls = z.owner === 1 ? ' ally' : (z.owner === 2 ? ' enemy' : '');
+        return '<span class="ts-cap' + ownerCls + '">' + esc(z.label || 'A') + '</span>';
+      }).join('') + '</div>';
+    }
+    $('teamStrip').innerHTML =
+      '<div class="ts-top">' +
+        '<span class="ts-cnt ally"><i></i>' + alliesAlive + '</span>' +
+        capsHtml +
+        '<span class="ts-cnt enemy">' + enemiesAlive + '<i></i></span>' +
+      '</div>' +
+      '<div class="ts-ships">' +
+        '<div class="team-icons">' + iconStrip(allies, 'ally') + '</div>' +
+        '<span class="ts-div"></span>' +
+        '<div class="team-icons">' + iconStrip(enemies, 'enemy') + '</div>' +
+      '</div>';
+    if (tooltipEid) updateShipTooltipLive();
 
     var sel = d.entities.find(function(e){ return e.eid === selectedEid; }) || d.entities[0];
     if (sel) {
@@ -1800,7 +1878,7 @@
     }
 
     // ===== 3D Holographic Warship Mesh Builder & Renderer =====
-    function drawShip3D(ctx, camera, st, stype, scheme, isSel, screenScale){
+    function drawShip3D(ctx, camera, st, stype, scheme, isSel, screenScale, meta){
       var cosH = Math.cos(st.yaw), sinH = Math.sin(st.yaw);
       function toW(lx, ly, lz){
         return [st.x + lx * cosH + lz * sinH, ly, st.z - lx * sinH + lz * cosH];
@@ -1809,16 +1887,9 @@
       var rim = scheme === 'self' ? 'rgba(253,224,71,.9)' : (scheme === 'ally' ? 'rgba(74,222,128,.72)' : (scheme === 'enemy' ? 'rgba(252,165,165,.72)' : 'rgba(148,163,184,.48)'));
       var hl = scheme === 'self' ? 'rgba(255,255,255,.85)' : rim;
 
-      var spec = stype === 'Battleship' ? { len: 24, wid: 4.2, h: 2.6 }
-        : stype === 'AirCarrier' ? { len: 25, wid: 4.4, h: 2.2 }
-        : stype === 'Cruiser' ? { len: 20, wid: 3.0, h: 2.1 }
-        : stype === 'Destroyer' ? { len: 13.5, wid: 1.9, h: 1.4 }
-        : stype === 'Submarine' ? { len: 12, wid: 1.7, h: 1.1 }
-        : { len: 16, wid: 3.2, h: 2.0 }; // Auxiliary
-
+      var spec = computeShipDimensions(stype, meta);
       var L = spec.len, W = spec.wid, H = spec.h;
-      var bowTip = [0, H * 1.12, L * 0.56];
-      var bowBase = [0, 0, L * 0.52];
+      var nation = (meta && meta.nation) ? String(meta.nation).toLowerCase() : '';
       var outline = [
         [0, L * 0.54],
         [W * 0.62, L * 0.28],
@@ -1889,39 +1960,96 @@
       var segs = [];
       function addMast(lx, y0, y1, lz){ segs.push([toW(lx, y0, lz), toW(lx, y1, lz), hl, 1.3]); }
       function addBarrel(lx, ly, lz0, lz1){ segs.push([toW(lx, ly, lz0), toW(lx, ly, lz1), hl, 1.15]); }
+      function addTurret(zCenter, yBase, facingSign, barrels, calMm){
+        var bCount = Math.max(1, Math.min(4, barrels || 2));
+        var tw = Math.min(W * 0.48, W * (0.20 + bCount * 0.065));
+        var tl = Math.max(L * 0.05, Math.min(L * 0.085, (calMm / 406) * L * 0.07 + 0.55));
+        var th = Math.max(0.55, Math.min(1.15, H * 0.38));
+        addBox(-tw, yBase, zCenter - tl * 0.5, tw, yBase + th, zCenter + tl * 0.5, 0.40);
+        var bLen = Math.max(L * 0.06, Math.min(L * 0.14, (calMm / 406) * L * 0.115));
+        var zStart = zCenter + facingSign * tl * 0.5;
+        var zEnd = zStart + facingSign * bLen;
+        var bY = yBase + th * 0.60;
+        var span = tw * 1.15;
+        for (var bi = 0; bi < bCount; bi++) {
+          var ox = bCount === 1 ? 0 : (-span * 0.5 + (span / (bCount - 1)) * bi);
+          addBarrel(ox, bY, zStart, zEnd);
+        }
+      }
+      function addTorpRacks(yBase, zCenter){
+        var tl = Math.max(1.1, L * 0.065);
+        addBox(-W * 0.86, yBase, zCenter - tl * 0.5, -W * 0.48, yBase + 0.65, zCenter + tl * 0.5, 0.36);
+        addBox(W * 0.48, yBase, zCenter - tl * 0.5, W * 0.86, yBase + 0.65, zCenter + tl * 0.5, 0.36);
+      }
+      function placeBattery(turretCount, barrels, calMm, yDeck, foreStart, foreEnd, aftStart, aftEnd){
+        var tc = Math.max(1, Math.min(6, turretCount));
+        var foreCount = Math.ceil(tc / 2);
+        var aftCount = tc - foreCount;
+        for (var fi = 0; fi < foreCount; fi++) {
+          var fz = foreCount === 1 ? (foreStart + foreEnd) * 0.5 : (foreStart + (foreEnd - foreStart) * (fi / (foreCount - 1)));
+          var fy = yDeck + (fi >= 1 && fi === foreCount - 1 ? 0.85 : (fi > 1 ? 0.42 : 0));
+          addTurret(fz, fy, 1, barrels, calMm);
+        }
+        for (var ai = 0; ai < aftCount; ai++) {
+          var az = aftCount === 1 ? (aftStart + aftEnd) * 0.5 : (aftStart + (aftEnd - aftStart) * (ai / (aftCount - 1)));
+          var ay = yDeck + (ai === 0 && aftCount >= 2 ? 0.75 : 0);
+          addTurret(az, ay, -1, barrels, calMm);
+        }
+      }
+
+      var arty = parseArtySlots(meta && meta.arty && meta.arty.slots, stype);
+      var calMm = (meta && meta.arty && meta.arty.cal) ? Number(meta.arty.cal) : (stype === 'Battleship' ? 406 : (stype === 'Cruiser' ? 203 : 127));
 
       if (stype === 'Battleship') {
-        addBox(-W*0.58, H, -L*0.24, W*0.58, H+1.5, L*0.18, 0.34); // main citadel deckhouse
-        addBox(-W*0.42, H+1.5, -L*0.02, W*0.42, H+3.6, L*0.13, 0.38); // armored conning tower
-        addBox(-W*0.30, H+3.6, L*0.01, W*0.30, H+5.5, L*0.10, 0.42); // bridge / pagoda
-        addBox(-W*0.22, H+1.5, -L*0.14, W*0.22, H+4.2, -L*0.04, 0.32); // fore funnel
-        addBox(-W*0.20, H+1.5, -L*0.23, W*0.20, H+3.6, -L*0.16, 0.30); // aft funnel
+        var citW = nation === 'germany' ? W * 0.66 : W * 0.58;
+        addBox(-citW, H, -L*0.24, citW, H+1.5, L*0.17, 0.34); // main citadel deckhouse
+        if (nation === 'japan') {
+          // Taller tiered IJN pagoda mast
+          addBox(-W*0.44, H+1.5, -L*0.02, W*0.44, H+3.5, L*0.13, 0.38);
+          addBox(-W*0.36, H+3.5, 0, W*0.36, H+5.2, L*0.11, 0.40);
+          addBox(-W*0.28, H+5.2, L*0.02, W*0.28, H+6.8, L*0.09, 0.43);
+          addBox(-W*0.24, H+1.5, -L*0.16, W*0.24, H+4.1, -L*0.06, 0.32); // raked funnel
+          addMast(0, H+6.8, H+10.2, L*0.055);
+          segs.push([toW(-W*0.46, H+8.4, L*0.055), toW(W*0.46, H+8.4, L*0.055), hl, 0.9]);
+        } else if (nation === 'germany') {
+          // Wider stepped armored citadel & broad funnel
+          addBox(-W*0.50, H+1.5, -L*0.04, W*0.50, H+3.4, L*0.14, 0.38);
+          addBox(-W*0.34, H+3.4, 0.02*L, W*0.34, H+5.1, L*0.11, 0.42);
+          addBox(-W*0.28, H+1.5, -L*0.15, W*0.28, H+4.5, -L*0.04, 0.32);
+          addMast(0, H+5.1, H+9.0, L*0.06);
+          segs.push([toW(-W*0.48, H+7.2, L*0.06), toW(W*0.48, H+7.2, L*0.06), hl, 0.9]);
+        } else {
+          // Compact bridge + twin funnels (USN & default)
+          addBox(-W*0.42, H+1.5, -L*0.01, W*0.42, H+3.5, L*0.12, 0.38);
+          addBox(-W*0.30, H+3.5, L*0.01, W*0.30, H+5.1, L*0.095, 0.42);
+          addBox(-W*0.22, H+1.5, -L*0.13, W*0.22, H+4.1, -L*0.04, 0.32);
+          addBox(-W*0.20, H+1.5, -L*0.22, W*0.20, H+3.5, -L*0.155, 0.30);
+          addMast(0, H+5.1, H+9.1, L*0.055);
+          segs.push([toW(-W*0.45, H+7.4, L*0.055), toW(W*0.45, H+7.4, L*0.055), hl, 0.9]);
+        }
         addBox(-W*0.26, H, -L*0.30, W*0.26, H+2.2, -L*0.23, 0.34); // aft director
-        addMast(0, H+5.5, H+9.4, L*0.055); // main mast
-        segs.push([toW(-W*0.45, H+7.6, L*0.055), toW(W*0.45, H+7.6, L*0.055), hl, 0.9]);
         addMast(0, H+2.2, H+5.6, -L*0.265); // aft mast
-        // Turrets A, B (superfiring bow) & X, Y (aft)
-        addBox(-W*0.34, H, L*0.26, W*0.34, H+1.0, L*0.34, 0.40); addBarrel(-0.4, H+0.6, L*0.34, L*0.46); addBarrel(0.4, H+0.6, L*0.34, L*0.46);
-        addBox(-W*0.32, H+0.9, L*0.17, W*0.32, H+1.9, L*0.25, 0.42); addBarrel(-0.4, H+1.5, L*0.25, L*0.37); addBarrel(0.4, H+1.5, L*0.25, L*0.37);
-        addBox(-W*0.32, H+0.9, -L*0.36, W*0.32, H+1.8, -L*0.29, 0.40); addBarrel(-0.4, H+1.4, -L*0.36, -L*0.47); addBarrel(0.4, H+1.4, -L*0.36, -L*0.47);
-        addBox(-W*0.30, H, -L*0.44, W*0.30, H+0.9, -L*0.37, 0.38); addBarrel(-0.35, H+0.55, -L*0.44, -L*0.54); addBarrel(0.35, H+0.55, -L*0.44, -L*0.54);
+        placeBattery(arty.turrets, arty.barrels, calMm, H, L*0.33, L*0.21, -L*0.32, -L*0.42);
+        if (meta && meta.torp) addTorpRacks(H, -L*0.06);
       } else if (stype === 'Cruiser') {
-        addBox(-W*0.52, H, -L*0.20, W*0.52, H+1.2, L*0.15, 0.34);
-        addBox(-W*0.38, H+1.2, 0, W*0.38, H+3.4, L*0.12, 0.40); // bridge
-        addBox(-W*0.20, H+1.2, -L*0.09, W*0.20, H+3.4, -L*0.02, 0.32); // funnel 1
-        addBox(-W*0.18, H+1.2, -L*0.18, W*0.18, H+2.9, -L*0.12, 0.30); // funnel 2
-        addMast(0, H+3.4, H+7.2, L*0.06);
-        segs.push([toW(-W*0.48, H+5.5, L*0.06), toW(W*0.48, H+5.5, L*0.06), hl, 0.85]);
+        var cCitW = nation === 'germany' ? W * 0.58 : W * 0.52;
+        addBox(-cCitW, H, -L*0.20, cCitW, H+1.2, L*0.15, 0.34);
+        var bH = nation === 'japan' ? 4.0 : 3.4;
+        addBox(-W*0.38, H+1.2, 0, W*0.38, H+bH, L*0.12, 0.40);
+        addBox(-W*0.20, H+1.2, -L*0.09, W*0.20, H+3.4, -L*0.02, 0.32);
+        addBox(-W*0.18, H+1.2, -L*0.18, W*0.18, H+2.9, -L*0.12, 0.30);
+        addMast(0, H+bH, H+bH+3.8, L*0.06);
+        segs.push([toW(-W*0.48, H+bH+2.1, L*0.06), toW(W*0.48, H+bH+2.1, L*0.06), hl, 0.85]);
         addMast(0, H+1.2, H+4.4, -L*0.21);
-        addBox(-W*0.32, H, L*0.24, W*0.32, H+0.85, L*0.32, 0.40); addBarrel(0, H+0.5, L*0.32, L*0.44);
-        addBox(-W*0.30, H, -L*0.36, W*0.30, H+0.85, -L*0.28, 0.40); addBarrel(0, H+0.5, -L*0.36, -L*0.47);
+        placeBattery(arty.turrets, arty.barrels, calMm, H, L*0.32, L*0.20, -L*0.28, -L*0.39);
+        if (meta && meta.torp) addTorpRacks(H, -L*0.06);
       } else if (stype === 'Destroyer') {
-        addBox(-W*0.48, H, L*0.02, W*0.48, H+1.8, L*0.18, 0.40); // bridge
+        addBox(-W*0.48, H, L*0.02, W*0.48, H+1.8, L*0.17, 0.40); // bridge
         addBox(-W*0.26, H, -L*0.08, W*0.26, H+1.5, -L*0.01, 0.32); // funnel 1
         addBox(-W*0.24, H, -L*0.20, W*0.24, H+1.2, -L*0.13, 0.30); // funnel 2
-        addBox(-W*0.35, H, -L*0.30, W*0.35, H+0.7, -L*0.23, 0.36); // torpedo mount
+        addTorpRacks(H, -L*0.04); // midship torpedo launchers
         addMast(0, H+1.8, H+4.8, L*0.10);
-        addBox(-W*0.28, H, L*0.28, W*0.28, H+0.7, L*0.35, 0.42); addBarrel(0, H+0.45, L*0.35, L*0.46);
+        placeBattery(arty.turrets, arty.barrels, calMm, H, L*0.34, L*0.22, -L*0.29, -L*0.40);
       } else if (stype === 'AirCarrier') {
         // Wide overhanging flat-top flight deck
         addBox(-W*1.20, H, -L*0.46, W*1.20, H+0.9, L*0.48, 0.44);
@@ -1986,10 +2114,11 @@
       var stype = entityClassType(ent);
       var isSel = ent.eid === selectedEid;
       var scheme = ent.isPlayer ? 'self' : (ent.relation === 1 ? 'ally' : 'enemy');
-      drawShip3D(ctx, camera, st, stype, scheme, isSel, p.s);
+      drawShip3D(ctx, camera, st, stype, scheme, isSel, p.s, meta);
 
-      // Selection halo ring around selected ship
-      var hitR = Math.max(14, (stype === 'Battleship' || stype === 'AirCarrier' ? 14 : 10) * p.s);
+      // Selection halo ring scaled proportionally to hull length
+      var dims = computeShipDimensions(stype, meta);
+      var hitR = Math.max(14, dims.len * 0.55 * p.s);
       if (isSel) {
         ctx.strokeStyle = 'rgba(56,189,248,.65)';
         ctx.lineWidth = 1.6;
@@ -2492,7 +2621,7 @@
     else if (rafId) cancelAnimationFrame(rafId);
   });
   $('timeSlider').addEventListener('input', function(e){ curT = Number(e.target.value) || 0; updateHud(); draw(); });
-  $('speedSel').addEventListener('change', function(e){ speed = Number(e.target.value) || 2; });
+  $('speedSel').addEventListener('change', function(e){ speed = Number(e.target.value) || 8; });
   $('tog3d').addEventListener('click', function(){
     opt3D = !opt3D; $('tog3d').classList.toggle('on', opt3D); $('tog3d').textContent = opt3D ? '3D' : '2D';
     setPresetBtn(opt3D ? 'presetIsoBtn' : 'presetTopBtn');
@@ -2520,10 +2649,312 @@
     var b = e.target.closest('[data-layer]'); if (!b) return;
     var k = b.getAttribute('data-layer'); layers[k] = !layers[k]; b.classList.toggle('on', layers[k]); draw();
   });
+  function clampVal(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+
+  function computeShipDimensions(stype, meta){
+    var defHp = stype === 'Battleship' ? 75000 : (stype === 'AirCarrier' ? 58000 : (stype === 'Cruiser' ? 42000 : (stype === 'Destroyer' ? 18000 : (stype === 'Submarine' ? 15000 : 30000))));
+    var hp = (meta && meta.hp) ? Number(meta.hp) : defHp;
+    var tier = (meta && meta.tier) ? Number(meta.tier) : 8;
+    var spd = (meta && meta.spd) ? Number(meta.spd) : 30;
+    if (stype === 'Battleship') {
+      var lB = clampVal(18 + (hp / 100000) * 11 + tier * 0.25, 19, 31);
+      return { len: lB, wid: clampVal(lB * (spd >= 32 ? 0.165 : 0.185), 3.4, 5.6), h: clampVal(2.2 + hp / 120000, 2.2, 3.2) };
+    }
+    if (stype === 'AirCarrier') {
+      var lC = clampVal(21 + (hp / 90000) * 8 + tier * 0.2, 21, 30);
+      return { len: lC, wid: clampVal(lC * 0.18, 3.8, 5.4), h: 2.4 };
+    }
+    if (stype === 'Cruiser') {
+      var lR = clampVal(15 + (hp / 70000) * 7 + tier * 0.2, 15.5, 23.5);
+      return { len: lR, wid: clampVal(lR * (spd >= 35 ? 0.14 : 0.16), 2.3, 3.8), h: clampVal(1.8 + hp / 120000, 1.8, 2.5) };
+    }
+    if (stype === 'Destroyer') {
+      var lD = clampVal(10.5 + (hp / 32000) * 4.5 + tier * 0.12, 11, 16);
+      return { len: lD, wid: clampVal(lD * 0.135, 1.5, 2.3), h: 1.35 };
+    }
+    if (stype === 'Submarine') {
+      var lS = clampVal(9.5 + (hp / 25000) * 3.5, 9.8, 13.5);
+      return { len: lS, wid: clampVal(lS * 0.14, 1.35, 2.0), h: 1.05 };
+    }
+    return { len: 16.5, wid: 3.3, h: 2.0 };
+  }
+
+  function parseArtySlots(slotsStr, stype){
+    var def = stype === 'Battleship' ? { turrets: 4, barrels: 2 } : (stype === 'Cruiser' ? { turrets: 3, barrels: 3 } : (stype === 'Destroyer' ? { turrets: 3, barrels: 2 } : { turrets: 2, barrels: 2 }));
+    if (!slotsStr) return def;
+    var s = String(slotsStr);
+    var rx = /(\d+)\s*[xX×]\s*(\d+)/g;
+    var m, totalT = 0, maxB = 0;
+    while ((m = rx.exec(s)) !== null) {
+      totalT += Number(m[1]) || 0;
+      maxB = Math.max(maxB, Number(m[2]) || 0);
+    }
+    if (!totalT || !maxB) return def;
+    return { turrets: clampVal(totalT, 1, 6), barrels: clampVal(maxB, 1, 4) };
+  }
+
+  var CLASS_CODE = { Battleship: 'BB', Cruiser: 'CA', Destroyer: 'DD', AirCarrier: 'CV', Submarine: 'SS', Auxiliary: 'AUX' };
+
+  function buildStandardChips(stype, tier, nation, meta){
+    var chips = ['损管小组'];
+    if (stype === 'Battleship') {
+      chips.push('维修小组');
+      if (nation === 'germany' && tier >= 6) chips.push('水听器');
+      if (nation === 'usa' || nation === 'uk' || nation === 'france') chips.push('侦察机', '战斗机');
+      else if (nation === 'japan' || nation === 'ussr') chips.push('侦察机');
+      if (nation === 'france' && tier >= 7) chips.push('引擎增压');
+    } else if (stype === 'Cruiser') {
+      if (tier >= 9 || nation === 'uk' || nation === 'germany') chips.push('维修小组');
+      if (nation !== 'pan_asia') chips.push('水听器');
+      if ((nation === 'usa' || nation === 'ussr' || nation === 'uk') && tier >= 8) chips.push('监视雷达');
+      if (nation === 'italy' || nation === 'uk' || nation === 'pan_asia') chips.push('发烟器');
+      if (nation === 'france' || nation === 'italy') chips.push('引擎增压');
+      chips.push('防御型对空火力');
+      if (tier >= 6 && nation !== 'pan_asia') chips.push('侦察机', '战斗机');
+    } else if (stype === 'Destroyer') {
+      chips.push('引擎增压');
+      if (nation !== 'europe') chips.push('发烟器');
+      if (nation === 'germany' || nation === 'uk') chips.push('水听器');
+      if (nation === 'pan_asia' && tier >= 8) chips.push('监视雷达');
+      if (nation === 'europe' || nation === 'ussr' || tier >= 9) chips.push('维修小组');
+    } else if (stype === 'AirCarrier') {
+      chips.push('战斗机', '维修小组');
+    } else if (stype === 'Submarine') {
+      chips.push('水听器', '潜艇监控');
+    }
+    if (meta && meta.torp) chips.push('鱼雷发射管');
+    return chips;
+  }
+
+  function isLikelyBotName(name){
+    if (!name) return true;
+    var s = String(name).trim();
+    return /^[:#]|^用户_?\d{0,3}$|^bot/i.test(s);
+  }
+
+  function renderTooltipStatsBlock(el, name){
+    if (!el) return;
+    if ((active && active.isDemo) || isLikelyBotName(name)) {
+      el.innerHTML = '<div class="st-stats-msg">AI / 演示单位，无国服历史战绩</div>';
+      return;
+    }
+    var cached = playerStatsCache.get(name);
+    if (!cached || cached.state === 'loading') {
+      el.innerHTML = '<div class="st-stats-msg">正在查询国服 360 战绩…</div>';
+      return;
+    }
+    if (cached.state === 'hidden') {
+      el.innerHTML = '<div class="st-stats-msg">该玩家已隐藏战绩</div>';
+      return;
+    }
+    if (cached.state !== 'ok' || !cached.overall || !cached.overall.battles) {
+      el.innerHTML = '<div class="st-stats-msg">暂未查到国服公开战绩</div>';
+      return;
+    }
+    var ov = cached.overall;
+    var wr = Number(ov.winRate || 0);
+    var wrCls = wr >= 60 ? 'hi' : (wr >= 53 ? 'good' : (wr >= 48 ? 'mid' : 'low'));
+    var kd = ov.kd !== undefined && ov.kd !== null ? Number(ov.kd).toFixed(2) : '—';
+    var kdCls = Number(ov.kd || 0) >= 1.5 ? 'hi' : (Number(ov.kd || 0) >= 1.0 ? 'good' : (Number(ov.kd || 0) >= 0.7 ? 'mid' : 'low'));
+    var avgD = Number(ov.avgDmg || 0);
+    var dmgCls = avgD >= 80000 ? 'hi' : (avgD >= 55000 ? 'good' : (avgD >= 35000 ? 'mid' : 'low'));
+    el.innerHTML =
+      '<div class="st-kpi-grid">' +
+        '<div class="st-kpi"><b class="' + wrCls + '">' + (wr ? wr.toFixed(1) + '%' : '—') + '</b><span>胜率</span></div>' +
+        '<div class="st-kpi"><b class="' + kdCls + '">' + kd + '</b><span>K/D</span></div>' +
+        '<div class="st-kpi"><b>' + fmtNum(ov.battles) + '</b><span>场次</span></div>' +
+        '<div class="st-kpi"><b class="' + dmgCls + '">' + fmtNum(avgD) + '</b><span>场均伤害</span></div>' +
+      '</div>';
+  }
+
+  function fetchTooltipPlayerStats(name, eid){
+    if (!name || (active && active.isDemo) || isLikelyBotName(name)) return;
+    if (playerStatsCache.has(name)) return;
+    playerStatsCache.set(name, { state: 'loading' });
+    fetch('/api/wows?action=search&q=' + encodeURIComponent(name))
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        if (!res || !res.ok || !Array.isArray(res.players) || !res.players.length) {
+          playerStatsCache.set(name, { state: 'empty' });
+          if (tooltipEid === eid) renderTooltipStatsBlock($('stStatsBody'), name);
+          return null;
+        }
+        var lower = name.toLowerCase();
+        var hit = res.players.find(function(p){ return String(p.name || '').toLowerCase() === lower; }) || res.players[0];
+        if (hit.hidden) {
+          playerStatsCache.set(name, { state: 'hidden' });
+          if (tooltipEid === eid) renderTooltipStatsBlock($('stStatsBody'), name);
+          return null;
+        }
+        return fetch('/api/wows?action=stats&id=' + encodeURIComponent(hit.id)).then(function(r2){ return r2.json(); });
+      })
+      .then(function(st){
+        if (!st) return;
+        if (!st.ok || st.hidden) {
+          playerStatsCache.set(name, { state: st.hidden ? 'hidden' : 'empty' });
+        } else {
+          var ov = (st.overall && (st.overall.pvp || st.overall.rank || st.overall.pve)) || null;
+          playerStatsCache.set(name, { state: 'ok', overall: ov });
+        }
+        if (tooltipEid === eid) renderTooltipStatsBlock($('stStatsBody'), name);
+      })
+      .catch(function(){
+        playerStatsCache.set(name, { state: 'empty' });
+        if (tooltipEid === eid) renderTooltipStatsBlock($('stStatsBody'), name);
+      });
+  }
+
+  function updateShipTooltipLive(){
+    if (!tooltipEid || !active) return;
+    var ent = active.data.entities.find(function(e){ return e.eid === tooltipEid; });
+    if (!ent) return;
+    var meta = resolveShipMeta(ent.shipId);
+    var maxHp = ent.maxHP || (meta && meta.hp) || 0;
+    var curHp = sampleHpAt(ent, curT, maxHp);
+    var isDead = maxHp > 0 ? curHp <= 0 : !sampleAt(ent, curT);
+    var hpPct = maxHp ? Math.max(0, Math.min(100, curHp / maxHp * 100)) : (isDead ? 0 : 100);
+    var hpTxtEl = $('stLiveHp'), hpBarEl = $('stLiveHpBar');
+    if (hpTxtEl) hpTxtEl.textContent = isDead ? '已击沉' : (maxHp ? (curHp.toLocaleString() + ' / ' + maxHp.toLocaleString()) : '—');
+    if (hpBarEl) {
+      hpBarEl.style.width = hpPct.toFixed(1) + '%';
+      hpBarEl.style.background = ent.relation === 2 ? '#f87171' : (hpPct > 60 ? '#4ade80' : (hpPct > 30 ? '#facc15' : '#f87171'));
+    }
+  }
+
+  function closeShipTooltip(){
+    tooltipEid = 0;
+    var box = $('shipTooltip');
+    if (box) box.classList.remove('open');
+    document.querySelectorAll('#teamStrip span.is-sel').forEach(function(s){ s.classList.remove('is-sel'); });
+  }
+
+  function renderShipTooltip(eid){
+    var box = $('shipTooltip');
+    if (!box || !active) return;
+    var ent = active.data.entities.find(function(e){ return e.eid === eid; });
+    if (!ent) { closeShipTooltip(); return; }
+    tooltipEid = eid;
+    var meta = resolveShipMeta(ent.shipId);
+    var stype = entityClassType(ent);
+    var isEnemy = ent.relation === 2;
+    var variant = ent.isPlayer ? 'self' : (isEnemy ? 'enemy' : 'ally');
+    var tier = (meta && meta.tier) ? tierRoman(meta.tier) : '';
+    var shipName = meta ? meta.name : (TYPE_CN[stype] || '未知舰船');
+    var natCode = (meta && meta.nation) ? (NATION_CN[meta.nation] || meta.nation) : '';
+    var maxHp = ent.maxHP || (meta && meta.hp) || 0;
+    var curHp = sampleHpAt(ent, curT, maxHp);
+    var isDead = maxHp > 0 ? curHp <= 0 : !sampleAt(ent, curT);
+    var hpPct = maxHp ? Math.max(0, Math.min(100, curHp / maxHp * 100)) : (isDead ? 0 : 100);
+    var hpCol = isEnemy ? '#f87171' : (hpPct > 60 ? '#4ade80' : (hpPct > 30 ? '#facc15' : '#f87171'));
+
+    box.className = 'ship-tooltip open' + (isEnemy ? ' is-enemy' : (ent.isPlayer ? ' is-self' : ''));
+    var clanHtml = ent.clanTag ? '<span class="st-clan">[' + esc(ent.clanTag) + ']</span>' : '';
+    var chips = buildStandardChips(stype, (meta && meta.tier) || 8, (meta && meta.nation) ? String(meta.nation).toLowerCase() : '', meta);
+    var chipsHtml = chips.map(function(c){ return '<span class="st-chip">' + esc(c) + '</span>'; }).join('');
+
+    var specHtml = '';
+    if (meta) {
+      specHtml += '<div class="st-group-lbl">存活性</div>';
+      specHtml += '<div class="st-row"><span>血量</span><b>' + fmtNum(meta.hp) + '</b></div>';
+      if (meta.arty) {
+        var cleanSlots = meta.arty.slots ? String(meta.arty.slots).replace(/\t+/g, ' + ') : '';
+        specHtml += '<div class="st-group-lbl">主炮组</div>';
+        if (meta.arty.rng) specHtml += '<div class="st-row"><span>主炮射程</span><b>' + meta.arty.rng + ' km</b></div>';
+        if (meta.arty.rld) specHtml += '<div class="st-row"><span>装填时间</span><b>' + meta.arty.rld + ' s</b></div>';
+        if (meta.arty.cal) specHtml += '<div class="st-row"><span>口径 / 布局</span><b>' + meta.arty.cal + ' mm' + (cleanSlots ? ' · ' + esc(cleanSlots) : '') + '</b></div>';
+      }
+      if (meta.torp) {
+        specHtml += '<div class="st-group-lbl">鱼雷</div>';
+        specHtml += '<div class="st-row"><span>鱼雷配置</span><b>' + esc(typeof meta.torp === 'object' ? (meta.torp.rng ? meta.torp.rng + ' km' : '已配备') : String(meta.torp)) + '</b></div>';
+      }
+      if (meta.spd || meta.rud || meta.turn) {
+        specHtml += '<div class="st-group-lbl">机动性</div>';
+        if (meta.spd) specHtml += '<div class="st-row"><span>最高航速</span><b>' + meta.spd + ' 节</b></div>';
+        if (meta.rud) specHtml += '<div class="st-row"><span>转舵时间</span><b>' + meta.rud + ' s</b></div>';
+        if (meta.turn) specHtml += '<div class="st-row"><span>回转半径</span><b>' + fmtNum(meta.turn) + ' m</b></div>';
+      }
+      if (meta.detSea || meta.detAir) {
+        specHtml += '<div class="st-group-lbl">隐蔽性</div>';
+        if (meta.detSea) specHtml += '<div class="st-row"><span>对海被侦测</span><b>' + meta.detSea + ' km</b></div>';
+        if (meta.detAir) specHtml += '<div class="st-row"><span>对空被侦测</span><b>' + meta.detAir + ' km</b></div>';
+      }
+    } else {
+      specHtml = '<div class="st-stats-msg">暂无该舰船详细参数</div>';
+    }
+
+    box.innerHTML =
+      '<div class="st-head">' +
+        '<div>' +
+          '<div class="st-player">' + clanHtml + esc(ent.name) + '</div>' +
+          '<div class="st-sub">' +
+            (tier ? '<span class="st-tier">' + esc(tier) + '</span>' : '') +
+            classIconSvg(stype, 'st-ico', variant) +
+            '<span>' + esc(shipName) + '</span>' +
+            '<span class="st-cls">' + esc(CLASS_CODE[stype] || 'AUX') + '</span>' +
+            (natCode ? '<span class="st-nat">' + esc(natCode) + '</span>' : '') +
+          '</div>' +
+        '</div>' +
+        '<button type="button" class="st-close" id="stCloseBtn" aria-label="关闭">✕</button>' +
+      '</div>' +
+      '<div class="st-sec">' +
+        '<div class="st-sec-title">历史战绩</div>' +
+        '<div id="stStatsBody"></div>' +
+      '</div>' +
+      '<div class="st-sec">' +
+        '<div class="st-sec-title">当前状态</div>' +
+        '<div class="st-hp-head"><span>剩余血量</span><b id="stLiveHp">' + (isDead ? '已击沉' : (maxHp ? curHp.toLocaleString() + ' / ' + maxHp.toLocaleString() : '—')) + '</b></div>' +
+        '<div class="st-hp-bar"><i id="stLiveHpBar" style="width:' + hpPct.toFixed(1) + '%;background:' + hpCol + '"></i></div>' +
+        '<div class="st-row"><span>伤害</span><b>' + (ent.damage !== null ? fmtNum(ent.damage) : '—') + '</b></div>' +
+        '<div class="st-row"><span>承伤</span><b>' + (ent.potentialDamage !== null ? fmtNum(ent.potentialDamage) : '—') + '</b></div>' +
+        '<div class="st-row"><span>击杀</span><b>' + (ent.kills !== null ? String(ent.kills) : '0') + '</b></div>' +
+      '</div>' +
+      '<div class="st-sec">' +
+        '<div class="st-sec-title">标准配置</div>' +
+        '<div class="st-chips">' + chipsHtml + '</div>' +
+        '<div class="st-note">录像不包含玩家的实际配件与舰长，此处为该舰的通用配置能力</div>' +
+      '</div>' +
+      '<div class="st-sec">' +
+        '<div class="st-sec-title">船只属性</div>' +
+        specHtml +
+      '</div>';
+
+    var cBtn = $('stCloseBtn');
+    if (cBtn) cBtn.addEventListener('click', closeShipTooltip);
+    renderTooltipStatsBlock($('stStatsBody'), ent.name);
+    fetchTooltipPlayerStats(ent.name, eid);
+  }
+
   $('teamStrip').addEventListener('click', function(e){
     var s = e.target.closest('[data-pickeid]'); if (!s) return;
-    selectedEid = Number(s.getAttribute('data-pickeid'));
+    var eid = Number(s.getAttribute('data-pickeid'));
+    selectedEid = eid;
+    if (tooltipEid === eid) closeShipTooltip();
+    else renderShipTooltip(eid);
     updateHud(); draw();
+  });
+  $('teamStrip').addEventListener('pointerover', function(e){
+    var s = e.target.closest('[data-hovertxt]'); if (!s) return;
+    var pill = $('tsHoverPill'), stage = $('mainStage');
+    if (!pill || !stage) return;
+    var sr = s.getBoundingClientRect(), mr = stage.getBoundingClientRect();
+    pill.textContent = s.getAttribute('data-hovertxt');
+    pill.style.left = Math.max(80, Math.min(mr.width - 80, (sr.left + sr.width * 0.5) - mr.left)) + 'px';
+    pill.style.top = Math.max(26, sr.top - mr.top - 6) + 'px';
+    pill.classList.add('show');
+  });
+  $('teamStrip').addEventListener('pointerout', function(e){
+    var s = e.target.closest('[data-hovertxt]'); if (!s) return;
+    var pill = $('tsHoverPill'); if (pill) pill.classList.remove('show');
+  });
+  $('hsName').addEventListener('click', function(){
+    if (!active || !selectedEid) return;
+    if (tooltipEid === selectedEid) closeShipTooltip();
+    else { renderShipTooltip(selectedEid); updateHud(); }
+  });
+  document.addEventListener('pointerdown', function(e){
+    if (!tooltipEid) return;
+    if (e.target.closest('#shipTooltip') || e.target.closest('#teamStrip') || e.target.closest('#hsName')) return;
+    closeShipTooltip();
   });
 
   // Sidebar actions
@@ -2616,13 +3047,14 @@
 
   // Keyboard shortcuts
   window.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && tooltipEid) { closeShipTooltip(); return; }
     if (e.code === 'Space' && currentView === 'replay' && active && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')) {
       e.preventDefault(); $('playBtn').click();
     }
   });
 
   // Expose camera test harness
-  window.PYXCN_REPLAY_CAM_TEST = { buildCamera: buildCamera, drawSeg3D: drawSeg3D, draw: draw, loadDemoReplay: loadDemoReplay, setCam: function(c){ cam = Object.assign(cam, c); }, set3D: function(v){ opt3D = v; } };
+  window.PYXCN_REPLAY_CAM_TEST = { buildCamera: buildCamera, drawSeg3D: drawSeg3D, draw: draw, loadDemoReplay: loadDemoReplay, setCam: function(c){ cam = Object.assign(cam, c); }, set3D: function(v){ opt3D = v; }, computeShipDimensions: computeShipDimensions, parseArtySlots: parseArtySlots, openShipTooltip: renderShipTooltip, closeShipTooltip: closeShipTooltip };
 
   window.addEventListener('resize', draw);
   if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('/sw.js').catch(function(){}); }); }
