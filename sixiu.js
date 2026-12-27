@@ -289,7 +289,7 @@
   function formatQuestionPlain(q) {
     const ch = getChapter(q.chapterIndex);
     const ans = q.answers.map((a, i) => `${i + 1}. ${a}`).join('\n');
-    return `【${ch.code} · 第 ${q.id} 题】${q.title}\n材料要点：${q.material}\n设问：${q.prompt}\n答案要点：\n${ans}${q.tip ? `\n提示：${q.tip}` : ''}`;
+    return `【${ch.code} · 第 ${q.id} 题】${q.title}\n材料原文：\n${q.material}\n设问：${q.prompt}\n答案要点：\n${ans}${q.tip ? `\n提示：${q.tip}` : ''}`;
   }
 
   function formatAnswerOnly(q) {
@@ -316,7 +316,7 @@
       list.forEach((q) => {
         if (isMd) {
           parts.push(`### 第 ${q.id} 题：${q.title}`);
-          parts.push(`- **材料要点**：${q.material}`);
+          parts.push(`- **材料原文**：${q.material.replace(/\n/g, '\n  ')}`);
           parts.push(`- **设问**：${q.prompt}`);
           parts.push(`- **答案要点**：`);
           q.answers.forEach((a, i) => parts.push(`  ${i + 1}. ${a}`));
@@ -324,7 +324,7 @@
           parts.push('');
         } else {
           parts.push(`第 ${q.id} 题：${q.title}`);
-          parts.push(`材料要点：${q.material}`);
+          parts.push(`材料原文：\n${q.material}`);
           parts.push(`设问：${q.prompt}`);
           parts.push(`答案要点：`);
           q.answers.forEach((a, i) => parts.push(`  ${i + 1}. ${a}`));
@@ -369,20 +369,8 @@
 
         <h1 class="q-title">${highlightHtml(q.title, hl)}</h1>
 
-        ${q.materialImage ? `
-        <section class="q-block q-mat-photo-block" id="qMatPhotoBlock">
-          <div class="q-mat-head">
-            <h2 class="q-block-title material">完整材料原文（原图，点击放大）</h2>
-            <button type="button" class="mini-btn" id="qToggleMatImgBtn">收起原图</button>
-          </div>
-          <div class="q-material-img-wrap" id="qMatImgWrap">
-            <img class="q-material-img" id="qMatImg" loading="lazy" src="${esc(getAssetUrl(q.materialImage))}" alt="第 ${q.id} 题完整材料原图" title="点击放大查看完整材料原图" />
-            ${state.hideAnswers ? '<p class="q-mat-mask-note">当前处于「遮挡自测」模式，原图包含答案已模糊处理；点击图片可放大查看。</p>' : ''}
-          </div>
-        </section>` : ''}
-
         <section class="q-block">
-          <h2 class="q-block-title material">材料要点</h2>
+          <h2 class="q-block-title material">材料原文</h2>
           <div class="q-material-box">${highlightHtml(q.material, hl)}</div>
         </section>
 
@@ -451,41 +439,6 @@
     $('mainSheet').querySelectorAll('[data-kw]').forEach((btn) => {
       btn.addEventListener('click', () => runSearch(btn.getAttribute('data-kw'), true));
     });
-
-    const toggleMatBtn = $('qToggleMatImgBtn');
-    const matWrap = $('qMatImgWrap');
-    const matImg = $('qMatImg');
-    if (toggleMatBtn && matWrap) {
-      toggleMatBtn.addEventListener('click', () => {
-        const hidden = matWrap.classList.toggle('is-collapsed');
-        toggleMatBtn.textContent = hidden ? '展开原图' : '收起原图';
-      });
-    }
-    if (matImg) {
-      matImg.addEventListener('click', () => openMaterialLightbox(matImg.src, matImg.alt));
-    }
-  }
-
-  function openMaterialLightbox(src, alt) {
-    let lb = $('sixiuLightbox');
-    if (!lb) {
-      lb = document.createElement('div');
-      lb.id = 'sixiuLightbox';
-      lb.className = 'q-lightbox';
-      lb.setAttribute('role', 'dialog');
-      lb.setAttribute('aria-label', '原图放大预览');
-      lb.innerHTML = '<button type="button" class="q-lightbox-close" aria-label="关闭">×</button><img id="sixiuLightboxImg" src="" alt="" />';
-      document.body.appendChild(lb);
-      lb.addEventListener('click', (e) => {
-        if (e.target === lb || e.target.closest('.q-lightbox-close')) lb.classList.remove('open');
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && lb.classList.contains('open')) lb.classList.remove('open');
-      });
-    }
-    const img = $('sixiuLightboxImg');
-    if (img) { img.src = src; img.alt = alt || '材料原图'; }
-    lb.classList.add('open');
   }
 
   /* ============ View 2: Overview Table ============ */
