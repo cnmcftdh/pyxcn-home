@@ -3,53 +3,165 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="WoWS 反和谐舰船图鉴与双船横向对比（1,058 艘，支持真名与国服和谐名双向搜索）。" />
+  <meta name="description" content="WoWS 浩舰级舰船数据库：1,058 艘去和谐真名、DPM 排行、1–6 号升级品与 21 点舰长技能实时配装模拟器、4 船对比及 AP 碾压/跳弹试算器。" />
   <link rel="canonical" href="https://pyxcn.dpdns.org/wows/ships/" />
   <meta name="theme-color" content="#FFFFFF" id="themeColorMeta" />
-  <title>舰船图鉴 & 对比 · WoWS | pyxcn</title>
+  <title>舰船数据库 & 配装 · WoWS | pyxcn</title>
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="/assets/pwa-icon.svg" />
   <script>
     (function(){try{var s=localStorage.getItem('pyxcn_theme'),d=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches,t=(s==='dark'||s==='light')?s:(d?'dark':'light');document.documentElement.dataset.theme=t;var m=document.getElementById('themeColorMeta');if(m)m.setAttribute('content',t==='dark'?'#1E1F22':'#FFFFFF');}catch(e){document.documentElement.dataset.theme='light';}})();
   </script>
   <style>
-    :root{--accent:#0284c7;--accent-soft:rgba(2,132,199,.12);--bg-canvas:#F3F6FA;--bg-card:#FFF;--bg-header:rgba(255,255,255,.92);--bg-subtle:#EDF1F7;--border:#E2E8F0;--border-strong:#CBD5E1;--text-1:#0F172A;--text-2:#475569;--text-3:#64748B;--shadow:0 2px 12px rgba(15,23,42,.05);color-scheme:light}
-    [data-theme="dark"]{--accent:#38bdf8;--accent-soft:rgba(56,189,248,.16);--bg-canvas:#0f172a;--bg-card:#1e293b;--bg-header:rgba(30,41,59,.92);--bg-subtle:#283548;--border:rgba(255,255,255,.09);--border-strong:rgba(255,255,255,.18);--text-1:rgba(255,255,255,.94);--text-2:rgba(255,255,255,.72);--text-3:rgba(255,255,255,.50);--shadow:0 2px 16px rgba(0,0,0,.35);color-scheme:dark}
+    :root{
+      --accent:#0284c7;--accent-soft:rgba(2,132,199,.12);
+      --ok:#16a34a;--ok-soft:rgba(22,163,74,.14);
+      --warn:#d97706;--warn-soft:rgba(217,119,6,.14);
+      --bad:#dc2626;--bad-soft:rgba(220,38,38,.12);
+      --bg-canvas:#F3F6FA;--bg-card:#FFF;--bg-header:rgba(255,255,255,.94);--bg-subtle:#EDF1F7;
+      --border:#E2E8F0;--border-strong:#CBD5E1;
+      --text-1:#0F172A;--text-2:#475569;--text-3:#64748B;
+      --shadow:0 2px 12px rgba(15,23,42,.05);
+      color-scheme:light;
+    }
+    [data-theme="dark"]{
+      --accent:#38bdf8;--accent-soft:rgba(56,189,248,.16);
+      --ok:#4ade80;--ok-soft:rgba(74,222,128,.16);
+      --warn:#fbbf24;--warn-soft:rgba(251,191,36,.16);
+      --bad:#f87171;--bad-soft:rgba(248,113,113,.16);
+      --bg-canvas:#0b1220;--bg-card:#151f32;--bg-header:rgba(21,31,50,.94);--bg-subtle:#1e293b;
+      --border:rgba(148,163,184,.16);--border-strong:rgba(148,163,184,.28);
+      --text-1:rgba(248,250,252,.94);--text-2:rgba(203,213,225,.82);--text-3:rgba(148,163,184,.72);
+      --shadow:0 4px 18px rgba(0,0,0,.38);
+      color-scheme:dark;
+    }
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
     html,body{width:100%;max-width:100%;overflow-x:clip}
     body{font-family:"MiSans",Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg-canvas);color:var(--text-1);font-size:14px;line-height:1.5;min-height:100dvh;display:flex;flex-direction:column}
     a{color:inherit;text-decoration:none}button,input,select{font-family:inherit;color:inherit}button{cursor:pointer}svg{display:block;flex-shrink:0}
     .gh-header{position:sticky;top:0;z-index:50;height:52px;background:var(--bg-header);backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid var(--border)}
-    .header-inner{height:100%;max-width:1200px;margin:0 auto;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .header-inner{height:100%;max-width:1360px;margin:0 auto;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
     .header-left{display:flex;align-items:center;gap:12px}.header-right{display:flex;align-items:center;gap:6px}
     .gh-logo{display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:17px}
     .top-nav{display:flex;align-items:center;gap:2px}.top-nav a{padding:5px 9px;border-radius:7px;font-size:13px;font-weight:500;color:var(--text-2);white-space:nowrap}
     .top-nav a:hover{background:var(--bg-subtle);color:var(--text-1)}.top-nav a.is-active{background:var(--accent-soft);color:var(--accent);font-weight:700}
     .icon-btn{width:34px;height:34px;border-radius:50%;border:none;background:transparent;color:var(--text-2);display:grid;place-items:center}.icon-btn:hover{background:var(--bg-subtle)}
     .sun-btn .icon-moon{display:none}[data-theme="dark"] .sun-btn .icon-sun{display:none}[data-theme="dark"] .sun-btn .icon-moon{display:block}
-    .wrap{flex:1;max-width:1200px;width:100%;margin:0 auto;padding:14px 14px 40px;display:flex;flex-direction:column;gap:14px}
-    .crumb{font-size:12.5px;color:var(--text-3);display:flex;gap:6px;flex-wrap:wrap}.crumb a:hover{color:var(--text-1)}
-    .card{padding:16px;border-radius:14px;background:var(--bg-card);border:1px solid var(--border);box-shadow:var(--shadow)}
+    .wrap{flex:1;max-width:1360px;width:100%;margin:0 auto;padding:14px 14px 48px;display:flex;flex-direction:column;gap:12px}
+    .crumb{font-size:12.5px;color:var(--text-3);display:flex;gap:6px;flex-wrap:wrap;align-items:center}.crumb a:hover{color:var(--text-1)}
+    .mode-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border);box-shadow:var(--shadow)}
+    .mode-btn{padding:7px 14px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--text-2);font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;transition:.14s;white-space:nowrap}
+    .mode-btn:hover{background:var(--bg-subtle);color:var(--text-1)}
+    .mode-btn.active{background:var(--accent-soft);border-color:rgba(56,189,248,.35);color:var(--accent)}
+    .cmp-badge{min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--accent);color:#fff;font-size:11px;font-weight:800;display:inline-grid;place-items:center}
+    .view{display:none;flex-direction:column;gap:12px}.view.active{display:flex}
+    .card{padding:15px;border-radius:13px;background:var(--bg-card);border:1px solid var(--border);box-shadow:var(--shadow)}
+    .card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+    .card-title{font-size:15px;font-weight:800}
+    .sub{font-size:12px;color:var(--text-3)}
     .filter-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.filter-row .input{flex:1;min-width:180px}
-    .input,.select{height:38px;padding:0 12px;border-radius:9px;border:1px solid var(--border-strong);background:var(--bg-canvas);font-size:16px;outline:none}
-    .btn{height:30px;padding:0 10px;border-radius:7px;border:1px solid var(--border-strong);background:var(--bg-card);font-size:12px;font-weight:700}
-    .ship-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-    .ship-card{padding:12px;border-radius:11px;background:var(--bg-card);border:1px solid var(--border);display:flex;flex-direction:column;gap:4px;cursor:pointer;box-shadow:var(--shadow)}
-    .ship-card:hover,.ship-card.picked{border-color:var(--accent)}.ship-card.picked{background:var(--accent-soft)}
+    .input,.select{height:38px;padding:0 11px;border-radius:9px;border:1px solid var(--border-strong);background:var(--bg-canvas);font-size:15px;outline:none}
+    .input:focus,.select:focus{border-color:var(--accent)}
+    .btn{height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg-card);font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;transition:.14s;white-space:nowrap}
+    .btn:hover{border-color:var(--accent);color:var(--accent)}
+    .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+    .btn.primary:hover{filter:brightness(1.06);color:#fff}
+    .btn.sm{height:27px;padding:0 9px;font-size:11.5px;border-radius:6px}
+    .btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+    .seg{display:inline-flex;padding:3px;border-radius:8px;background:var(--bg-subtle);gap:3px}
+    .seg button{padding:4px 10px;border:none;border-radius:6px;background:transparent;color:var(--text-2);font-size:12px;font-weight:700}
+    .seg button.active{background:var(--bg-card);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+
+    /* Cards Grid */
+    .ship-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(256px,1fr));gap:10px}
+    .ship-card{padding:12px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border);display:flex;flex-direction:column;gap:6px;cursor:pointer;box-shadow:var(--shadow);transition:.14s}
+    .ship-card:hover{border-color:var(--accent);transform:translateY(-1px)}
+    .ship-card.picked{border-color:var(--accent);background:var(--accent-soft)}
     .ship-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
-    .ship-name{font-weight:800;font-size:14.5px}.ship-alias{font-size:11.5px;color:var(--text-3)}
-    .ship-tag{font-size:11px;padding:1px 6px;border-radius:999px;background:var(--bg-subtle);color:var(--text-2);font-weight:700;white-space:nowrap}
-    .ship-meta{font-size:12px;color:var(--text-3)}
-    .cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-    .bar-row{display:flex;flex-direction:column;gap:3px;font-size:12px}
-    .bar-track{height:7px;border-radius:999px;background:var(--bg-subtle);overflow:hidden}.bar-fill{height:100%;background:var(--accent);border-radius:999px}.bar-fill.b{background:#f59e0b}
-    @media (max-width:720px){.top-nav{display:none}.cmp-grid{grid-template-columns:1fr}}
+    .ship-name{font-weight:800;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .ship-alias{font-size:11.5px;color:var(--text-3);font-weight:500}
+    .tag{font-size:11px;padding:1px 6px;border-radius:999px;background:var(--bg-subtle);color:var(--text-2);font-weight:700;white-space:nowrap}
+    .tag.prem{background:var(--warn-soft);color:var(--warn)}
+    .tag.spec{background:var(--accent-soft);color:var(--accent)}
+    .sil-box{height:44px;display:flex;align-items:center;justify-content:center;background:var(--bg-subtle);border-radius:8px;padding:3px 6px;overflow:hidden}
+    .sil-box svg{width:100%;height:38px;display:block}
+    .sil-lg{height:82px;max-width:340px;width:100%;background:var(--bg-subtle);border-radius:10px;padding:6px 10px;display:flex;align-items:center;justify-content:center}
+    .sil-lg svg{width:100%;height:68px;display:block}
+    .mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font-size:11px;color:var(--text-2)}
+    .mini-stats div{background:var(--bg-subtle);border-radius:6px;padding:3px 6px;display:flex;justify-content:space-between;gap:4px}
+    .mini-stats b{font-variant-numeric:tabular-nums;color:var(--text-1)}
+    .card-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:2px}
+
+    /* Data Ranking Table */
+    .tbl-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:11px;background:var(--bg-card)}
+    table.dt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:980px}
+    table.dt th,table.dt td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+    table.dt th{font-size:11.5px;color:var(--text-3);font-weight:700;background:var(--bg-subtle);cursor:pointer;user-select:none;position:sticky;top:0}
+    table.dt th:hover,table.dt th.sorted{color:var(--accent)}
+    table.dt tbody tr{cursor:pointer}
+    table.dt tbody tr:hover td{background:var(--accent-soft)}
+    table.dt td.num{font-variant-numeric:tabular-nums;font-weight:600}
+
+    /* Detail & Fitting */
+    .detail-hero{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+    .detail-title{font-size:22px;font-weight:900;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .chip{font-size:11.5px;padding:3px 9px;border-radius:999px;background:var(--bg-subtle);border:1px solid var(--border);color:var(--text-2);font-weight:600}
+    .fit-layout{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;align-items:start}
+    .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+    .stat-card{padding:12px 13px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border)}
+    .stat-card h3{font-size:12.5px;font-weight:800;color:var(--accent);margin-bottom:6px;display:flex;justify-content:space-between}
+    .srow{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;padding:2.5px 0;border-bottom:1px dashed var(--border);gap:8px}
+    .srow:last-child{border-bottom:none}
+    .srow span{color:var(--text-2)}
+    .srow b{font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
+    .delta{font-size:11px;font-weight:800;margin-left:4px}
+    .delta.up{color:var(--ok)}.delta.down{color:var(--bad)}
+
+    .mod-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+    .mod-slot{display:flex;flex-direction:column;gap:4px}
+    .mod-slot label{font-size:11.5px;font-weight:700;color:var(--text-3)}
+    .mod-slot select{height:34px;padding:0 8px;border-radius:7px;border:1px solid var(--border-strong);background:var(--bg-card);font-size:12.5px;outline:none}
+
+    .skill-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:8px}
+    .sk-btn{padding:6px 4px;border-radius:7px;border:1px solid var(--border);background:var(--bg-canvas);font-size:11px;line-height:1.25;text-align:center;color:var(--text-2);transition:.12s;min-height:44px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px}
+    .sk-btn:hover:not(:disabled){border-color:var(--accent);color:var(--text-1)}
+    .sk-btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:800}
+    .sk-btn:disabled{opacity:.4;cursor:not-allowed}
+    .sk-pts{font-size:9.5px;color:var(--text-3);font-weight:700}
+
+    .sig-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+    .sig-chip{padding:4px 9px;border-radius:999px;border:1px solid var(--border-strong);background:var(--bg-canvas);font-size:11.5px;font-weight:600;color:var(--text-2);cursor:pointer;transition:.12s}
+    .sig-chip.on{background:var(--warn-soft);border-color:var(--warn);color:var(--warn);font-weight:800}
+
+    /* Compare Matrix */
+    .cmp-wrap{width:100%;overflow-x:auto;border:1px solid var(--border);border-radius:11px;background:var(--bg-card)}
+    table.cmpt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:620px}
+    table.cmpt th,table.cmpt td{padding:9px 10px;border-bottom:1px solid var(--border);text-align:center;vertical-align:middle}
+    table.cmpt th:first-child,table.cmpt td:first-child{text-align:left;font-weight:700;color:var(--text-2);background:var(--bg-subtle);min-width:130px;position:sticky;left:0}
+    table.cmpt td.best{color:var(--ok);font-weight:900;background:var(--ok-soft)}
+    table.cmpt td.num{font-variant-numeric:tabular-nums}
+
+    /* Mechanics */
+    .verdict{padding:10px 13px;border-radius:9px;font-size:13px;font-weight:700;margin-top:10px}
+    .verdict.ok{background:var(--ok-soft);color:var(--ok)}
+    .verdict.warn{background:var(--warn-soft);color:var(--warn)}
+    .verdict.bad{background:var(--bad-soft);color:var(--bad)}
+    .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(8px);background:rgba(15,23,42,.95);color:#fff;padding:8px 16px;border-radius:999px;font-size:12.5px;font-weight:700;opacity:0;pointer-events:none;transition:.18s;z-index:100}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+    @media (max-width:960px){.fit-layout{grid-template-columns:1fr}}
+    @media (max-width:720px){
+      .top-nav{display:none}
+      .input,.select,.mod-slot select{font-size:16px}
+      .skill-grid{grid-template-columns:repeat(3,1fr)}
+    }
   </style>
   <link rel="stylesheet" href="/watch.css?v=20261226w" media="(max-width: 320px), (max-width: 480px) and (max-height: 480px)" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="pyxcn" />
-  <meta property="og:title" content="舰船图鉴 & 对比 · WoWS | pyxcn" />
-  <meta property="og:description" content="WoWS 反和谐舰船图鉴与双船横向对比（1,058 艘，支持真名与国服和谐名双向搜索）。" />
+  <meta property="og:title" content="舰船数据库 & 配装 · WoWS | pyxcn" />
+  <meta property="og:description" content="WoWS 去和谐舰船数据库：DPM 排行、实时配装（1–6 配件 / 21 点舰长技能 / 信号旗）、4 船对比与 AP 碾压/跳弹试算器。" />
   <meta property="og:url" content="https://pyxcn.dpdns.org/wows/ships/" />
   <meta name="twitter:card" content="summary" />
 </head>
@@ -58,7 +170,7 @@
     <div class="header-inner">
       <div class="header-left">
         <a class="gh-logo" href="/"><svg viewBox="0 0 40 40" width="26" height="26"><circle cx="20" cy="20" r="18" fill="#FF9A2E" stroke="#1D2129" stroke-width="2"/><path d="M20 2 A18 18 0 0 1 38 20 L20 20 Z" fill="#7ED321" opacity="0.9"/><line x1="7" y1="7" x2="33" y2="33" stroke="#1D2129" stroke-width="2"/><circle cx="20" cy="20" r="18" fill="none" stroke="#1D2129" stroke-width="2"/></svg><span>pyxcn</span></a>
-        <nav class="top-nav"><a href="/">首页</a><a href="/mc/">Minecraft</a><a href="/wows/">WoWS</a><a href="/wows/stats/">查水表</a><a href="/wows/replay/">录像复盘</a><a href="/wows/ships/" class="is-active">舰船图鉴</a><a href="/drop/">Drop</a></nav>
+        <nav class="top-nav"><a href="/">首页</a><a href="/mc/">Minecraft</a><a href="/wows/">WoWS</a><a href="/wows/stats/">查水表</a><a href="/wows/replay/">录像复盘</a><a href="/wows/ships/" class="is-active">舰船数据库</a><a href="/drop/">Drop</a></nav>
       </div>
       <div class="header-right">
         <button type="button" class="icon-btn sun-btn" id="themeBtn" aria-label="切换主题">
@@ -68,77 +180,719 @@
       </div>
     </div>
   </header>
+
   <main class="wrap">
-    <nav class="crumb"><a href="/">首页</a><span>/</span><a href="/wows/">WoWS</a><span>/</span><b>舰船图鉴 & 对比</b></nav>
-    <div class="card">
-      <div class="filter-row">
-        <input type="text" class="input" id="shipQuery" placeholder="搜真名或国服和谐名（如：大和 / 鲸 / 岛风 / 芒）" />
-        <select class="select" id="nationSel"><option value="">全部系别</option><option value="usa">M系</option><option value="japan">R系</option><option value="ussr">S系</option><option value="germany">D系</option><option value="uk">Y系</option><option value="france">F系</option><option value="italy">I系</option><option value="pan_asia">C系</option><option value="europe">E系</option><option value="netherlands">HL系</option><option value="commonwealth">CW系</option><option value="pan_america">PA系</option><option value="spain">西系</option></select>
-        <select class="select" id="typeSel"><option value="">全部舰种</option><option value="Destroyer">驱逐 DD</option><option value="Cruiser">巡洋 CA/CL</option><option value="Battleship">战列 BB</option><option value="AirCarrier">航母 CV</option><option value="Submarine">潜艇 SS</option></select>
-        <select class="select" id="tierSel"><option value="">全部等级</option><option value="11">XI</option><option value="10">X</option><option value="9">IX</option><option value="8">VIII</option><option value="7">VII</option><option value="6">VI</option><option value="5">V</option><option value="4">IV</option><option value="3">III</option><option value="2">II</option><option value="1">I</option></select>
-      </div>
-      <div style="font-size:12px;color:var(--text-3);margin-top:8px" id="hint">加载反和谐舰船数据库中…</div>
+    <nav class="crumb"><a href="/">首页</a><span>/</span><a href="/wows/">WoWS</a><span>/</span><b>舰船数据库 & 配装</b></nav>
+
+    <div class="mode-bar" role="tablist">
+      <button type="button" class="mode-btn active" data-tab="browse">舰船总表 & 排行</button>
+      <button type="button" class="mode-btn" data-tab="detail">单舰详情 & 配装</button>
+      <button type="button" class="mode-btn" data-tab="compare">多船对比 <span class="cmp-badge" id="cmpBadge">0</span></button>
+      <button type="button" class="mode-btn" data-tab="mechanics">碾压 & 穿深速查</button>
     </div>
-    <div class="card" id="compareBox" style="display:none">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">
-        <h2 style="font-size:15px;font-weight:800">双船横向对比</h2>
-        <button type="button" class="btn" id="clearCmpBtn">清空对比</button>
+
+    <!-- VIEW 1: Browse & Ranking -->
+    <section class="view active" id="view-browse">
+      <div class="card">
+        <div class="filter-row">
+          <input type="text" class="input" id="shipQuery" placeholder="搜真名、国服和谐名或编号（如：大和 / 岛风 / PASC020）" />
+          <select class="select" id="nationSel">
+            <option value="">全部国家</option>
+            <option value="usa">美国</option><option value="japan">日本</option><option value="ussr">苏联</option>
+            <option value="germany">德国</option><option value="uk">英国</option><option value="france">法国</option>
+            <option value="italy">意大利</option><option value="pan_asia">泛亚</option><option value="europe">欧洲</option>
+            <option value="netherlands">荷兰</option><option value="commonwealth">英联邦</option>
+            <option value="pan_america">泛美</option><option value="spain">西班牙</option>
+          </select>
+          <select class="select" id="typeSel">
+            <option value="">全部舰种</option>
+            <option value="Destroyer">驱逐舰 (DD)</option>
+            <option value="Cruiser">巡洋舰 (CA/CL)</option>
+            <option value="Battleship">战列舰 (BB)</option>
+            <option value="AirCarrier">航空母舰 (CV)</option>
+            <option value="Submarine">潜艇 (SS)</option>
+          </select>
+          <select class="select" id="tierSel">
+            <option value="">全部等级</option>
+            <option value="11">★ 超级舰</option><option value="10">X</option><option value="9">IX</option>
+            <option value="8">VIII</option><option value="7">VII</option><option value="6">VI</option>
+            <option value="5">V</option><option value="4">IV</option><option value="3">III</option>
+            <option value="2">II</option><option value="1">I</option>
+          </select>
+          <select class="select" id="raritySel">
+            <option value="">全部来源</option>
+            <option value="tech">银币科技树</option>
+            <option value="prem">金币舰</option>
+            <option value="spec">特种舰</option>
+          </select>
+          <div class="seg" id="layoutSeg">
+            <button type="button" class="active" data-layout="cards">卡片</button>
+            <button type="button" data-layout="table">排行表</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <div class="sub" id="hint">正在加载去和谐舰船数据库、防空/副炮/消耗品与配装目录…</div>
+          <div class="sub" id="cmpQuickHint"></div>
+        </div>
       </div>
-      <div class="cmp-grid" id="compareGrid"></div>
-    </div>
-    <div class="ship-grid" id="shipGrid"></div>
+      <div id="browseOut"></div>
+    </section>
+
+    <!-- VIEW 2: Ship Detail & Live Fitting Simulator -->
+    <section class="view" id="view-detail">
+      <div id="detailOut" class="card">
+        <div class="sub">请先在「舰船总表 & 排行」中点击任意一艘舰船进入详情与实时配装模拟器。</div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: Multi-Ship Compare (up to 4) -->
+    <section class="view" id="view-compare">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">多船横向对比（最多 4 艘）</div>
+            <div class="sub">绿色高亮每行最优数值（装填、转舵、隐蔽越小越优；血量、DPM、射程、航速、防空越大越优）</div>
+          </div>
+          <button type="button" class="btn sm" id="clearCmpBtn">清空对比栏</button>
+        </div>
+        <div id="compareOut"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: Overmatch & Penetration Mechanics -->
+    <section class="view" id="view-mechanics">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">AP 碾压 & HE 穿深实时计算器</div>
+            <div class="sub">公式：AP 碾压 = ⌊口径 / 14.3⌋ mm · HE 穿深 = ⌊口径 / 分母⌋（IFHE ×1.25）</div>
+          </div>
+        </div>
+        <div class="filter-row">
+          <label class="sub">主炮口径 (mm)</label>
+          <input type="number" class="input" id="mechCal" value="460" min="76" max="510" step="1" style="max-width:140px;flex:0 0 auto" />
+          <label class="sub">HE 系数</label>
+          <select class="select" id="mechHeDiv">
+            <option value="6">1/6（常规）</option>
+            <option value="5">1/5（苏/英/美轻巡等）</option>
+            <option value="4">1/4（德/英战列等）</option>
+          </select>
+          <label class="sub" style="display:inline-flex;align-items:center;gap:5px;cursor:pointer">
+            <input type="checkbox" id="mechIfhe" /> 携带 IFHE (+25%)
+          </label>
+        </div>
+        <div id="mechOut" style="margin-top:12px"></div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:8px">常见装甲阈值与碾压口径速查</div>
+        <div class="tbl-wrap">
+          <table class="dt" style="min-width:600px">
+            <thead><tr><th>装甲厚度</th><th>常见部位</th><th>最低碾压口径</th><th>代表舰船</th></tr></thead>
+            <tbody>
+              <tr><td class="num">16 mm</td><td>T6–T7 战列 / 部分轻巡船壳</td><td class="num">229 mm</td><td>美重巡 203 无法碾压 · 234+ 可碾</td></tr>
+              <tr><td class="num">19 mm</td><td>T8+ 驱逐舰壳体 / 战列上层</td><td class="num">272 mm</td><td>大巡 283+ / 战列全系可碾压</td></tr>
+              <tr><td class="num">25 mm</td><td>T8–T10 巡洋船头船尾（常规）</td><td class="num">358 mm</td><td>380 / 381 / 406 mm 可碾压</td></tr>
+              <tr><td class="num">27 mm</td><td>美/德重巡船头船尾</td><td class="num">387 mm</td><td>406 mm（蒙大拿/俄亥俄）可碾压</td></tr>
+              <tr><td class="num">30 mm</td><td>T10 重巡中段甲板/侧板</td><td class="num">429 mm</td><td>431+（共和/雷神/457/460）可碾压</td></tr>
+              <tr><td class="num">32 mm</td><td>T8–T10 战列船头船尾</td><td class="num">458 mm</td><td>460 mm（大和/武藏/敷岛 510）可碾压</td></tr>
+              <tr><td class="num">38 mm</td><td>美战甲板（蒙大拿/佛蒙特）</td><td class="num">544 mm</td><td>现版本无常规主炮可碾压</td></tr>
+              <tr><td class="num">50 mm</td><td>苏巡/意战中段厚甲板</td><td class="num">715 mm</td><td>免疫全部 AP 碾压</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <div class="toast" id="toast"></div>
+
   <script>
-    (function(){
-      'use strict';
-      document.getElementById('themeBtn').addEventListener('click',function(){var n=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=n;var m=document.getElementById('themeColorMeta');if(m)m.setAttribute('content',n==='dark'?'#1E1F22':'#FFFFFF');try{localStorage.setItem('pyxcn_theme',n);}catch(_){}});
-      function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-      var TYPE_CN={Destroyer:'驱逐',Cruiser:'巡洋',Battleship:'战列',AirCarrier:'航母',Submarine:'潜艇'};
-      var NATION_CN={usa:'M系',japan:'R系',ussr:'S系',germany:'D系',uk:'Y系',france:'F系',italy:'I系',pan_asia:'C系',europe:'E系',netherlands:'HL系',commonwealth:'CW系',pan_america:'PA系',spain:'西系'};
-      var ships=[],byId=new Map(),pair=[];
-      var qEl=document.getElementById('shipQuery'),nEl=document.getElementById('nationSel'),tEl=document.getElementById('typeSel'),trEl=document.getElementById('tierSel');
-      var grid=document.getElementById('shipGrid'),hint=document.getElementById('hint'),cmpBox=document.getElementById('compareBox'),cmpGrid=document.getElementById('compareGrid');
+  (function(){
+    'use strict';
+    function $(id){ return document.getElementById(id); }
+    function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function fmtNum(n){ return (n===null||n===undefined||!Number.isFinite(Number(n))) ? '—' : Math.round(Number(n)).toLocaleString(); }
+    var toastTimer;
+    function toast(msg){ var el=$('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){el.classList.remove('show');},2200); }
 
-      fetch('../data/ships.json?v=20261226r').then(function(r){return r.json();}).then(function(arr){
-        ships=arr;arr.forEach(function(s){byId.set(Number(s.id),s);});render();
-      }).catch(function(){hint.textContent='数据库加载失败';});
+    $('themeBtn').addEventListener('click',function(){
+      var n=document.documentElement.dataset.theme==='dark'?'light':'dark';
+      document.documentElement.dataset.theme=n;
+      var m=$('themeColorMeta'); if(m)m.setAttribute('content',n==='dark'?'#1E1F22':'#FFFFFF');
+      try{localStorage.setItem('pyxcn_theme',n);}catch(_){}
+    });
 
-      function renderCmp(){
-        if(!pair.length){cmpBox.style.display='none';return;}
-        cmpBox.style.display='block';
-        var A=pair[0],B=pair[1]||{};
-        function bar(lbl,av,bv,mx,u){
-          var pa=Math.min(100,Math.round(((av||0)/mx)*100)),pb=Math.min(100,Math.round(((bv||0)/mx)*100));
-          return '<div class="bar-row"><span>'+lbl+'：<b>'+(av||0)+u+'</b>'+(pair[1]?(' vs <b>'+(bv||0)+u+'</b>'):'')+'</span><div class="bar-track"><div class="bar-fill" style="width:'+pa+'%"></div></div>'+(pair[1]?'<div class="bar-track"><div class="bar-fill b" style="width:'+pb+'%"></div></div>':'')+'</div>';
-        }
-        cmpGrid.innerHTML='<div style="display:flex;flex-direction:column;gap:8px"><div style="font-weight:800">A：T'+A.tier+' '+esc(A.name)+(B.id?('　vs　B：T'+B.tier+' '+esc(B.name)):'（再点一艘船对比）')+'</div>'+
-          bar('生命值',A.hp,B.hp,Math.max(A.hp||1,B.hp||1,100000),'')+bar('主炮射程',A.arty&&A.arty.rng,B.arty&&B.arty.rng,30,' km')+bar('主炮装填',A.arty&&A.arty.rld,B.arty&&B.arty.rld,35,' s')+'</div>'+
-          '<div style="display:flex;flex-direction:column;gap:8px">'+bar('最高航速',A.spd,B.spd,45,' 节')+bar('水面隐蔽',A.detSea,B.detSea,20,' km')+bar('转舵时间',A.rud,B.rud,25,' s')+bar('火力评分',A.power&&A.power.art,B.power&&B.power.art,100,'')+'</div>';
+    var TIER_ROMAN = ['','I','II','III','IV','V','VI','VII','VIII','IX','X','★'];
+    function tierRoman(t){ return TIER_ROMAN[t] || (t ? String(t) : ''); }
+    var TYPE_CN = { Destroyer:'驱逐舰', Cruiser:'巡洋舰', Battleship:'战列舰', AirCarrier:'航母', Submarine:'潜艇' };
+    var TYPE_SHORT = { Destroyer:'DD', Cruiser:'CA', Battleship:'BB', AirCarrier:'CV', Submarine:'SS' };
+    var NATION_CN = { usa:'美国', japan:'日本', ussr:'苏联', germany:'德国', uk:'英国', france:'法国', italy:'意大利', pan_asia:'泛亚', europe:'欧洲', netherlands:'荷兰', commonwealth:'英联邦', pan_america:'泛美', spain:'西班牙' };
+    var NATION_MOD_KEY = { usa:'USA', japan:'Japan', ussr:'Russia', germany:'Germany', uk:'United_Kingdom', france:'France', italy:'Italy', pan_asia:'Pan_Asia', europe:'Europe', netherlands:'Netherlands', commonwealth:'Commonwealth', pan_america:'Pan_America', spain:'Spain' };
+    var SIL_FALLBACK = {
+      Battleship:'M2 30 L20 31 L96 31 L98 30 L98 15 L93 12 L86 14 L84 12 L84 8 L78 8 L78 13 L72 14 L70 13 L70 5 L66 5 L66 14 L60 15 L58 14 L58 4 L48 4 L48 15 L42 15 L40 15 L40 7 L34 7 L34 15 L26 16 L24 15 L24 11 L18 11 L18 16 L10 19 L4 23 Z',
+      Cruiser:'M2 29 L94 30 L98 28 L98 17 L93 13 L87 15 L85 14 L85 7 L79 7 L79 15 L73 16 L71 15 L71 5 L62 5 L62 16 L56 16 L54 16 L54 9 L48 9 L48 16 L36 17 L33 16 L33 11 L27 11 L27 17 L16 18 L8 21 L3 24 Z',
+      Destroyer:'M2 27 L94 28 L98 26 L98 19 L93 16 L88 18 L86 17 L86 11 L80 11 L80 17 L74 17 L74 13 L68 13 L68 17 L48 18 L42 17 L42 13 L36 13 L36 18 L18 20 L8 22 L3 24 Z',
+      AirCarrier:'M2 30 L90 30 L98 28 L98 19 L92 16 L80 17 L74 16 L74 5 L64 5 L64 17 L48 17 L26 18 L8 20 L2 22 Z',
+      Submarine:'M2 22 L40 24 L88 23 L98 18 L98 15 L92 11 L78 12 L62 12 L62 5 L54 5 L54 13 L40 14 L12 17 L2 19 Z',
+    };
+
+    var ships = [], byId = new Map(), extraMap = {}, silData = null, fitData = null;
+    var activeTab = 'browse', layout = 'cards', sortKey = 'apDpm', sortDir = -1;
+    var cmpIds = []; // up to 4 ship IDs
+    var detailShipId = 0;
+    var fitState = { mods: [null,null,null,null,null,null], skills: new Set(), sigs: new Set() };
+
+    function normKey(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,''); }
+    function getSilPath(s){
+      if (silData && silData.p) {
+        if (s.code && silData.c[s.code] !== undefined) return silData.p[silData.c[s.code]];
+        var nk = normKey(s.name);
+        if (nk && silData.n[nk] !== undefined) return silData.p[silData.n[nk]];
       }
-      function render(){
-        var q=qEl.value.trim().toLowerCase(),n=nEl.value,t=tEl.value,tr=Number(trEl.value)||0;
-        var list=ships.filter(function(s){
-          if(n&&s.nation!==n)return false;if(t&&s.type!==t)return false;if(tr&&s.tier!==tr)return false;
-          if(q&&((s.name+' '+(s.cnName||'')+' '+(s.code||'')+' '+(s.desc||'')).toLowerCase().indexOf(q)===-1))return false;
-          return true;
-        });
-        hint.textContent='共 '+list.length+' 艘匹配（已启用反和谐真名，点击任意 1–2 艘船进行参数对比）';
-        var picked=new Set(pair.map(function(s){return s.id;}));
-        grid.innerHTML=list.slice(0,120).map(function(s){
-          return '<article class="ship-card'+(picked.has(s.id)?' picked':'')+'" data-sid="'+s.id+'">'+
-            '<div class="ship-top"><span class="ship-name">T'+s.tier+' '+esc(s.name)+'</span><span class="ship-tag">'+esc(TYPE_CN[s.type]||s.type)+'</span></div>'+
-            (s.cnName?'<div class="ship-alias">国服和谐名：'+esc(s.cnName)+'</div>':'')+
-            '<div class="ship-meta">'+esc(NATION_CN[s.nation]||s.nation)+(s.hp?(' · HP '+s.hp+' · '+s.spd+'节 · 隐蔽'+s.detSea+'km'):' · 基础档案')+'</div>'+
-            (s.arty?'<div class="ship-meta">主炮 '+esc(s.arty.slots)+' '+s.arty.cal+'mm · '+s.arty.rng+'km / '+s.arty.rld+'s</div>':'')+
-            '</article>';
+      return SIL_FALLBACK[s.type] || SIL_FALLBACK.Battleship;
+    }
+    function silSvg(s){
+      return '<svg viewBox="0 0 100 36" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="'+getSilPath(s)+'" fill="currentColor" opacity="0.72"/></svg>';
+    }
+
+    function parseBarrelCount(slotsStr){
+      if (!slotsStr) return 0;
+      var rx = /(\d+)\s*[xX×]\s*(\d+)/g, m, total = 0;
+      while ((m = rx.exec(String(slotsStr))) !== null) total += (Number(m[1]) || 0) * (Number(m[2]) || 0);
+      return total;
+    }
+    function overmatchMm(cal){ return cal ? Math.floor(Number(cal) / 14.3) : 0; }
+    function getModVal(modObj, key, shipType){
+      if (!modObj || !Object.prototype.hasOwnProperty.call(modObj, key)) return null;
+      var v = modObj[key];
+      if (typeof v === 'number' && Number.isFinite(v)) return v;
+      if (v && typeof v === 'object') {
+        if (typeof v[shipType] === 'number' && Number.isFinite(v[shipType])) return v[shipType];
+        if (typeof v.default === 'number' && Number.isFinite(v.default)) return v.default;
+      }
+      return null;
+    }
+    function getHeDiv(s){
+      var cal = (s.arty && s.arty.cal) || 0;
+      if (!cal) return 6;
+      if (s.nation === 'germany' && (s.type === 'Battleship' || s.type === 'Cruiser')) return 4;
+      if (s.nation === 'uk' && s.type === 'Battleship' && cal >= 300) return 4;
+      if (s.nation === 'japan' && s.type === 'Destroyer' && cal === 100) return 3.33;
+      return 6;
+    }
+
+    function calcShipStats(s, ex, fState, fData){
+      var a = s.arty || {};
+      var barrels = parseBarrelCount(a.slots);
+      var cal = Number(a.cal) || 0;
+      var hp = Number(s.hp) || 0;
+      var rld = Number(a.rld) || 0;
+      var rng = Number(a.rng) || 0;
+      var rot = Number(a.rot) || 0;
+      var disp = Number(a.disp) || 0;
+      var ap = Number(a.ap) || 0;
+      var he = Number(a.he) || 0;
+      var sap = Number(a.sap) || 0;
+      var spd = Number(s.spd) || 0;
+      var rud = Number(s.rud) || 0;
+      var turn = Number(s.turn) || 0;
+      var detSea = Number(s.detSea) || 0;
+      var detAir = Number(s.detAir) || 0;
+      var sec = (ex && ex.sec) ? Number(ex.sec) : 0;
+      var aaFar = (ex && ex.aa && ex.aa.far) ? Number(ex.aa.far.dps || 0) : 0;
+      var aaMed = (ex && ex.aa && ex.aa.medium) ? Number(ex.aa.medium.dps || 0) : 0;
+      var aaNear = (ex && ex.aa && ex.aa.near) ? Number(ex.aa.near.dps || 0) : 0;
+      var heDiv = getHeDiv(s);
+
+      // Apply fitting multipliers
+      var hpAdd = 0, rldMul = 1, rngMul = 1, rotMul = 1, dispMul = 1;
+      var apMul = 1, heMul = 1, hePenMul = 1, spdMul = 1, rudMul = 1;
+      var detMul = 1, detAirMul = 1, secMul = 1, aaMul = 1;
+      function applyModObj(m){
+        if (!m) return;
+        var v;
+        if ((v = getModVal(m, 'healthPerLevel', s.type)) !== null) hpAdd += v * (s.tier || 1);
+        if ((v = getModVal(m, 'GMShotDelay', s.type)) !== null) rldMul *= v;
+        if ((v = getModVal(m, 'GMMaxDist', s.type)) !== null) rngMul *= v;
+        if ((v = getModVal(m, 'GMRotationSpeed', s.type)) !== null) rotMul *= v;
+        if ((v = getModVal(m, 'GMIdealRadius', s.type)) !== null) dispMul *= v;
+        if ((v = getModVal(m, 'GMAPDamageCoeff', s.type)) !== null) apMul *= v;
+        if ((v = getModVal(m, 'GMHeavyCruiserCaliberDamageCoeff', s.type)) !== null && cal >= 190) apMul *= v;
+        if ((v = getModVal(m, 'GMHECSDamageCoeff', s.type)) !== null) heMul *= v;
+        if ((v = getModVal(m, 'GMPenetrationCoeffHE', s.type)) !== null) hePenMul *= v;
+        if ((v = getModVal(m, 'speedCoef', s.type)) !== null) spdMul *= v;
+        if ((v = getModVal(m, 'SGRudderTime', s.type)) !== null) rudMul *= v;
+        if ((v = getModVal(m, 'visibilityDistCoeff', s.type)) !== null) detMul *= v;
+        if ((v = getModVal(m, 'visibilityFactor', s.type)) !== null) detMul *= v;
+        if ((v = getModVal(m, 'planeVisibilityFactor', s.type)) !== null) detAirMul *= v;
+        if ((v = getModVal(m, 'visibilityFactorByPlane', s.type)) !== null) detAirMul *= v;
+        if ((v = getModVal(m, 'GSMaxDist', s.type)) !== null) secMul *= v;
+        if ((v = getModVal(m, 'AAAuraDamage', s.type)) !== null) aaMul *= v;
+      }
+
+      if (fState && fData) {
+        var modById = new Map((fData.mods || []).map(function(m){ return [m.id, m]; }));
+        (fState.mods || []).forEach(function(mid){ if (mid && modById.has(mid)) applyModObj(modById.get(mid).mod); });
+        var clsKey = TYPE_SHORT[s.type] || 'CA';
+        var skArr = (fData.skills && fData.skills[clsKey]) || [];
+        var skByCode = new Map(skArr.map(function(sk){ return [sk.code, sk]; }));
+        if (fState.skills) fState.skills.forEach(function(code){ if (skByCode.has(code)) applyModObj(skByCode.get(code).mod); });
+        var sigById = new Map((fData.signals || []).map(function(sg){ return [sg.id, sg]; }));
+        if (fState.sigs) fState.sigs.forEach(function(sid){ if (sigById.has(sid)) applyModObj(sigById.get(sid).mod); });
+      }
+
+      var fHp = Math.round(hp + hpAdd);
+      var fRld = rld ? Math.round(rld * rldMul * 100) / 100 : 0;
+      var fRng = rng ? Math.round(rng * rngMul * 10) / 10 : 0;
+      var fRot = rot ? Math.round(rot * rotMul * 10) / 10 : 0;
+      var fDisp = disp ? Math.round(disp * dispMul) : 0;
+      var fAp = Math.round(ap * apMul);
+      var fHe = Math.round(he * heMul);
+      var fSap = Math.round(sap * heMul);
+      var fSpd = spd ? Math.round(spd * spdMul * 10) / 10 : 0;
+      var fRud = rud ? Math.round(rud * rudMul * 10) / 10 : 0;
+      var fDetSea = detSea ? Math.round(detSea * detMul * 100) / 100 : 0;
+      var fDetAir = detAir ? Math.round(detAir * detAirMul * 100) / 100 : 0;
+      var fSec = sec ? Math.round(sec * secMul * 10) / 10 : 0;
+      var fAaFar = Math.round(aaFar * aaMul);
+      var fAaMed = Math.round(aaMed * aaMul);
+      var fAaNear = Math.round(aaNear * aaMul);
+      var salvaAp = barrels * fAp;
+      var salvaHe = barrels * fHe;
+      var salvaSap = barrels * fSap;
+      var apDpm = (fRld > 0 && barrels > 0) ? Math.round(salvaAp * 60 / fRld) : 0;
+      var heDpm = (fRld > 0 && barrels > 0) ? Math.round(salvaHe * 60 / fRld) : 0;
+      var sapDpm = (fRld > 0 && barrels > 0) ? Math.round(salvaSap * 60 / fRld) : 0;
+      var hePen = cal ? Math.floor((cal / heDiv) * hePenMul) : 0;
+      var om = overmatchMm(cal);
+      return {
+        barrels: barrels, cal: cal, overmatch: om, hePen: hePen, heDiv: heDiv,
+        hp: fHp, rld: fRld, rng: fRng, rot: fRot, disp: fDisp,
+        ap: fAp, he: fHe, sap: fSap, salvaAp: salvaAp, salvaHe: salvaHe, salvaSap: salvaSap,
+        apDpm: apDpm, heDpm: heDpm, sapDpm: sapDpm,
+        spd: fSpd, rud: fRud, turn: turn, detSea: fDetSea, detAir: fDetAir,
+        sec: fSec, aaFar: fAaFar, aaMed: fAaMed, aaNear: fAaNear
+      };
+    }
+
+    // Tabs
+    function switchTab(t){
+      activeTab = t;
+      document.querySelectorAll('.mode-btn').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-tab') === t); });
+      document.querySelectorAll('.view').forEach(function(v){ v.classList.toggle('active', v.id === 'view-' + t); });
+      if (t === 'browse') renderBrowse();
+      else if (t === 'detail') renderDetail();
+      else if (t === 'compare') renderCompare();
+      else if (t === 'mechanics') renderMechanics();
+    }
+    document.querySelectorAll('.mode-btn').forEach(function(b){ b.addEventListener('click', function(){ switchTab(b.getAttribute('data-tab')); }); });
+
+    function updateCmpBadge(){
+      $('cmpBadge').textContent = String(cmpIds.length);
+      $('cmpQuickHint').textContent = cmpIds.length ? ('已选对比 ' + cmpIds.length + ' / 4 艘') : '';
+    }
+    function toggleCmp(id){
+      var idx = cmpIds.indexOf(id);
+      if (idx !== -1) cmpIds.splice(idx, 1);
+      else {
+        if (cmpIds.length >= 4) { toast('最多同时对比 4 艘舰船'); return; }
+        cmpIds.push(id);
+      }
+      updateCmpBadge();
+      if (activeTab === 'browse') renderBrowse();
+      else if (activeTab === 'detail') renderDetail();
+      else if (activeTab === 'compare') renderCompare();
+    }
+
+    function openDetail(id, keepFit){
+      detailShipId = id;
+      if (!keepFit) fitState = { mods: [null,null,null,null,null,null], skills: new Set(), sigs: new Set() };
+      switchTab('detail');
+    }
+
+    function getFilteredShips(){
+      var q = $('shipQuery').value.trim().toLowerCase();
+      var nat = $('nationSel').value, tp = $('typeSel').value, tr = Number($('tierSel').value) || 0, rar = $('raritySel').value;
+      var list = ships.filter(function(s){
+        if (nat && s.nation !== nat) return false;
+        if (tp && s.type !== tp) return false;
+        if (tr && Number(s.tier) !== tr) return false;
+        if (rar === 'tech' && (s.premium || s.special)) return false;
+        if (rar === 'prem' && !s.premium) return false;
+        if (rar === 'spec' && !s.special) return false;
+        if (!q) return true;
+        return ((s.name||'') + ' ' + (s.cnName||'') + ' ' + (s.code||'')).toLowerCase().indexOf(q) !== -1;
+      });
+      var enriched = list.map(function(s){
+        var st = calcShipStats(s, extraMap[String(s.id >>> 0)], null, null);
+        return { s: s, st: st, heSapDpm: Math.max(st.heDpm, st.sapDpm), aaFar: st.aaFar };
+      });
+      enriched.sort(function(a, b){
+        var va, vb;
+        if (sortKey === 'tier') { va = a.s.tier; vb = b.s.tier; }
+        else if (sortKey === 'name') { return String(a.s.name).localeCompare(String(b.s.name), 'zh') * sortDir; }
+        else if (sortKey === 'heSapDpm') { va = a.heSapDpm; vb = b.heSapDpm; }
+        else if (sortKey === 'aaFar') { va = a.aaFar; vb = b.aaFar; }
+        else { va = a.st[sortKey] || 0; vb = b.st[sortKey] || 0; }
+        if (va === vb) return (b.s.tier - a.s.tier) || ((b.s.hp||0) - (a.s.hp||0));
+        return (va - vb) * sortDir;
+      });
+      return enriched;
+    }
+
+    function renderBrowse(){
+      var items = getFilteredShips();
+      $('hint').textContent = '共收录 ' + ships.length.toLocaleString() + ' 艘去和谐舰船 · 当前匹配 ' + items.length + ' 艘（点击卡片进入详情与配装）';
+      var out = $('browseOut');
+      if (!items.length) { out.innerHTML = '<div class="card sub" style="text-align:center;padding:30px">未找到符合条件的舰船</div>'; return; }
+      if (layout === 'table') {
+        var cols = [
+          ['name','舰船'], ['tier','级'], ['hp','血量'], ['apDpm','AP DPM'], ['heSapDpm','HE/SAP DPM'],
+          ['salvaAp','AP齐射'], ['cal','口径/碾压'], ['rng','射程'], ['rld','装填'], ['sec','副炮'],
+          ['spd','航速'], ['detSea','隐蔽(海)'], ['aaFar','防空远圈']
+        ];
+        var ths = cols.map(function(c){
+          var arrow = sortKey === c[0] ? (sortDir < 0 ? ' ↓' : ' ↑') : '';
+          return '<th data-sort="'+c[0]+'" class="'+(sortKey===c[0]?'sorted':'')+'">'+c[1]+arrow+'</th>';
+        }).join('') + '<th>对比</th>';
+        var rows = items.slice(0, 200).map(function(it){
+          var s = it.s, st = it.st, picked = cmpIds.indexOf(s.id) !== -1;
+          var alias = s.cnName ? ' <span class="ship-alias">('+esc(s.cnName)+')</span>' : '';
+          return '<tr data-open="'+s.id+'">' +
+            '<td><b>'+esc(s.name)+'</b>'+alias+'<div class="sub">'+esc(NATION_CN[s.nation]||s.nation)+' · '+esc(TYPE_SHORT[s.type]||s.type)+'</div></td>' +
+            '<td class="num">'+tierRoman(s.tier)+'</td>' +
+            '<td class="num">'+fmtNum(st.hp)+'</td>' +
+            '<td class="num">'+(st.apDpm?fmtNum(st.apDpm):'—')+'</td>' +
+            '<td class="num">'+(it.heSapDpm?fmtNum(it.heSapDpm):'—')+'</td>' +
+            '<td class="num">'+(st.salvaAp?fmtNum(st.salvaAp):'—')+'</td>' +
+            '<td class="num">'+(st.cal?(st.cal+' / '+st.overmatch+'mm'):'—')+'</td>' +
+            '<td class="num">'+(st.rng?(st.rng+' km'):'—')+'</td>' +
+            '<td class="num">'+(st.rld?(st.rld+' s'):'—')+'</td>' +
+            '<td class="num">'+(st.sec?(st.sec+' km'):'—')+'</td>' +
+            '<td class="num">'+(st.spd?(st.spd+' kt'):'—')+'</td>' +
+            '<td class="num">'+(st.detSea?(st.detSea+' km'):'—')+'</td>' +
+            '<td class="num">'+(st.aaFar?fmtNum(st.aaFar):'—')+'</td>' +
+            '<td><button type="button" class="btn sm'+(picked?' on':'')+'" data-cmp="'+s.id+'">'+(picked?'已选':'+对比')+'</button></td>' +
+          '</tr>';
         }).join('');
+        out.innerHTML = '<div class="tbl-wrap"><table class="dt"><thead><tr>'+ths+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+        out.querySelectorAll('[data-sort]').forEach(function(th){
+          th.addEventListener('click', function(){
+            var k = th.getAttribute('data-sort');
+            if (sortKey === k) sortDir *= -1;
+            else { sortKey = k; sortDir = (k === 'rld' || k === 'detSea' || k === 'name') ? 1 : -1; }
+            renderBrowse();
+          });
+        });
+      } else {
+        var cards = items.slice(0, 96).map(function(it){
+          var s = it.s, st = it.st, picked = cmpIds.indexOf(s.id) !== -1;
+          var rTag = s.premium ? '<span class="tag prem">金币</span>' : (s.special ? '<span class="tag spec">特种</span>' : '');
+          var alias = s.cnName ? ' <span class="ship-alias">('+esc(s.cnName)+')</span>' : '';
+          return '<div class="ship-card'+(picked?' picked':'')+'" data-open="'+s.id+'">' +
+            '<div class="ship-top"><span class="ship-name">'+tierRoman(s.tier)+' '+esc(s.name)+alias+'</span><span class="tag">'+esc(TYPE_SHORT[s.type]||s.type)+'</span></div>' +
+            '<div class="sil-box">'+silSvg(s)+'</div>' +
+            '<div class="mini-stats">' +
+              '<div><span>HP</span><b>'+fmtNum(st.hp)+'</b></div>' +
+              '<div><span>AP</span><b>'+(st.apDpm?Math.round(st.apDpm/1000)+'k':'—')+'</b></div>' +
+              '<div><span>隐蔽</span><b>'+(st.detSea?st.detSea.toFixed(1):'—')+'</b></div>' +
+              '<div><span>口径</span><b>'+(st.cal||'—')+'</b></div>' +
+              '<div><span>射程</span><b>'+(st.rng||'—')+'</b></div>' +
+              '<div><span>航速</span><b>'+(st.spd||'—')+'</b></div>' +
+            '</div>' +
+            '<div class="card-foot"><span class="sub">'+esc(NATION_CN[s.nation]||s.nation)+' '+rTag+'</span><button type="button" class="btn sm'+(picked?' on':'')+'" data-cmp="'+s.id+'">'+(picked?'✓ 已选':'+ 对比')+'</button></div>' +
+          '</div>';
+        }).join('');
+        out.innerHTML = '<div class="ship-grid">'+cards+'</div>';
       }
-      [qEl,nEl,tEl,trEl].forEach(function(el){el.addEventListener('input',render);el.addEventListener('change',render);});
-      grid.addEventListener('click',function(e){var c=e.target.closest('.ship-card[data-sid]');if(!c)return;var s=byId.get(Number(c.getAttribute('data-sid')));if(!s)return;var i=pair.findIndex(function(x){return x.id===s.id;});if(i!==-1)pair.splice(i,1);else if(pair.length>=2)pair=[pair[1],s];else pair.push(s);renderCmp();render();});
-      document.getElementById('clearCmpBtn').addEventListener('click',function(){pair=[];renderCmp();render();});
-      if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
-    })();
+      out.querySelectorAll('[data-cmp]').forEach(function(b){
+        b.addEventListener('click', function(e){ e.stopPropagation(); toggleCmp(Number(b.getAttribute('data-cmp')) >>> 0); });
+      });
+      out.querySelectorAll('[data-open]').forEach(function(el){
+        el.addEventListener('click', function(){ openDetail(Number(el.getAttribute('data-open')) >>> 0); });
+      });
+    }
+
+    function fmtDelta(base, cur, lowerBetter, suffix){
+      if (!base && !cur) return '—';
+      if (Math.abs(cur - base) < 0.001) return esc(String(cur) + (suffix||''));
+      var good = lowerBetter ? (cur < base) : (cur > base);
+      var diff = cur - base;
+      var txt = (diff > 0 ? '+' : '') + (Number.isInteger(diff) ? diff : diff.toFixed(2).replace(/\.?0+$/,''));
+      return '<span>'+esc(String(cur)+(suffix||''))+'</span><span class="delta '+(good?'up':'down')+'">('+txt+')</span>';
+    }
+
+    function renderDetail(){
+      var host = $('detailOut');
+      var s = byId.get(detailShipId) || ships[0];
+      if (!s) { host.innerHTML = '<div class="sub">舰船数据尚未加载完成</div>'; return; }
+      detailShipId = s.id;
+      var ex = extraMap[String(s.id >>> 0)] || {};
+      var base = calcShipStats(s, ex, null, null);
+      var cur = calcShipStats(s, ex, fitState, fitData);
+      var picked = cmpIds.indexOf(s.id) !== -1;
+      var alias = s.cnName ? ' <span class="ship-alias">（国服和谐名：'+esc(s.cnName)+'）</span>' : '';
+      var loadChips = (ex.load || []).map(function(x){ return '<span class="chip">'+esc(x)+'</span>'; }).join('');
+      var slotsHtml = '';
+      if (fitData && fitData.mods) {
+        var natModKey = NATION_MOD_KEY[s.nation] || '';
+        for (var sl = 0; sl < 6; sl++) {
+          var opts = fitData.mods.filter(function(m){
+            if (m.slot !== sl) return false;
+            if (m.st.length && m.st.indexOf(s.type) === -1) return false;
+            if (m.nat.length && natModKey && m.nat.indexOf(natModKey) === -1) return false;
+            if (m.lv.length && m.lv.indexOf(s.tier) === -1 && !(m.sh || []).some(function(sc){ return s.code && sc.indexOf(s.code) === 0; })) return false;
+            return true;
+          });
+          var selVal = fitState.mods[sl] || '';
+          slotsHtml += '<div class="mod-slot"><label>'+(sl+1)+' 号插槽</label><select data-slot="'+sl+'"><option value="">（不安装）</option>' +
+            opts.map(function(m){ return '<option value="'+esc(m.id)+'"'+(selVal===m.id?' selected':'')+'>'+esc(m.name)+'</option>'; }).join('') +
+          '</select></div>';
+        }
+      }
+
+      var clsKey = TYPE_SHORT[s.type] || 'CA';
+      var skList = (fitData && fitData.skills && fitData.skills[clsKey]) || [];
+      var usedPts = 0, maxTier = 0;
+      skList.forEach(function(sk){ if (fitState.skills.has(sk.code)) { usedPts += sk.tier; maxTier = Math.max(maxTier, sk.tier); } });
+      var skHtml = '';
+      for (var rowT = 1; rowT <= 4; rowT++) {
+        var rowSkills = skList.filter(function(x){ return x.tier === rowT; }).sort(function(a,b){ return a.col - b.col; });
+        rowSkills.forEach(function(sk){
+          var isOn = fitState.skills.has(sk.code);
+          var locked = !isOn && ((rowT > 1 && maxTier < rowT - 1) || (usedPts + sk.tier > 21));
+          skHtml += '<button type="button" class="sk-btn'+(isOn?' on':'')+'" data-sk="'+esc(sk.code)+'"'+(locked?' disabled':'')+'><span>'+esc(sk.name)+'</span><span class="sk-pts">'+sk.tier+'点</span></button>';
+        });
+      }
+
+      var sigHtml = ((fitData && fitData.signals) || []).map(function(sg){
+        var on = fitState.sigs.has(sg.id);
+        return '<button type="button" class="sig-chip'+(on?' on':'')+'" data-sig="'+esc(sg.id)+'" title="'+esc(sg.desc||'')+'">'+esc(sg.name)+'</button>';
+      }).join('');
+
+      var rcStr = ex.rc ? (Math.round(ex.rc * 1000) / 10) + '%（核心/重伤）' : '常规系数';
+      var aaStr = ex.aa ? ('远 '+cur.aaFar+' ('+(ex.aa.far?ex.aa.far.r:'—')+'km) / 中 '+cur.aaMed+' ('+(ex.aa.medium?ex.aa.medium.r:'—')+'km) / 近 '+cur.aaNear+' ('+(ex.aa.near?ex.aa.near.r:'—')+'km)') : '—';
+      var aswStr = ex.asw ? (ex.asw.r+' km · '+ex.asw.n+' 波 · 冷却 '+ex.asw.t+'s') : '—';
+      var usnImp = (s.nation === 'usa' && s.type === 'Cruiser' && cur.cal === 203);
+
+      host.innerHTML =
+        '<div class="detail-hero">' +
+          '<div style="flex:1;min-width:260px">' +
+            '<div class="detail-title"><span>'+tierRoman(s.tier)+'</span><span>'+esc(s.name)+'</span><span class="tag">'+esc(TYPE_CN[s.type]||s.type)+'</span><span class="tag">'+esc(NATION_CN[s.nation]||s.nation)+'</span>'+(s.premium?'<span class="tag prem">金币</span>':(s.special?'<span class="tag spec">特种</span>':''))+'</div>' +
+            alias +
+            '<div class="sub" style="margin-top:4px">编号：'+esc(s.code||'—')+' · '+esc(s.desc||'')+'</div>' +
+            (loadChips ? '<div class="chip-row">'+loadChips+'</div>' : '') +
+          '</div>' +
+          '<div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">' +
+            '<div class="sil-lg">'+silSvg(s)+'</div>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+              '<button type="button" class="btn sm'+(picked?' on':'')+'" id="dtCmpBtn">'+(picked?'✓ 已在对比栏':'+ 加入对比')+'</button>' +
+              '<button type="button" class="btn sm" id="dtShareBtn">复制配装链接</button>' +
+              '<button type="button" class="btn sm" id="dtResetBtn">重置配装</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="fit-layout" style="margin-top:14px">' +
+          '<div style="display:flex;flex-direction:column;gap:12px">' +
+            '<div class="stat-grid">' +
+              '<div class="stat-card"><h3>存活性</h3>' +
+                '<div class="srow"><span>生命值</span><b>'+fmtDelta(base.hp, cur.hp, false, '')+'</b></div>' +
+                '<div class="srow"><span>维修回复系数</span><b>'+esc(rcStr)+'</b></div>' +
+                '<div class="srow"><span>反潜空袭</span><b>'+esc(aswStr)+'</b></div>' +
+              '</div>' +
+              '<div class="stat-card"><h3>主炮火力</h3>' +
+                '<div class="srow"><span>炮塔 / 管数</span><b>'+esc((s.arty&&s.arty.slots?String(s.arty.slots).replace(/\t+/g,' + '):'—'))+'（'+cur.barrels+'管）</b></div>' +
+                '<div class="srow"><span>口径 / AP碾压</span><b>'+cur.cal+' mm / '+cur.overmatch+' mm</b></div>' +
+                '<div class="srow"><span>HE穿深</span><b>'+fmtDelta(base.hePen, cur.hePen, false, ' mm')+'</b></div>' +
+                '<div class="srow"><span>装填时间</span><b>'+fmtDelta(base.rld, cur.rld, true, ' s')+'</b></div>' +
+                '<div class="srow"><span>AP DPM</span><b>'+fmtDelta(base.apDpm, cur.apDpm, false, '')+'</b></div>' +
+                '<div class="srow"><span>HE DPM</span><b>'+fmtDelta(base.heDpm, cur.heDpm, false, '')+'</b></div>' +
+                (cur.sapDpm ? '<div class="srow"><span>SAP DPM</span><b>'+fmtDelta(base.sapDpm, cur.sapDpm, false, '')+'</b></div>' : '') +
+                '<div class="srow"><span>AP 单轮齐射</span><b>'+fmtDelta(base.salvaAp, cur.salvaAp, false, '')+'</b></div>' +
+                '<div class="srow"><span>主炮射程</span><b>'+fmtDelta(base.rng, cur.rng, false, ' km')+'</b></div>' +
+                '<div class="srow"><span>180° 转炮 / 散布</span><b>'+fmtDelta(base.rot, cur.rot, true, ' s')+' / '+fmtDelta(base.disp, cur.disp, true, ' m')+'</b></div>' +
+              '</div>' +
+              '<div class="stat-card"><h3>副炮 · 鱼雷 · 防空</h3>' +
+                '<div class="srow"><span>副炮射程</span><b>'+(cur.sec?fmtDelta(base.sec, cur.sec, false, ' km'):'—')+'</b></div>' +
+                '<div class="srow"><span>鱼雷射程</span><b>'+(ex.torp?(ex.torp+' km'):'—')+'</b></div>' +
+                '<div class="srow"><span>防空三圈 DPS</span><b style="font-size:11.5px">'+esc(aaStr)+'</b></div>' +
+              '</div>' +
+              '<div class="stat-card"><h3>机动与隐蔽</h3>' +
+                '<div class="srow"><span>最高航速</span><b>'+fmtDelta(base.spd, cur.spd, false, ' 节')+'</b></div>' +
+                '<div class="srow"><span>转舵时间</span><b>'+fmtDelta(base.rud, cur.rud, true, ' s')+'</b></div>' +
+                '<div class="srow"><span>回转半径</span><b>'+fmtNum(cur.turn)+' m</b></div>' +
+                '<div class="srow"><span>对海隐蔽</span><b>'+fmtDelta(base.detSea, cur.detSea, true, ' km')+'</b></div>' +
+                '<div class="srow"><span>对空隐蔽</span><b>'+fmtDelta(base.detAir, cur.detAir, true, ' km')+'</b></div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="stat-card"><h3>内置碾压 & 跳弹试算器 <span class="sub">'+(usnImp?'美巡特跳 60°–67.5°':'常规跳弹 45°–60°')+'</span></h3>' +
+              '<div class="filter-row" style="margin-top:6px">' +
+                '<label class="sub">目标装甲(mm)</label><input type="number" class="input" id="penArmor" value="30" min="1" max="500" style="width:92px;height:34px;flex:0 0 auto" />' +
+                '<label class="sub">入射角度(°)</label><input type="number" class="input" id="penAngle" value="52" min="0" max="90" style="width:92px;height:34px;flex:0 0 auto" />' +
+              '</div>' +
+              '<div id="penVerdict"></div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div style="display:flex;flex-direction:column;gap:12px">' +
+            '<div class="stat-card"><h3>升级品插槽（1–6 号）</h3><div class="mod-slots">'+slotsHtml+'</div></div>' +
+            '<div class="stat-card"><h3>舰长技能树（'+esc(clsKey)+'）<span>已用 '+usedPts+' / 21 点</span></h3><div class="skill-grid">'+skHtml+'</div></div>' +
+            '<div class="stat-card"><h3>战斗信号旗<span>'+fitState.sigs.size+' / 8</span></h3><div class="sig-grid">'+sigHtml+'</div></div>' +
+          '</div>' +
+        '</div>';
+
+      $('dtCmpBtn').addEventListener('click', function(){ toggleCmp(s.id); });
+      $('dtResetBtn').addEventListener('click', function(){ fitState = { mods: [null,null,null,null,null,null], skills: new Set(), sigs: new Set() }; renderDetail(); });
+      $('dtShareBtn').addEventListener('click', function(){
+        var mStr = fitState.mods.map(function(x){ return x||''; }).join(',');
+        var kStr = Array.from(fitState.skills).join(',');
+        var sStr = Array.from(fitState.sigs).join(',');
+        var url = location.origin + location.pathname + '#ship=' + s.id + '&m=' + encodeURIComponent(mStr) + '&k=' + encodeURIComponent(kStr) + '&s=' + encodeURIComponent(sStr);
+        navigator.clipboard && navigator.clipboard.writeText(url).then(function(){ toast('已复制配装分享链接'); }, function(){ toast('链接已生成：见地址栏'); });
+        history.replaceState(null, '', url);
+      });
+      host.querySelectorAll('[data-slot]').forEach(function(sel){
+        sel.addEventListener('change', function(){ fitState.mods[Number(sel.getAttribute('data-slot'))] = sel.value || null; renderDetail(); });
+      });
+      host.querySelectorAll('[data-sk]').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          var code = btn.getAttribute('data-sk');
+          if (fitState.skills.has(code)) fitState.skills.delete(code);
+          else fitState.skills.add(code);
+          renderDetail();
+        });
+      });
+      host.querySelectorAll('[data-sig]').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          var sid = btn.getAttribute('data-sig');
+          if (fitState.sigs.has(sid)) fitState.sigs.delete(sid);
+          else if (fitState.sigs.size < 8) fitState.sigs.add(sid);
+          else { toast('最多携带 8 面信号旗'); return; }
+          renderDetail();
+        });
+      });
+
+      function updatePen(){
+        var armor = Number($('penArmor').value) || 0;
+        var ang = Number($('penAngle').value) || 0;
+        var bounceStart = usnImp ? 60 : 45;
+        var bounceGuar = usnImp ? 67.5 : 60;
+        var eff = armor / Math.max(0.05, Math.cos(ang * Math.PI / 180));
+        var msg = '', cls = 'ok';
+        if (cur.overmatch >= armor && armor > 0) {
+          msg = '✅ AP 强制碾压（'+cur.cal+'mm 口径可碾压 ≤ '+cur.overmatch+'mm，无视入射角）';
+        } else if (ang >= bounceGuar) {
+          msg = '❌ AP 必跳弹（入射角 '+ang+'° ≥ '+bounceGuar+'°）'; cls = 'bad';
+        } else if (ang >= bounceStart) {
+          msg = '⚠ AP 概率跳弹区（'+bounceStart+'°–'+bounceGuar+'°），等效厚度 '+Math.round(eff)+'mm'; cls = 'warn';
+        } else {
+          msg = '✅ AP 正常入射，等效装甲 '+Math.round(eff)+'mm（未触发跳弹角）';
+        }
+        var heOk = cur.hePen >= armor;
+        msg += '<br/>HE 穿深 '+cur.hePen+'mm：' + (heOk ? '可击穿 ' : '碎弹 ') + armor + 'mm';
+        $('penVerdict').innerHTML = '<div class="verdict '+cls+'">'+msg+'</div>';
+      }
+      $('penArmor').addEventListener('input', updatePen);
+      $('penAngle').addEventListener('input', updatePen);
+      updatePen();
+    }
+
+    function renderCompare(){
+      var host = $('compareOut');
+      if (!cmpIds.length) { host.innerHTML = '<div class="sub" style="padding:20px 0;text-align:center">尚未选择对比舰船，请回到「舰船总表 & 排行」点击 +对比（最多 4 艘）。</div>'; return; }
+      var items = cmpIds.map(function(id){ var s = byId.get(id); return s ? { s: s, ex: extraMap[String(id>>>0)] || {}, st: calcShipStats(s, extraMap[String(id>>>0)], null, null) } : null; }).filter(Boolean);
+      var rows = [
+        ['血量', 'hp', 1, ''], ['主炮口径', 'cal', 1, ' mm'], ['AP 碾压', 'overmatch', 1, ' mm'],
+        ['HE 基础穿深', 'hePen', 1, ' mm'], ['主炮射程', 'rng', 1, ' km'], ['主炮装填', 'rld', -1, ' s'],
+        ['AP DPM', 'apDpm', 1, ''], ['HE DPM', 'heDpm', 1, ''], ['SAP DPM', 'sapDpm', 1, ''],
+        ['AP 齐射标伤', 'salvaAp', 1, ''], ['180° 转炮', 'rot', -1, ' s'], ['最大散布', 'disp', -1, ' m'],
+        ['副炮射程', 'sec', 1, ' km'], ['最高航速', 'spd', 1, ' 节'], ['转舵时间', 'rud', -1, ' s'],
+        ['回转半径', 'turn', -1, ' m'], ['对海隐蔽', 'detSea', -1, ' km'], ['对空隐蔽', 'detAir', -1, ' km'],
+        ['防空远圈 DPS', 'aaFar', 1, ''],
+      ];
+      var ths = '<th>参数</th>' + items.map(function(it){
+        return '<th><div class="sil-box" style="margin-bottom:4px">'+silSvg(it.s)+'</div><div><b>'+tierRoman(it.s.tier)+' '+esc(it.s.name)+'</b></div><div class="sub">'+esc(NATION_CN[it.s.nation]||it.s.nation)+' · '+esc(TYPE_SHORT[it.s.type]||it.s.type)+'</div><button type="button" class="btn sm" data-rmcmp="'+it.s.id+'" style="margin-top:4px">移除</button></th>';
+      }).join('');
+      var trs = rows.map(function(r){
+        var vals = items.map(function(it){ return Number(it.st[r[1]] || 0); });
+        var valid = vals.filter(function(v){ return v > 0; });
+        var best = valid.length ? (r[2] > 0 ? Math.max.apply(null, valid) : Math.min.apply(null, valid)) : null;
+        return '<tr><td>'+r[0]+'</td>' + vals.map(function(v){
+          var isB = best !== null && v > 0 && Math.abs(v - best) < 0.001 && items.length > 1;
+          return '<td class="num'+(isB?' best':'')+'">'+(v > 0 ? (Number.isInteger(v)?v.toLocaleString():v) + r[3] : '—')+'</td>';
+        }).join('') + '</tr>';
+      }).join('');
+      host.innerHTML = '<div class="cmp-wrap"><table class="cmpt"><thead><tr>'+ths+'</tr></thead><tbody>'+trs+'</tbody></table></div>';
+      host.querySelectorAll('[data-rmcmp]').forEach(function(b){ b.addEventListener('click', function(){ toggleCmp(Number(b.getAttribute('data-rmcmp'))>>>0); }); });
+    }
+
+    function renderMechanics(){
+      var cal = Number($('mechCal').value) || 0;
+      var div = Number($('mechHeDiv').value) || 6;
+      var ifhe = $('mechIfhe').checked;
+      var om = overmatchMm(cal);
+      var heBase = Math.floor(cal / div);
+      var heFinal = Math.floor((cal / div) * (ifhe ? 1.25 : 1));
+      $('mechOut').innerHTML =
+        '<div class="stat-grid">' +
+          '<div class="stat-card"><h3>AP 强制碾压</h3><div style="font-size:26px;font-weight:900;color:var(--accent)">'+om+' mm</div><div class="sub">可无视角度碾压厚度 ≤ '+om+'mm 的船壳/甲板</div></div>' +
+          '<div class="stat-card"><h3>HE 击穿厚度</h3><div style="font-size:26px;font-weight:900;color:var(--ok)">'+heFinal+' mm</div><div class="sub">基础 '+heBase+' mm'+(ifhe?' × 1.25 (IFHE)':'')+'</div></div>' +
+          '<div class="stat-card"><h3>匹配该口径代表舰船</h3><div class="sub" style="margin-top:4px">'+(ships.filter(function(s){ return s.arty && Math.abs(s.arty.cal - cal) <= 2; }).slice(0, 12).map(function(s){ return tierRoman(s.tier)+' '+esc(s.name); }).join(' · ') || '暂无完全匹配口径舰船')+'</div></div>' +
+        '</div>';
+    }
+    ['mechCal','mechHeDiv','mechIfhe'].forEach(function(id){ $(id).addEventListener('input', renderMechanics); $(id).addEventListener('change', renderMechanics); });
+
+    ['shipQuery','nationSel','typeSel','tierSel','raritySel'].forEach(function(id){
+      $(id).addEventListener('input', renderBrowse);
+      $(id).addEventListener('change', renderBrowse);
+    });
+    $('layoutSeg').addEventListener('click', function(e){
+      var b = e.target.closest('[data-layout]'); if (!b) return;
+      layout = b.getAttribute('data-layout');
+      $('layoutSeg').querySelectorAll('button').forEach(function(x){ x.classList.toggle('active', x === b); });
+      renderBrowse();
+    });
+    $('clearCmpBtn').addEventListener('click', function(){ cmpIds = []; updateCmpBadge(); renderCompare(); });
+
+    function loadHashFit(){
+      var h = String(location.hash || '');
+      var mShip = h.match(/ship=(\d+)/);
+      if (!mShip) return false;
+      var id = Number(mShip[1]) >>> 0;
+      if (!byId.has(id)) return false;
+      detailShipId = id;
+      var mMod = h.match(/m=([^&]+)/), mSk = h.match(/k=([^&]+)/), mSg = h.match(/s=([^&]+)/);
+      if (mMod) fitState.mods = decodeURIComponent(mMod[1]).split(',').slice(0,6).map(function(x){ return x||null; });
+      if (mSk) fitState.skills = new Set(decodeURIComponent(mSk[1]).split(',').filter(Boolean));
+      if (mSg) fitState.sigs = new Set(decodeURIComponent(mSg[1]).split(',').filter(Boolean));
+      switchTab('detail');
+      return true;
+    }
+
+    // Load all 4 local static catalogs in parallel
+    Promise.all([
+      fetch('../data/ships.json?v=20261226r').then(function(r){ return r.json(); }),
+      fetch('../data/ships-extra.json?v=20261227s').then(function(r){ return r.json(); }).catch(function(){ return {}; }),
+      fetch('../data/silhouettes.json?v=20261227n').then(function(r){ return r.json(); }).catch(function(){ return null; }),
+      fetch('../data/fitting-data.json?v=20261227s').then(function(r){ return r.json(); }).catch(function(){ return null; }),
+    ]).then(function(res){
+      ships = Array.isArray(res[0]) ? res[0] : [];
+      ships.forEach(function(s){ byId.set(Number(s.id) >>> 0, s); });
+      extraMap = res[1] || {};
+      silData = res[2] || null;
+      fitData = res[3] || null;
+      updateCmpBadge();
+      if (!loadHashFit()) renderBrowse();
+      renderMechanics();
+    }).catch(function(){
+      $('hint').textContent = '数据库加载失败，请刷新重试';
+    });
+
+    window.PYXCN_SHIPS_TEST = { calcShipStats: calcShipStats, parseBarrelCount: parseBarrelCount, overmatchMm: overmatchMm };
+  })();
   </script>
-  <script src="/cmdk.js?v=20261227h" defer></script>
+  <script src="/cmdk.js?v=20261227r" defer></script>
 </body>
 </html>
