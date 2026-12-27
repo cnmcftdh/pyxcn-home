@@ -704,6 +704,59 @@
     return out;
   }
 
+  function indexOfBytes(haystack, needle) {
+    if (!needle || !needle.length || haystack.length < needle.length) return -1;
+    var first = needle[0];
+    var limit = haystack.length - needle.length;
+    for (var i = 0; i <= limit; i++) {
+      if (haystack[i] !== first) continue;
+      var ok = true;
+      for (var j = 1; j < needle.length; j++) {
+        if (haystack[i + j] !== needle[j]) { ok = false; break; }
+      }
+      if (ok) return i;
+    }
+    return -1;
+  }
+
+  function buildArenaEidMap(arenaSlice, vehicles, allShipEids) {
+    var mapped = new Map();
+    if (!arenaSlice || !vehicles || !vehicles.length || !allShipEids || !allShipEids.size) return mapped;
+    if (typeof TextEncoder !== 'function') return mapped;
+    var enc = new TextEncoder();
+    var adv = new DataView(arenaSlice.buffer, arenaSlice.byteOffset, arenaSlice.byteLength);
+    var eidPos = [];
+    for (var o = 0; o <= arenaSlice.length - 4; o++) {
+      var u = adv.getUint32(o, true);
+      if (allShipEids.has(u)) eidPos.push([o, u]);
+    }
+    if (!eidPos.length) return mapped;
+    var namePos = [];
+    for (var vi = 0; vi < vehicles.length; vi++) {
+      var v = vehicles[vi];
+      if (!v || !v.name) continue;
+      var nBytes = enc.encode(v.name);
+      var idx = indexOfBytes(arenaSlice, nBytes);
+      if (idx !== -1) namePos.push({ off: idx, idx: vi, veh: v });
+    }
+    if (!namePos.length) return mapped;
+    namePos.sort(function (a, b) { return a.off - b.off; });
+    var usedEids = new Set();
+    for (var i = 0; i < namePos.length; i++) {
+      var lo = namePos[i].off;
+      var hi = (i + 1 < namePos.length) ? namePos[i + 1].off : arenaSlice.length;
+      for (var ei = 0; ei < eidPos.length; ei++) {
+        var ep = eidPos[ei];
+        if (ep[0] > lo && ep[0] < hi && !usedEids.has(ep[1])) {
+          usedEids.add(ep[1]);
+          mapped.set(ep[1], { idx: namePos[i].idx, veh: namePos[i].veh });
+          break;
+        }
+      }
+    }
+    return mapped;
+  }
+
   function parsePackets(decomp, meta) {
     var dv = new DataView(decomp.buffer, decomp.byteOffset, decomp.byteLength);
     var len = decomp.byteLength;
@@ -715,11 +768,59 @@
     var vehByShipId = new Map();
     var assignedVehIdx = new Set();
     var vehicles = Array.isArray(meta.vehicles) ? meta.vehicles : [];
+    var playerVehEntry = null;
     for (var vi = 0; vi < vehicles.length; vi++) {
       var sid = vehicles[vi].shipId >>> 0;
       var arr = vehByShipId.get(sid);
       if (!arr) { arr = []; vehByShipId.set(sid, arr); }
-      arr.push({ idx: vi, veh: vehicles[vi] });
+      var ve = { idx: vi, veh: vehicles[vi] };
+      arr.push(ve);
+      if (!playerVehEntry && (vehicles[vi].relation === 0 || vehicles[vi].name === meta.playerName)) {
+        playerVehEntry = ve;
+      }
+    }
+
+    // Pre-pass: collect all ship eids, first large 0x08 ArenaState packet, 0x00 avatar eid, and 0x2C counts
+    var allShipEids = new Set();
+    var arenaSlice = null;
+    var playerAvatarEid = 0;
+    var p2cCounts = new Map();
+    var prePos = 0;
+    while (prePos + 12 <= len) {
+      var psz = dv.getUint32(prePos, true);
+      var ppt = dv.getUint32(prePos + 4, true);
+      if (psz > len - prePos - 12 || psz > 2000000) break;
+      var pbase = prePos + 12;
+      if (ppt === 0x00 && !playerAvatarEid && psz >= 4) {
+        playerAvatarEid = dv.getUint32(pbase, true);
+      } else if (ppt === 0x05 && psz >= 40) {
+        if (dv.getUint16(pbase + 4, true) === 2) allShipEids.add(dv.getUint32(pbase, true));
+      } else if (ppt === 0x08 && psz > 4000 && !arenaSlice) {
+        arenaSlice = decomp.subarray(pbase, pbase + psz);
+      } else if (ppt === 0x2C && psz >= 32) {
+        var peidC = dv.getUint32(pbase, true);
+        p2cCounts.set(peidC, (p2cCounts.get(peidC) || 0) + 1);
+      }
+      prePos += 12 + psz;
+    }
+
+    var arenaEidToVeh = buildArenaEidMap(arenaSlice, vehicles, allShipEids);
+    var bestPlayerShipEid = 0;
+    var bestP2cCount = 0;
+    p2cCounts.forEach(function (cnt, eidC) {
+      if (eidC !== playerAvatarEid && allShipEids.has(eidC) && cnt > bestP2cCount) {
+        bestP2cCount = cnt;
+        bestPlayerShipEid = eidC;
+      }
+    });
+    if (bestPlayerShipEid && playerVehEntry) {
+      var hasRel0Mapped = false;
+      arenaEidToVeh.forEach(function (entry) {
+        if (entry.idx === playerVehEntry.idx) hasRel0Mapped = true;
+      });
+      if (!hasRel0Mapped && !arenaEidToVeh.has(bestPlayerShipEid)) {
+        arenaEidToVeh.set(bestPlayerShipEid, playerVehEntry);
+      }
     }
 
     var entityInfo = new Map(); // eid -> { eid, name, shipId, relation, isPlayer, isKnown, shipClassHint }
@@ -756,24 +857,30 @@
         var eid5 = dv.getUint32(base, true);
         var etype = dv.getUint16(base + 4, true);
         if (etype === 2 && sz >= 40 && !entityInfo.has(eid5)) {
-          var matchedEntry = null;
-          var scanEnd = Math.min(sz - 4, 300);
-          for (var so = 40; so <= scanEnd; so++) {
-            var cand = dv.getUint32(base + so, true);
-            var list = vehByShipId.get(cand);
-            if (list && list.length) {
-              for (var li = 0; li < list.length; li++) {
-                if (!assignedVehIdx.has(list[li].idx) && (list[li].veh.relation === 0 || list[li].veh.name === meta.playerName)) {
-                  matchedEntry = list[li]; break;
+          var matchedEntry = arenaEidToVeh.get(eid5) || null;
+          if (!matchedEntry) {
+            var scanEnd = Math.min(sz - 4, 300);
+            for (var so = 40; so <= scanEnd; so++) {
+              var cand = dv.getUint32(base + so, true);
+              var list = vehByShipId.get(cand);
+              if (list && list.length) {
+                for (var li = 0; li < list.length; li++) {
+                  var isRel0 = (list[li].veh.relation === 0 || list[li].veh.name === meta.playerName);
+                  if (!assignedVehIdx.has(list[li].idx) && isRel0 && (!bestPlayerShipEid || eid5 === bestPlayerShipEid)) {
+                    matchedEntry = list[li]; break;
+                  }
                 }
-              }
-              if (!matchedEntry) {
-                for (var lj = 0; lj < list.length; lj++) {
-                  if (!assignedVehIdx.has(list[lj].idx)) { matchedEntry = list[lj]; break; }
+                if (!matchedEntry) {
+                  for (var lj = 0; lj < list.length; lj++) {
+                    var isRel0J = (list[lj].veh.relation === 0 || list[lj].veh.name === meta.playerName);
+                    if (!assignedVehIdx.has(list[lj].idx) && (!bestPlayerShipEid || eid5 === bestPlayerShipEid || !isRel0J)) {
+                      matchedEntry = list[lj]; break;
+                    }
+                  }
                 }
+                if (!matchedEntry) matchedEntry = list[0];
+                break;
               }
-              if (!matchedEntry) matchedEntry = list[0];
-              break;
             }
           }
           if (matchedEntry) {

@@ -90,8 +90,12 @@
     .sb-input:focus{border-color:var(--cyan)}
     .sb-count{padding:6px 12px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--txt-3);border-bottom:1px solid rgba(125,175,225,.08)}
     .sb-scroll{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:7px}
-    .rp-item{padding:10px 11px;border-radius:9px;background:var(--bg-2);border:1px solid var(--line);cursor:pointer;transition:.14s;display:flex;flex-direction:column;gap:5px}
+    .rp-item{position:relative;padding:10px 11px;border-radius:9px;background:var(--bg-2);border:1px solid var(--line);cursor:pointer;transition:.14s;display:flex;flex-direction:column;gap:5px}
     .rp-item:hover{border-color:rgba(56,189,248,.32);background:#17243a}
+    .rp-del{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:5px;border:1px solid transparent;background:rgba(15,23,42,.82);color:#94a3b8;font-size:12px;line-height:1;display:grid;place-items:center;opacity:0;transition:.14s;cursor:pointer;z-index:2}
+    .rp-item:hover .rp-del,.rp-del:focus-visible{opacity:1}
+    .rp-del:hover{color:#fca5a5;border-color:rgba(248,113,113,.45);background:rgba(127,29,29,.45)}
+    @media (hover:none){.rp-del{opacity:.78}}
     .rp-item.active{border-color:var(--cyan);background:linear-gradient(135deg,rgba(14,165,233,.16),rgba(19,30,48,.96));box-shadow:0 0 0 1px rgba(34,211,238,.22),inset 0 0 18px rgba(34,211,238,.06)}
     .rp-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
     .rp-name{font-size:12.5px;font-weight:800;color:var(--txt-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -715,7 +719,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="../replay-engine.js?v=20261227o"></script>
+<script src="../replay-engine.js?v=20261227p"></script>
 <script>
 (function(){
   'use strict';
@@ -889,18 +893,32 @@
     return 'Battleship';
   }
 
-  function sampleHpAt(ent, t, fallbackMax){
-    var hs = ent && ent.hpSamples;
+  function isEntitySunkAt(ent, t, duration){
+    if (!ent) return false;
+    var hs = ent.hpSamples;
     if (hs && hs.length) {
-      if (t <= hs[0][0]) return hs[0][1];
+      for (var i = 0; i < hs.length; i++) {
+        if (hs[i][0] > t) break;
+        if (hs[i][1] <= 0) return true;
+      }
+    }
+    if (ent.survived === true) return false;
+    if (ent.survived === false && ent.lastT > 0 && t >= ent.lastT && ent.lastT < (duration || 9999) - 2) return true;
+    return false;
+  }
+
+  function sampleHpAt(ent, t, fallbackMax){
+    var dur = (active && active.data && active.data.duration) || 9999;
+    if (isEntitySunkAt(ent, t, dur)) return 0;
+    var hs = ent && ent.hpSamples;
+    var maxHp = fallbackMax || (ent && ent.maxHP) || 0;
+    if (hs && hs.length) {
+      if (t < hs[0][0]) return maxHp || hs[0][1];
       for (var i = hs.length - 1; i >= 0; i--) {
         if (hs[i][0] <= t) return hs[i][1];
       }
     }
-    var maxHp = fallbackMax || (ent && ent.maxHP) || 0;
     if (!maxHp) return 0;
-    var aliveNow = Boolean(sampleAt(ent, t));
-    if (!aliveNow) return 0;
     if (ent.survived === false) return Math.round(maxHp * Math.max(0.08, 1 - (t / Math.max(1, ent.lastT)) * 0.9));
     return ent.remainingHP || maxHp;
   }
@@ -1236,6 +1254,81 @@
     ['presetIsoBtn','presetLowBtn','presetTopBtn'].forEach(function(bid){ $(bid).classList.toggle('on', bid === id); });
   }
 
+  // ===== Replay Persistence (IndexedDB) =====
+  var RP_DB_NAME = 'pyxcn_wows_replays_v1';
+  var RP_STORE = 'replays';
+  var RP_MAX_SAVED = 40;
+  var LAST_RP_KEY = 'pyxcn_wowsp_last_rpid';
+  var rpDbPromise = null;
+
+  function rpDbOpen(){
+    if (rpDbPromise) return rpDbPromise;
+    if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+    rpDbPromise = new Promise(function(resolve){
+      try {
+        var req = indexedDB.open(RP_DB_NAME, 1);
+        req.onupgradeneeded = function(e){
+          var db = e.target.result;
+          if (!db.objectStoreNames.contains(RP_STORE)) db.createObjectStore(RP_STORE, { keyPath: 'id' });
+        };
+        req.onsuccess = function(e){ resolve(e.target.result); };
+        req.onerror = function(){ resolve(null); };
+      } catch (_) { resolve(null); }
+    });
+    return rpDbPromise;
+  }
+
+  function rpDbPut(rec){
+    return rpDbOpen().then(function(db){
+      if (!db) return;
+      return new Promise(function(resolve){
+        try {
+          var tx = db.transaction(RP_STORE, 'readwrite');
+          var st = tx.objectStore(RP_STORE);
+          st.put(rec);
+          var allReq = st.getAll();
+          allReq.onsuccess = function(){
+            var list = (allReq.result || []).sort(function(a, b){ return (b.addedAt || 0) - (a.addedAt || 0); });
+            for (var i = RP_MAX_SAVED; i < list.length; i++) st.delete(list[i].id);
+          };
+          tx.oncomplete = function(){ resolve(); };
+          tx.onerror = function(){ resolve(); };
+        } catch (_) { resolve(); }
+      });
+    });
+  }
+
+  function rpDbGetAll(){
+    return rpDbOpen().then(function(db){
+      if (!db) return [];
+      return new Promise(function(resolve){
+        try {
+          var tx = db.transaction(RP_STORE, 'readonly');
+          var req = tx.objectStore(RP_STORE).getAll();
+          req.onsuccess = function(){
+            var list = (req.result || []).sort(function(a, b){ return (b.addedAt || 0) - (a.addedAt || 0); });
+            resolve(list);
+          };
+          req.onerror = function(){ resolve([]); };
+        } catch (_) { resolve([]); }
+      });
+    });
+  }
+
+  function rpDbDelete(id){
+    return rpDbOpen().then(function(db){
+      if (!db) return;
+      return new Promise(function(resolve){
+        try {
+          var tx = db.transaction(RP_STORE, 'readwrite');
+          tx.objectStore(RP_STORE).delete(id);
+          tx.oncomplete = function(){ resolve(); };
+          tx.onerror = function(){ resolve(); };
+        } catch (_) { resolve(); }
+      });
+    });
+  }
+
   // ===== Replay List & Import =====
   function renderSidebar(){
     var q = ($('sbSearch').value || '').trim().toLowerCase();
@@ -1264,8 +1357,10 @@
       var shipN = meta ? meta.name : resolveVehicleName(d.meta);
       var out = d.analysis && d.analysis.outcome;
       var outBadge = out === '胜利' ? '<span class="badge win">胜</span>' : (out === '战败' ? '<span class="badge loss">负</span>' : '');
+      var delBtn = rp.isDemo ? '' : '<button type="button" class="rp-del" data-delrpid="' + rp.id + '" title="删除此录像记录" aria-label="删除">×</button>';
       return '<div class="rp-item' + (isAct ? ' active' : '') + '" data-rpid="' + rp.id + '">' +
-        '<div class="rp-top"><span class="rp-name">' + esc(d.meta.playerName || rp.name) + '</span>' +
+        delBtn +
+        '<div class="rp-top" style="padding-right:18px"><span class="rp-name">' + esc(d.meta.playerName || rp.name) + '</span>' +
         '<div class="rp-badges"><span class="badge cn">CN</span><span class="badge mode">' + esc(d.battleTypeZh) + '</span>' + outBadge + '</div></div>' +
         '<div class="rp-row"><span>对战时间</span><span>' + esc(d.dateTime || '演示对局') + '</span></div>' +
         '<div class="rp-row"><span>地图</span><b>' + esc(d.mapNameZh) + '</b></div>' +
@@ -1276,6 +1371,9 @@
 
   function selectReplay(rp){
     active = rp;
+    if (!rp.isDemo) {
+      try { localStorage.setItem(LAST_RP_KEY, rp.id); } catch (_) {}
+    }
     curT = 0;
     playing = false;
     $('playBtn').textContent = '▶';
@@ -1317,6 +1415,7 @@
         var id = 'rp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
         var rp = { id: id, name: f.name, data: data };
         replays.unshift(rp);
+        rpDbPut({ id: id, fileName: f.name, addedAt: Date.now(), buf: ab });
         added++;
         if (added === 1) selectReplay(rp);
       } catch (err) {
@@ -1497,13 +1596,13 @@
 
     var allies = d.entities.filter(function(e){ return e.relation !== 2; });
     var enemies = d.entities.filter(function(e){ return e.relation === 2; });
-    var alliesAlive = allies.filter(function(e){ return Boolean(sampleAt(e, curT)); }).length;
-    var enemiesAlive = enemies.filter(function(e){ return Boolean(sampleAt(e, curT)); }).length;
+    var alliesAlive = allies.filter(function(e){ return !isEntitySunkAt(e, curT, d.duration); }).length;
+    var enemiesAlive = enemies.filter(function(e){ return !isEntitySunkAt(e, curT, d.duration); }).length;
     function iconStrip(list, side){
       return list.map(function(e){
         var meta = resolveShipMeta(e.shipId);
         var stype = entityClassType(e);
-        var alive = Boolean(sampleAt(e, curT));
+        var alive = !isEntitySunkAt(e, curT, d.duration);
         var variant = !alive ? (side === 'enemy' ? 'sunk-enemy' : 'sunk') : (e.isPlayer ? 'self' : side);
         var hoverTxt = e.name + ' · ' + (meta ? meta.name : (TYPE_CN[stype] || stype));
         var clsSel = (e.eid === selectedEid && tooltipEid === e.eid) ? ' class="is-sel"' : '';
@@ -1536,8 +1635,8 @@
       var isEnemy = sel.relation === 2;
       $('hsName').textContent = meta ? meta.name : sel.name;
       var maxHp = sel.maxHP || (meta && meta.hp) || 0;
-      var curHp = sampleHpAt(sel, curT, maxHp);
-      var isDead = maxHp > 0 ? curHp <= 0 : !sampleAt(sel, curT);
+      var isDead = isEntitySunkAt(sel, curT, d.duration);
+      var curHp = isDead ? 0 : sampleHpAt(sel, curT, maxHp);
       var hpPct = maxHp ? Math.max(0, Math.min(100, curHp / maxHp * 100)) : (isDead ? 0 : 100);
       var regPool = sampleRegenAt(sel, curT);
       var repPct = hpPct;
@@ -2810,8 +2909,8 @@
     if (!ent) return;
     var meta = resolveShipMeta(ent.shipId);
     var maxHp = ent.maxHP || (meta && meta.hp) || 0;
-    var curHp = sampleHpAt(ent, curT, maxHp);
-    var isDead = maxHp > 0 ? curHp <= 0 : !sampleAt(ent, curT);
+    var isDead = isEntitySunkAt(ent, curT, active.data.duration);
+    var curHp = isDead ? 0 : sampleHpAt(ent, curT, maxHp);
     var hpPct = maxHp ? Math.max(0, Math.min(100, curHp / maxHp * 100)) : (isDead ? 0 : 100);
     var hpTxtEl = $('stLiveHp'), hpBarEl = $('stLiveHpBar');
     if (hpTxtEl) hpTxtEl.textContent = isDead ? '已击沉' : (maxHp ? (curHp.toLocaleString() + ' / ' + maxHp.toLocaleString()) : '—');
@@ -2842,8 +2941,8 @@
     var shipName = meta ? meta.name : (TYPE_CN[stype] || '未知舰船');
     var natCode = (meta && meta.nation) ? (NATION_CN[meta.nation] || meta.nation) : '';
     var maxHp = ent.maxHP || (meta && meta.hp) || 0;
-    var curHp = sampleHpAt(ent, curT, maxHp);
-    var isDead = maxHp > 0 ? curHp <= 0 : !sampleAt(ent, curT);
+    var isDead = isEntitySunkAt(ent, curT, active.data.duration);
+    var curHp = isDead ? 0 : sampleHpAt(ent, curT, maxHp);
     var hpPct = maxHp ? Math.max(0, Math.min(100, curHp / maxHp * 100)) : (isDead ? 0 : 100);
     var hpCol = isEnemy ? '#f87171' : (hpPct > 60 ? '#4ade80' : (hpPct > 30 ? '#facc15' : '#f87171'));
 
@@ -2972,21 +3071,67 @@
   $('fileInput').addEventListener('change', function(e){ importFiles(e.target.files); e.target.value = ''; });
   $('dirInput').addEventListener('change', function(e){ importFiles(e.target.files); e.target.value = ''; });
   $('sbList').addEventListener('click', function(e){
+    var delBtn = e.target.closest('[data-delrpid]');
+    if (delBtn) {
+      e.stopPropagation();
+      var delId = delBtn.getAttribute('data-delrpid');
+      replays = replays.filter(function(r){ return r.id !== delId; });
+      rpDbDelete(delId);
+      if (active && active.id === delId) {
+        active = null;
+        if (replays.length) selectReplay(replays[0]);
+        else {
+          $('emptyStage').style.display = '';
+          $('replayHud').style.display = 'none';
+          closeShipTooltip();
+          try { localStorage.removeItem(LAST_RP_KEY); } catch (_) {}
+        }
+      }
+      renderSidebar();
+      toast('已删除该录像记录');
+      return;
+    }
     var item = e.target.closest('.rp-item[data-rpid]'); if (!item) return;
     var rp = replays.find(function(r){ return r.id === item.getAttribute('data-rpid'); });
     if (rp) { selectReplay(rp); switchView('replay'); }
   });
 
-  // Drag & drop anywhere on stage
-  ['dragenter','dragover'].forEach(function(ev){
-    $('mainStage').addEventListener(ev, function(e){ e.preventDefault(); $('dropVeil').classList.add('show'); });
+  // Drag & drop anywhere on stage (depth-counted + window cleanup so veil never gets stuck)
+  var dragDepth = 0;
+  function hideDropVeil(){ dragDepth = 0; $('dropVeil').classList.remove('show'); }
+  function hasDraggedFiles(e){
+    var dt = e && e.dataTransfer;
+    if (!dt) return false;
+    if (!dt.types) return true;
+    return Array.prototype.indexOf.call(dt.types, 'Files') !== -1;
+  }
+  $('mainStage').addEventListener('dragenter', function(e){
+    if (!hasDraggedFiles(e)) return;
+    e.preventDefault();
+    dragDepth++;
+    $('dropVeil').classList.add('show');
   });
-  ['dragleave','drop'].forEach(function(ev){
-    $('mainStage').addEventListener(ev, function(e){
-      e.preventDefault();
-      if (ev === 'drop') { $('dropVeil').classList.remove('show'); if (e.dataTransfer && e.dataTransfer.files) importFiles(e.dataTransfer.files); }
-      else if (e.target === $('mainStage') || e.target === $('dropVeil')) $('dropVeil').classList.remove('show');
-    });
+  $('mainStage').addEventListener('dragover', function(e){
+    if (!hasDraggedFiles(e)) return;
+    e.preventDefault();
+    $('dropVeil').classList.add('show');
+  });
+  $('mainStage').addEventListener('dragleave', function(e){
+    e.preventDefault();
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth <= 0) hideDropVeil();
+  });
+  $('mainStage').addEventListener('drop', function(e){
+    e.preventDefault();
+    hideDropVeil();
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) importFiles(e.dataTransfer.files);
+  });
+  $('dropVeil').addEventListener('click', hideDropVeil);
+  window.addEventListener('dragend', hideDropVeil);
+  window.addEventListener('blur', hideDropVeil);
+  window.addEventListener('drop', hideDropVeil);
+  window.addEventListener('dragleave', function(e){
+    if (!e.relatedTarget || e.clientX <= 0 || e.clientY <= 0 || e.clientX >= window.innerWidth || e.clientY >= window.innerHeight) hideDropVeil();
   });
 
   // Left-drag pan, Right-drag (or Shift+drag) orbit yaw/pitch, Wheel zoom, Click select ship
@@ -3047,14 +3192,42 @@
 
   // Keyboard shortcuts
   window.addEventListener('keydown', function(e){
-    if (e.key === 'Escape' && tooltipEid) { closeShipTooltip(); return; }
+    if (e.key === 'Escape') {
+      hideDropVeil();
+      if (tooltipEid) { closeShipTooltip(); return; }
+    }
     if (e.code === 'Space' && currentView === 'replay' && active && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')) {
       e.preventDefault(); $('playBtn').click();
     }
   });
 
   // Expose camera test harness
-  window.PYXCN_REPLAY_CAM_TEST = { buildCamera: buildCamera, drawSeg3D: drawSeg3D, draw: draw, loadDemoReplay: loadDemoReplay, setCam: function(c){ cam = Object.assign(cam, c); }, set3D: function(v){ opt3D = v; }, computeShipDimensions: computeShipDimensions, parseArtySlots: parseArtySlots, openShipTooltip: renderShipTooltip, closeShipTooltip: closeShipTooltip };
+  window.PYXCN_REPLAY_CAM_TEST = { buildCamera: buildCamera, drawSeg3D: drawSeg3D, draw: draw, loadDemoReplay: loadDemoReplay, setCam: function(c){ cam = Object.assign(cam, c); }, set3D: function(v){ opt3D = v; }, computeShipDimensions: computeShipDimensions, parseArtySlots: parseArtySlots, openShipTooltip: renderShipTooltip, closeShipTooltip: closeShipTooltip, isEntitySunkAt: isEntitySunkAt, sampleHpAt: sampleHpAt, hideDropVeil: hideDropVeil };
+
+  // Restore saved imported replays from IndexedDB on page load
+  if (typeof indexedDB !== 'undefined' && window.WowsReplayEngine) {
+    rpDbGetAll().then(async function(records){
+      if (!records || !records.length) return;
+      var lastId = '';
+      try { lastId = localStorage.getItem(LAST_RP_KEY) || ''; } catch (_) {}
+      var restored = [];
+      for (var i = 0; i < records.length; i++) {
+        var rec = records[i];
+        if (!rec || !rec.buf) continue;
+        try {
+          var data = await window.WowsReplayEngine.parseReplay(rec.buf);
+          restored.push({ id: rec.id, name: rec.fileName || rec.id, data: data });
+        } catch (_) {}
+      }
+      if (!restored.length) return;
+      replays = restored.concat(replays.filter(function(r){ return !restored.some(function(x){ return x.id === r.id; }); }));
+      renderSidebar();
+      if (!active) {
+        var pick = replays.find(function(r){ return r.id === lastId; }) || replays[0];
+        if (pick) selectReplay(pick);
+      }
+    });
+  }
 
   window.addEventListener('resize', draw);
   if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('/sw.js').catch(function(){}); }); }
