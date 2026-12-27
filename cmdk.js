@@ -560,4 +560,21 @@
       toggle();
     }
   });
+
+  // ---------------- OPPO Watch X3 detection & ?watch=1 / ?watch=0 preview ----------------
+  (function initWatchMode() {
+    try {
+      var params = typeof URLSearchParams === 'function' ? new URLSearchParams(location.search) : null;
+      var flag = params ? params.get('watch') : null;
+      var isWatchUa = /OPPO.*Watch|WearOS|Watch\s*X|OWW|OWX/i.test(navigator.userAgent || '');
+      var watchLink = document.querySelector('link[href*="/watch.css"]');
+      if (flag === '0') {
+        if (watchLink) watchLink.media = 'not all';
+        document.documentElement.classList.remove('watch-mode');
+      } else if (flag === '1' || isWatchUa) {
+        if (watchLink) watchLink.media = 'all';
+        document.documentElement.classList.add('watch-mode');
+      }
+    } catch (e) {}
+  })();
 })();

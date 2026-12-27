@@ -1,0 +1,508 @@
+/* pyxcn.dpdns.org — OPPO Watch X3 (1.5" circular 466x466 LTPO AMOLED, ~310 PPI) */
+/* Loaded via media="(max-width: 320px), (max-width: 480px) and (max-height: 480px)" */
+/* Zero impact on phones (>=360x640) or desktops; force preview with ?watch=1 */
+
+/* ============ Pure-Black AMOLED Dark Mode (Blends into Circular Bezel) ============ */
+[data-theme="dark"] {
+  --bg-canvas: #000000;
+  --bg-side: #000000;
+  --bg-card: #121215;
+  --bg-subtle: #1D1D22;
+  --bg-quote: #16181E;
+  --bg-header: rgba(0, 0, 0, 0.94);
+  --border: rgba(255, 255, 255, 0.10);
+  --border-color: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --shadow-sm: none;
+  --shadow-card: none;
+  --shadow-hover: none;
+}
+
+/* ============ Circular Safe-Area Base ============ */
+html,
+body {
+  overflow-x: clip !important;
+  max-width: 100% !important;
+}
+
+body {
+  font-size: 13px;
+  line-height: 1.5;
+  padding-bottom: 60px;
+}
+
+/* Full-height chat layout (/drop/) manages its own bottom safe area */
+body:has(.composer-area) {
+  padding-bottom: 0 !important;
+}
+
+.container,
+.study-main,
+.page-main,
+.wrap,
+main {
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+  max-width: 100% !important;
+}
+
+/* ============ Unstick & Center Headers (Avoid 4-Corner Bezel Clipping) ============ */
+.gh-header,
+.study-top,
+.top-bar,
+header.top {
+  position: static !important;
+  height: auto !important;
+  padding: 14px 26px 8px !important;
+  background: transparent !important;
+  border-bottom: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.header-inner,
+.top-inner {
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  padding: 0 !important;
+  height: auto !important;
+}
+
+.header-left {
+  justify-content: center !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+}
+
+.header-right,
+.top-actions {
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 5px !important;
+}
+
+.gh-logo,
+.brand-link {
+  font-size: 15px !important;
+}
+
+.top-crumb,
+.breadcrumb,
+.top-nav,
+.gh-nav,
+.header-pill-btn,
+.mobile-subnav {
+  display: none !important;
+}
+
+.top-btn {
+  height: 28px !important;
+  padding: 0 9px !important;
+  font-size: 11.5px !important;
+}
+
+.icon-action,
+.sun-btn {
+  width: 32px !important;
+  height: 32px !important;
+}
+
+/* ============ Relocate Fixed Corner Elements to Center Bottom ============ */
+.fab-top {
+  right: auto !important;
+  left: 50% !important;
+  bottom: 12px !important;
+  width: 36px !important;
+  height: 36px !important;
+  transform: translateX(-50%) translateY(10px) !important;
+}
+.fab-top.visible {
+  transform: translateX(-50%) translateY(0) !important;
+}
+
+.fab-group {
+  right: auto !important;
+  left: 50% !important;
+  bottom: 10px !important;
+  transform: translateX(-50%) !important;
+  flex-direction: row !important;
+  gap: 6px !important;
+}
+
+.toast {
+  bottom: 18px !important;
+  max-width: calc(100vw - 44px) !important;
+  font-size: 12px !important;
+  padding: 7px 12px !important;
+  text-align: center !important;
+}
+
+/* ============ Modals & Command Palette ============ */
+.search-modal,
+.reader-modal {
+  border-radius: 16px !important;
+  max-height: 86dvh !important;
+  padding-bottom: 36px !important;
+}
+
+.reader-scroll {
+  padding: 14px 14px 44px !important;
+}
+
+.reader-title {
+  font-size: 16px !important;
+  line-height: 1.38 !important;
+}
+
+/* ============ Homepage (/) ============ */
+.slider-arrow,
+.slide-art,
+.promo-stack,
+.strip-tags {
+  display: none !important;
+}
+
+.gh-slider {
+  height: auto !important;
+  border-radius: 14px !important;
+}
+
+.slide {
+  padding: 14px 12px 26px !important;
+}
+
+.slide-title {
+  font-size: 16px !important;
+  line-height: 1.32 !important;
+}
+
+.slide-highlight {
+  font-size: 14.5px !important;
+}
+
+.slide-sub {
+  font-size: 12px !important;
+  margin-top: 6px !important;
+}
+
+.strip-banner {
+  padding: 12px !important;
+  min-height: 0 !important;
+  gap: 8px !important;
+  border-radius: 14px !important;
+}
+
+.strip-title {
+  font-size: 14px !important;
+}
+
+.strip-go {
+  height: 30px !important;
+  padding: 0 12px !important;
+  font-size: 12px !important;
+}
+
+.feed-card-shell {
+  padding: 12px 10px 18px !important;
+  border-radius: 14px !important;
+}
+
+.post-row {
+  flex-direction: column !important;
+  gap: 8px !important;
+  padding: 12px 0 !important;
+}
+
+.post-thumb {
+  width: 100% !important;
+  height: 84px !important;
+}
+
+.post-title {
+  font-size: 14px !important;
+  line-height: 1.38 !important;
+}
+
+.post-excerpt {
+  font-size: 12px !important;
+  -webkit-line-clamp: 2 !important;
+}
+
+.side-col {
+  grid-template-columns: 1fr !important;
+}
+
+.gh-footer {
+  padding: 16px 24px 56px !important;
+  text-align: center !important;
+  font-size: 11.5px !important;
+}
+
+/* ============ Politics Review (/public/politics/, #practice, #quiz) ============ */
+.study-layout {
+  grid-template-columns: 1fr !important;
+}
+
+.study-side {
+  display: none !important;
+}
+
+.mobile-toc {
+  display: block !important;
+  margin: 4px 20px 8px !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--border) !important;
+}
+
+.study-main {
+  padding: 6px 14px 20px !important;
+}
+
+.study-rail {
+  padding: 10px 14px 60px !important;
+  border-left: none !important;
+}
+
+.rail-sticky {
+  position: static !important;
+  max-height: none !important;
+  grid-template-columns: 1fr !important;
+}
+
+.q-card,
+.sheet-card {
+  padding: 14px 12px !important;
+  border-radius: 14px !important;
+}
+
+.ov-hero {
+  flex-direction: column !important;
+  text-align: center !important;
+  padding: 12px 10px !important;
+  gap: 8px !important;
+}
+
+.ov-book-cover {
+  width: 62px !important;
+}
+
+.q-title,
+.sheet-title {
+  font-size: 15.5px !important;
+  line-height: 1.38 !important;
+}
+
+.q-material-box,
+.q-prompt-box,
+.answer-item {
+  font-size: 12.5px !important;
+  padding: 10px !important;
+}
+
+.q-nav-bar,
+.quiz-rate-row,
+.quiz-summary {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 7px !important;
+}
+
+.prac-bar {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  padding: 9px !important;
+  gap: 7px !important;
+}
+
+.prac-select {
+  width: 100% !important;
+  height: 34px !important;
+  font-size: 13px !important;
+}
+
+.prac-stats {
+  font-size: 11.5px !important;
+  gap: 4px 8px !important;
+}
+
+.prac-opt {
+  padding: 10px !important;
+  gap: 8px !important;
+  font-size: 12.5px !important;
+  min-height: 44px;
+}
+
+.prac-action-row {
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+
+.prac-action-row button {
+  width: 100% !important;
+  min-height: 38px !important;
+}
+
+/* ============ 2FA (/2fa/) ============ */
+.card {
+  padding: 14px 12px !important;
+  border-radius: 14px !important;
+}
+
+.hero-title {
+  font-size: 16px !important;
+}
+
+.hero-sub,
+.privacy-badge {
+  font-size: 11.5px !important;
+}
+
+.input-row {
+  flex-direction: column !important;
+}
+
+.text-input,
+.icon-btn {
+  width: 100% !important;
+  height: 40px !important;
+  font-size: 14px !important;
+}
+
+.code-stage {
+  padding: 14px 8px !important;
+}
+
+.otp-code {
+  font-size: clamp(24px, 12vw, 34px) !important;
+  letter-spacing: 0.06em !important;
+  padding: 2px 4px !important;
+}
+
+/* ============ Drop (/drop/) ============ */
+.chat-stream {
+  padding: 10px 16px 14px !important;
+}
+
+.composer-area {
+  padding: 6px 24px 26px !important;
+}
+
+.composer-pill {
+  padding: 4px 6px !important;
+}
+
+.composer-input {
+  font-size: 13px !important;
+}
+
+/* ============ 2048 (/play/) ============ */
+.game-head {
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin-bottom: 8px !important;
+}
+
+.scores {
+  justify-content: center !important;
+  gap: 6px !important;
+}
+
+.score-box {
+  padding: 4px 10px !important;
+}
+
+.score-box b {
+  font-size: 15px !important;
+}
+
+.ctrl-hint {
+  display: none !important;
+}
+
+.ctrl-bar {
+  justify-content: center !important;
+  margin-bottom: 8px !important;
+}
+
+.btn {
+  height: 32px !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
+}
+
+.board-wrap {
+  width: min(calc(100vw - 40px), calc(100dvh - 84px), 250px) !important;
+  max-width: 250px !important;
+  padding: 6px !important;
+  border-radius: 10px !important;
+}
+
+.grid-bg {
+  gap: 6px !important;
+}
+
+.tile-layer {
+  inset: 6px !important;
+  --gap: 6px !important;
+}
+
+.tile-wrap {
+  width: calc((100% - 18px) / 4) !important;
+  height: calc((100% - 18px) / 4) !important;
+}
+
+.tile-inner {
+  font-size: clamp(14px, 6vw, 20px) !important;
+  border-radius: 6px !important;
+}
+
+.t-128,
+.t-256,
+.t-512 {
+  font-size: clamp(12px, 5vw, 17px) !important;
+}
+
+.t-1024,
+.t-2048,
+.t-high {
+  font-size: clamp(11px, 4.2vw, 14px) !important;
+}
+
+.lb-card {
+  padding: 12px !important;
+  margin-top: 14px !important;
+}
+
+/* ============ Articles, Scripts, Minecraft, WoWS ============ */
+.grid,
+.cards,
+.card-grid,
+.stats-grid,
+.hub-grid,
+.ship-grid,
+.kpi-grid,
+.cmp-grid,
+.steps-grid,
+.info-grid,
+.param-grid {
+  grid-template-columns: 1fr !important;
+}
+
+.viewport-card {
+  height: min(60dvh, 220px) !important;
+  min-height: 170px !important;
+  border-radius: 12px !important;
+}
+
+.read-progress {
+  top: 0 !important;
+}
+
+/* ============ Force-preview mode (?watch=1) helper ============ */
+html.watch-mode .gh-header,
+html.watch-mode .study-top {
+  max-width: 100%;
+}
