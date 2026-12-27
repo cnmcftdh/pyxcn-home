@@ -1,16 +1,16 @@
-const CACHE_NAME = 'pyxcn-v20261227a';
+const CACHE_NAME = 'pyxcn-v20261227b';
 const PRECACHE_URLS = [
   '/',
   '/styles.css?v=20261226r',
   '/data.js?v=20261226r',
   '/app.js?v=20261226r',
   '/cmdk.js?v=20261226w',
-  '/watch.css?v=20261226x',
+  '/watch.css?v=20261227b',
   '/public/politics/',
-  '/sixiu.css?v=20261227a',
+  '/sixiu.css?v=20261227b',
   '/sixiu-data.js?v=20261226y',
   '/sixiu-mcq-data.js?v=20261226y',
-  '/sixiu.js?v=20261227a',
+  '/sixiu.js?v=20261227b',
   '/assets/book-sixiu-2023.jpg',
   '/assets/pwa-icon.svg',
   '/scripts/',

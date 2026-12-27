@@ -8,8 +8,346 @@
   const THEME_KEY = 'pyxcn_theme';
   const STORAGE_KEY = DATA.storageKey || 'pyxcn_sixiu_mastered_v1';
   const MCQ_WRONG_KEY = (MCQ && MCQ.storageWrongKey) || 'pyxcn_sixiu_mcq_wrong_v1';
+  const MCQ_STATE_KEY = 'pyxcn_sixiu_mcq_state_v1';
   const MCQ_AUTONEXT_KEY = 'pyxcn_sixiu_mcq_autonext_v1';
+  const SYNC_CODE_KEY = 'pyxcn_sixiu_sync_code_v1';
+  const SYNC_CODE_RE = /^[A-Z0-9_-]{4,32}$/;
   let mcqAutoTimer = null;
+  let syncPushTimer = null;
+
+  function loadSyncCode() {
+    try {
+      const v = String(localStorage.getItem(SYNC_CODE_KEY) || '').trim().toUpperCase();
+      return SYNC_CODE_RE.test(v) ? v : '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function saveSyncCode(code) {
+    try {
+      if (code) localStorage.setItem(SYNC_CODE_KEY, code);
+      else localStorage.removeItem(SYNC_CODE_KEY);
+    } catch (_) { /* ignore */ }
+  }
+
+  function loadMcqState() {
+    try {
+      const raw = localStorage.getItem(MCQ_STATE_KEY);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      if (!obj || typeof obj !== 'object') return null;
+      const picked = {};
+      if (obj.picked && typeof obj.picked === 'object' && !Array.isArray(obj.picked)) {
+        const validIds = MCQ ? new Set(MCQ.questions.map((q) => String(q.id))) : null;
+        for (const [k, v] of Object.entries(obj.picked)) {
+          if (typeof v !== 'string' || !v.trim()) continue;
+          if (!validIds || validIds.has(k)) picked[k] = v.trim();
+        }
+      }
+      const allowedTypes = new Set(['all', '单选题', '多选题', '判断题']);
+      const chapter = Number.isInteger(obj.chapter) && obj.chapter >= -2 && obj.chapter <= 6 ? obj.chapter : -1;
+      const type = allowedTypes.has(obj.type) ? obj.type : 'all';
+      const shuffle = Boolean(obj.shuffle);
+      const idx = Number.isInteger(obj.idx) && obj.idx >= 0 ? obj.idx : 0;
+      const validIdsNum = MCQ ? new Set(MCQ.questions.map((q) => q.id)) : null;
+      const order = Array.isArray(obj.order)
+        ? obj.order.filter((id) => Number.isInteger(id) && (!validIdsNum || validIdsNum.has(id)))
+        : [];
+      const updatedAt = Number.isFinite(obj.updatedAt) ? obj.updatedAt : 0;
+      return { picked, chapter, type, shuffle, idx, order, updatedAt };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function saveMcqState(triggerSync = true) {
+    state.localUpdatedAt = Date.now();
+    try {
+      localStorage.setItem(MCQ_STATE_KEY, JSON.stringify({
+        picked: state.mcqPicked,
+        chapter: state.mcqChapter,
+        type: state.mcqType,
+        shuffle: state.mcqShuffle,
+        idx: state.mcqIdx,
+        order: state.mcqOrder,
+        updatedAt: state.localUpdatedAt,
+      }));
+    } catch (_) { /* ignore */ }
+    if (triggerSync) scheduleCloudPush();
+  }
+
+  function exportSyncPayload() {
+    return {
+      updatedAt: state.localUpdatedAt || Date.now(),
+      mastered: [...state.mastered],
+      mcqPicked: state.mcqPicked,
+      mcqWrong: [...state.mcqWrong],
+      mcqChapter: state.mcqChapter,
+      mcqType: state.mcqType,
+      mcqShuffle: state.mcqShuffle,
+      mcqIdx: state.mcqIdx,
+    };
+  }
+
+  function formatSyncTime(ts) {
+    if (!ts) return '';
+    try {
+      const d = new Date(ts);
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function getSyncStatusText() {
+    if (!state.syncCode) return '未开启';
+    if (state.syncStatus === 'syncing') return '同步中…';
+    if (state.syncStatus === 'err') return '同步失败';
+    if (state.syncStatus === 'ok') {
+      const t = formatSyncTime(state.syncLastAt);
+      return t ? `已云同步 ${t}` : '已云同步';
+    }
+    return '已绑定';
+  }
+
+  function buildSyncStripHtml(compactIdPrefix) {
+    const inpId = `${compactIdPrefix}SyncInput`;
+    if (!state.syncCode) {
+      return `
+        <div class="sync-strip" data-sync-box>
+          <span class="sync-label">多设备同步</span>
+          <input type="text" id="${inpId}" class="sync-input" maxlength="32" placeholder="输入4-32位同步码（如 PYX2026）" autocomplete="off" />
+          <div class="sync-btns">
+            <button type="button" class="mini-btn" data-sync-bind="${inpId}">绑定</button>
+            <button type="button" class="mini-btn" data-sync-gen>随机码</button>
+          </div>
+        </div>`;
+    }
+    const dotCls = state.syncStatus === 'ok' ? 'ok' : state.syncStatus === 'err' ? 'err' : state.syncStatus === 'syncing' ? 'busy' : '';
+    return `
+      <div class="sync-strip is-bound" data-sync-box>
+        <span class="sync-status-line">
+          <i class="sync-dot ${dotCls}" aria-hidden="true"></i>
+          <b>${esc(state.syncCode)}</b>
+          <span class="sync-meta">${esc(getSyncStatusText())}</span>
+        </span>
+        <div class="sync-btns">
+          <button type="button" class="mini-btn" data-sync-now>立即同步</button>
+          <button type="button" class="mini-btn" data-sync-unbind>解绑</button>
+        </div>
+      </div>`;
+  }
+
+  function renderRailSyncBox() {
+    const el = $('railSyncArea');
+    if (!el) return;
+    el.innerHTML = buildSyncStripHtml('rail');
+    bindSyncEvents(el);
+  }
+
+  function applyCloudPayload(remote, preferRemoteCursor = false) {
+    if (!remote || typeof remote !== 'object') return;
+    const remoteTs = Number(remote.updatedAt) || 0;
+    const localTs = Number(state.localUpdatedAt) || 0;
+    const remoteNewer = remoteTs > localTs;
+
+    // Union mastered material-analysis questions
+    if (Array.isArray(remote.mastered)) {
+      remote.mastered.forEach((n) => {
+        if (Number.isInteger(n)) state.mastered.add(n);
+      });
+    }
+
+    // Merge mcqPicked (newer side wins on conflict)
+    const remotePicked = (remote.mcqPicked && typeof remote.mcqPicked === 'object') ? remote.mcqPicked : {};
+    const validIds = MCQ ? new Set(MCQ.questions.map((q) => String(q.id))) : null;
+    const mergedPicked = remoteNewer
+      ? { ...state.mcqPicked, ...remotePicked }
+      : { ...remotePicked, ...state.mcqPicked };
+    const cleanPicked = {};
+    for (const [k, v] of Object.entries(mergedPicked)) {
+      if (typeof v === 'string' && v.trim() && (!validIds || validIds.has(k))) {
+        cleanPicked[k] = v.trim();
+      }
+    }
+    state.mcqPicked = cleanPicked;
+
+    // Merge mcqWrong: keep remote wrong unless now answered correctly locally
+    const mergedWrong = new Set(state.mcqWrong);
+    if (Array.isArray(remote.mcqWrong)) {
+      remote.mcqWrong.forEach((id) => {
+        if (Number.isInteger(id)) mergedWrong.add(id);
+      });
+    }
+    if (MCQ) {
+      MCQ.questions.forEach((q) => {
+        const p = state.mcqPicked[String(q.id)];
+        if (p) {
+          if (p === q.answer) mergedWrong.delete(q.id);
+          else mergedWrong.add(q.id);
+        }
+      });
+    }
+    state.mcqWrong = mergedWrong;
+
+    // Cursor restore from remote when requested or newer
+    if (preferRemoteCursor || remoteNewer) {
+      if (Number.isInteger(remote.mcqChapter) && remote.mcqChapter >= -2 && remote.mcqChapter <= 6) {
+        state.mcqChapter = remote.mcqChapter;
+      }
+      if (['all', '单选题', '多选题', '判断题'].includes(remote.mcqType)) {
+        state.mcqType = remote.mcqType;
+      }
+      if (typeof remote.mcqShuffle === 'boolean') {
+        state.mcqShuffle = remote.mcqShuffle;
+      }
+      if (Number.isInteger(remote.mcqIdx) && remote.mcqIdx >= 0) {
+        state.mcqIdx = remote.mcqIdx;
+      }
+      state.mcqOrder = [];
+    }
+
+    state.localUpdatedAt = Math.max(localTs, remoteTs, Date.now());
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.mastered])); } catch (_) {}
+    try { localStorage.setItem(MCQ_WRONG_KEY, JSON.stringify([...state.mcqWrong])); } catch (_) {}
+    saveMcqState(false);
+  }
+
+  async function pushToCloud(silent = true) {
+    if (!state.syncCode || typeof fetch !== 'function') return false;
+    state.syncStatus = 'syncing';
+    renderRailSyncBox();
+    try {
+      const res = await fetch('/api/sixiu-sync', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Sync-Code': state.syncCode,
+        },
+        body: JSON.stringify({ code: state.syncCode, data: exportSyncPayload() }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) throw new Error(json.error || 'push failed');
+      state.syncStatus = 'ok';
+      state.syncLastAt = json.updatedAt || Date.now();
+      state.localUpdatedAt = state.syncLastAt;
+      renderRailSyncBox();
+      if (!silent) showToast('进度已同步到云端');
+      return true;
+    } catch (_) {
+      state.syncStatus = 'err';
+      renderRailSyncBox();
+      if (!silent) showToast('云端同步失败，进度已保存在本机');
+      return false;
+    }
+  }
+
+  function scheduleCloudPush() {
+    if (!state.syncCode) return;
+    if (syncPushTimer) clearTimeout(syncPushTimer);
+    syncPushTimer = setTimeout(() => {
+      syncPushTimer = null;
+      pushToCloud(true);
+    }, 1200);
+  }
+
+  async function pullFromCloud(code, silent = false, preferRemoteCursor = false) {
+    const clean = String(code || '').trim().toUpperCase();
+    if (!SYNC_CODE_RE.test(clean) || typeof fetch !== 'function') {
+      if (!silent) showToast('同步码需为 4–32 位字母、数字、下划线或连字符');
+      return false;
+    }
+    state.syncStatus = 'syncing';
+    renderRailSyncBox();
+    try {
+      const res = await fetch(`/api/sixiu-sync?code=${encodeURIComponent(clean)}`, {
+        headers: { 'X-Sync-Code': clean, 'Cache-Control': 'no-cache' },
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) throw new Error(json.error || 'pull failed');
+      if (json.exists && json.data) {
+        applyCloudPayload(json.data, preferRemoteCursor);
+        state.syncStatus = 'ok';
+        state.syncLastAt = Date.now();
+        renderAll();
+        renderRailSyncBox();
+        if (!silent) showToast(`已同步进度（已做 ${Object.keys(state.mcqPicked).length} 题 · 已掌握 ${state.mastered.size} 题）`);
+        // Push back merged union if local had additional answers
+        const rCount = Object.keys((json.data && json.data.mcqPicked) || {}).length;
+        const lCount = Object.keys(state.mcqPicked).length;
+        const rMast = Array.isArray(json.data.mastered) ? json.data.mastered.length : 0;
+        if (lCount > rCount || state.mastered.size > rMast) {
+          scheduleCloudPush();
+        }
+      } else {
+        // New sync code: push local progress up to initialize
+        await pushToCloud(true);
+        renderAll();
+        if (!silent) showToast(`已绑定新同步码 ${clean}，当前进度已上传`);
+      }
+      return true;
+    } catch (_) {
+      state.syncStatus = 'err';
+      renderRailSyncBox();
+      if (!silent) showToast('连接云同步失败，请检查网络');
+      return false;
+    }
+  }
+
+  function generateSyncCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let s = 'PX';
+    for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+    return s;
+  }
+
+  function bindSyncEvents(container) {
+    if (!container) return;
+    const bindBtn = container.querySelector('[data-sync-bind]');
+    if (bindBtn) {
+      bindBtn.addEventListener('click', () => {
+        const inp = $(bindBtn.getAttribute('data-sync-bind'));
+        const code = inp ? inp.value.trim().toUpperCase() : '';
+        if (!SYNC_CODE_RE.test(code)) {
+          showToast('同步码需为 4–32 位字母、数字、下划线或连字符');
+          return;
+        }
+        state.syncCode = code;
+        saveSyncCode(code);
+        pullFromCloud(code, false, true);
+      });
+    }
+    const genBtn = container.querySelector('[data-sync-gen]');
+    if (genBtn) {
+      genBtn.addEventListener('click', () => {
+        const code = generateSyncCode();
+        state.syncCode = code;
+        saveSyncCode(code);
+        copyText(code, `已生成并绑定同步码 ${code}（已复制，其他设备输入即可同步）`);
+        pushToCloud(true).then(() => {
+          if (state.view === 'mcq') renderMcqView();
+        });
+      });
+    }
+    const nowBtn = container.querySelector('[data-sync-now]');
+    if (nowBtn) {
+      nowBtn.addEventListener('click', () => pullFromCloud(state.syncCode, false, false));
+    }
+    const unbindBtn = container.querySelector('[data-sync-unbind]');
+    if (unbindBtn) {
+      unbindBtn.addEventListener('click', () => {
+        if (syncPushTimer) { clearTimeout(syncPushTimer); syncPushTimer = null; }
+        state.syncCode = '';
+        state.syncStatus = 'idle';
+        state.syncLastAt = 0;
+        saveSyncCode('');
+        renderRailSyncBox();
+        if (state.view === 'mcq') renderMcqView();
+        showToast('已解绑云同步（本机进度已保留）');
+      });
+    }
+  }
 
   function clearMcqAutoTimer() {
     if (mcqAutoTimer) {
@@ -47,6 +385,7 @@
       ) {
         state.mcqIdx += 1;
         state.mcqMultiDraft = new Set();
+        saveMcqState(true);
         renderMcqView();
       }
     }, 450);
@@ -66,6 +405,7 @@
     try {
       localStorage.setItem(MCQ_WRONG_KEY, JSON.stringify([...state.mcqWrong]));
     } catch (_) { /* ignore */ }
+    scheduleCloudPush();
   }
 
   const state = {
@@ -101,9 +441,24 @@
     mcqHideAns: false,
     mcqBrowsePage: 1,
     mcqAutoNext: true,
+    localUpdatedAt: 0,
+    syncCode: '',
+    syncStatus: 'idle',
+    syncLastAt: 0,
   };
   state.mcqWrong = loadMcqWrong();
   state.mcqAutoNext = loadMcqAutoNext();
+  state.syncCode = loadSyncCode();
+  const savedMcq = loadMcqState();
+  if (savedMcq) {
+    state.mcqPicked = savedMcq.picked;
+    state.mcqChapter = savedMcq.chapter;
+    state.mcqType = savedMcq.type;
+    state.mcqShuffle = savedMcq.shuffle;
+    state.mcqIdx = savedMcq.idx;
+    state.mcqOrder = savedMcq.order;
+    state.localUpdatedAt = savedMcq.updatedAt;
+  }
 
   let toastTimer = null;
   const $ = (id) => document.getElementById(id);
@@ -160,6 +515,7 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.mastered]));
     } catch (_) { /* ignore */ }
+    scheduleCloudPush();
   }
 
   function applyTheme(theme, persist = false) {
@@ -1384,16 +1740,24 @@
     return base.filter((q) => q.type === state.mcqType);
   }
 
-  function resetMcqSession(keepMode = true) {
+  function resetMcqSession(keepMode = true, clearPickedCurrent = false) {
     clearMcqAutoTimer();
+    if (clearPickedCurrent && state.mcqOrder.length) {
+      state.mcqOrder.forEach((id) => { delete state.mcqPicked[id]; });
+    }
     const list = getMcqFilteredQuestions();
     const ids = list.map((q) => q.id);
     state.mcqOrder = state.mcqShuffle ? shuffleArr(ids) : ids;
-    state.mcqIdx = 0;
-    state.mcqPicked = {};
+    if (clearPickedCurrent) {
+      state.mcqIdx = 0;
+    } else {
+      const nextTodo = state.mcqOrder.findIndex((id) => !state.mcqPicked[id]);
+      state.mcqIdx = nextTodo >= 0 ? nextTodo : 0;
+    }
     state.mcqMultiDraft = new Set();
     state.mcqBrowsePage = 1;
     if (!keepMode) state.mcqMode = 'practice';
+    saveMcqState(clearPickedCurrent);
   }
 
   function isMcqOptionCorrect(q, label) {
@@ -1825,6 +2189,7 @@
     $('mainSheet').innerHTML = `
       <article class="q-card mcq-card">
         <h1 class="sheet-title">${esc(MCQ.title)}</h1>
+        ${buildSyncStripHtml('mcq')}
         ${toolbarHtml}
         <div class="mcq-stats" aria-live="polite">
           <span>已做 <b>${doneCnt} / ${state.mcqOrder.length}</b></span>
@@ -1864,6 +2229,7 @@
       </article>`;
 
     bindMcqCommonEvents();
+    bindSyncEvents($('mainSheet'));
     const autoBtn = $('mcqAutoNextBtn');
     if (autoBtn) {
       autoBtn.addEventListener('click', () => {
@@ -1880,9 +2246,9 @@
       renderMcqView();
     });
     $('mcqResetBtn').addEventListener('click', () => {
-      resetMcqSession();
+      resetMcqSession(true, true);
       renderMcqView();
-      showToast('已重置本组答题记录');
+      showToast('已重置本组答题记录（其他章节进度保留）');
     });
     $('mainSheet').querySelectorAll('[data-mcq-pick]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1898,6 +2264,7 @@
         if (val === q.answer) state.mcqWrong.delete(q.id);
         else state.mcqWrong.add(q.id);
         saveMcqWrong();
+        saveMcqState(true);
         renderMcqView();
         if (val === q.answer) scheduleMcqAutoNext(q.id);
       });
@@ -1914,6 +2281,7 @@
         if (ans === q.answer) state.mcqWrong.delete(q.id);
         else state.mcqWrong.add(q.id);
         saveMcqWrong();
+        saveMcqState(true);
         state.mcqMultiDraft = new Set();
         renderMcqView();
         if (ans === q.answer) scheduleMcqAutoNext(q.id);
@@ -1927,15 +2295,15 @@
       });
     }
     $('mcqPrevBtn').addEventListener('click', () => {
-      if (state.mcqIdx > 0) { clearMcqAutoTimer(); state.mcqIdx -= 1; state.mcqMultiDraft = new Set(); renderMcqView(); }
+      if (state.mcqIdx > 0) { clearMcqAutoTimer(); state.mcqIdx -= 1; state.mcqMultiDraft = new Set(); saveMcqState(true); renderMcqView(); }
     });
     $('mcqNextBtn').addEventListener('click', () => {
-      if (state.mcqIdx < state.mcqOrder.length - 1) { clearMcqAutoTimer(); state.mcqIdx += 1; state.mcqMultiDraft = new Set(); renderMcqView(); }
+      if (state.mcqIdx < state.mcqOrder.length - 1) { clearMcqAutoTimer(); state.mcqIdx += 1; state.mcqMultiDraft = new Set(); saveMcqState(true); renderMcqView(); }
     });
     const expNextBtn = $('mcqExplainNextBtn');
     if (expNextBtn) {
       expNextBtn.addEventListener('click', () => {
-        if (state.mcqIdx < state.mcqOrder.length - 1) { clearMcqAutoTimer(); state.mcqIdx += 1; state.mcqMultiDraft = new Set(); renderMcqView(); }
+        if (state.mcqIdx < state.mcqOrder.length - 1) { clearMcqAutoTimer(); state.mcqIdx += 1; state.mcqMultiDraft = new Set(); saveMcqState(true); renderMcqView(); }
       });
     }
     $('mainSheet').querySelectorAll('[data-mcq-rel-q]').forEach((btn) => {
@@ -1948,7 +2316,7 @@
       todoBtn.addEventListener('click', () => {
         const nextIdx = state.mcqOrder.findIndex((id) => !state.mcqPicked[id]);
         if (nextIdx === -1) showToast('本组题目已全部做完');
-        else { clearMcqAutoTimer(); state.mcqIdx = nextIdx; state.mcqMultiDraft = new Set(); renderMcqView(); }
+        else { clearMcqAutoTimer(); state.mcqIdx = nextIdx; state.mcqMultiDraft = new Set(); saveMcqState(true); renderMcqView(); }
       });
     }
     $('mainSheet').querySelectorAll('[data-mcq-jump]').forEach((btn) => {
@@ -1956,6 +2324,7 @@
         clearMcqAutoTimer();
         state.mcqIdx = Number(btn.getAttribute('data-mcq-jump'));
         state.mcqMultiDraft = new Set();
+        saveMcqState(true);
         renderMcqView();
       });
     });
@@ -2020,6 +2389,10 @@
     applyTheme(document.documentElement.dataset.theme || 'light', false);
     parseHash();
     renderAll();
+    renderRailSyncBox();
+    if (state.syncCode) {
+      pullFromCloud(state.syncCode, true, false);
+    }
 
     // Hot keyword chips
     $('hotKws').innerHTML = DATA.hotKeywords.map((kw) => `<button type="button" class="hot-kw" data-hot="${esc(kw)}">${esc(kw)}</button>`).join('');

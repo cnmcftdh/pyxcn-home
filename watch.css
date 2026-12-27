@@ -361,6 +361,24 @@ header.top {
   grid-template-columns: repeat(5, 1fr) !important;
 }
 
+.sync-strip {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  padding: 8px !important;
+  gap: 6px !important;
+}
+
+.sync-input {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 34px !important;
+  font-size: 13px !important;
+}
+
+.sync-btns {
+  justify-content: center !important;
+}
+
 /* ============ 2FA (/2fa/) ============ */
 .card {
   padding: 14px 12px !important;
