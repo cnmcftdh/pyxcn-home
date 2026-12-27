@@ -757,10 +757,91 @@
     return mapped;
   }
 
+  function decodeShipConfigFrom05(dv, base, sz, shipId, is1510Plus, is1509Plus) {
+    if (!shipId || sz < 56) return null;
+    var end = base + sz;
+    function tryEra(use1510, use1509, blobStart, blobEnd) {
+      var off = blobStart + 12;
+      function u32() {
+        if (off + 4 > blobEnd) return null;
+        var v = dv.getUint32(off, true);
+        off += 4;
+        return v;
+      }
+      function readSec(cap) {
+        var cnt = u32();
+        if (cnt === null || cnt > cap) return null;
+        var out = [];
+        for (var i = 0; i < cnt; i++) {
+          var id = u32();
+          if (id === null) return null;
+          if (id > 0) out.push(id >>> 0);
+        }
+        return out;
+      }
+      var unitCount = u32();
+      if (unitCount === null || unitCount > 64) return null;
+      if (off + unitCount * 4 > blobEnd) return null;
+      off += unitCount * 4;
+      if (u32() === null) return null; // 13.2+ extra u32
+
+      var mods = [];
+      if (use1510) {
+        var slotCount = u32();
+        if (slotCount === null || slotCount > 32) return null;
+        for (var si = 0; si < slotCount; si++) {
+          var selId = u32();
+          var optCount = u32();
+          if (selId === null || optCount === null || optCount > 32) return null;
+          if (off + optCount * 4 > blobEnd) return null;
+          off += optCount * 4;
+          if (selId > 0) mods.push(selId >>> 0);
+        }
+      } else {
+        var flatMods = readSec(32);
+        if (!flatMods) return null;
+        mods = flatMods;
+      }
+      var exteriors = readSec(32);
+      if (!exteriors) return null;
+      if (u32() === null) return null; // exterior auto-buy
+      var colorCount = u32();
+      if (colorCount === null || colorCount > 64) return null;
+      if (off + colorCount * 8 > blobEnd) return null;
+      off += colorCount * 8;
+      if (use1509) {
+        var killCount = u32();
+        if (killCount === null || killCount > 64) return null;
+        if (off + killCount * 8 > blobEnd) return null;
+        off += killCount * 8;
+      }
+      var abilities = readSec(32);
+      if (!abilities) return null;
+      return { mods: mods, abilities: abilities, exteriors: exteriors };
+    }
+
+    var scanEnd = end - 12;
+    for (var so = base + 40; so <= scanEnd; so++) {
+      if (dv.getUint32(so, true) !== (shipId >>> 0)) continue;
+      var blobStart = so - 4;
+      var elemCount = dv.getUint32(so + 4, true);
+      if (elemCount < 4 || elemCount > 256) continue;
+      var blobLen = 12 + elemCount * 4;
+      var blobEnd = blobStart + blobLen;
+      if (blobEnd > end) continue;
+      var cfg = tryEra(is1510Plus, is1509Plus, blobStart, blobEnd);
+      if (!cfg) cfg = tryEra(!is1510Plus, is1509Plus, blobStart, blobEnd);
+      if (!cfg) cfg = tryEra(is1510Plus, !is1509Plus, blobStart, blobEnd);
+      if (cfg && (cfg.mods.length || cfg.abilities.length || cfg.exteriors.length)) return cfg;
+    }
+    return null;
+  }
+
   function parsePackets(decomp, meta) {
     var dv = new DataView(decomp.buffer, decomp.byteOffset, decomp.byteLength);
     var len = decomp.byteLength;
     var ver = parseVersionTuple(meta);
+    var is1509Plus = (ver.major > 15) || (ver.major === 15 && ver.minor >= 9);
     var is1510Plus = (ver.major > 15) || (ver.major === 15 && ver.minor >= 10);
     var artMid = is1510Plus ? 127 : 126;
     var torpMid = is1510Plus ? 128 : 127;
@@ -824,6 +905,7 @@
     }
 
     var entityInfo = new Map(); // eid -> { eid, name, shipId, relation, isPlayer, isKnown, shipClassHint }
+    var buildByEid = new Map(); // eid -> { mods, abilities, exteriors }
     var tracks = new Map(); // eid -> Array<[t, x, z, yaw]>
     var lastSavedT = new Map(); // eid -> last sampled clock
     var hpTracks = new Map(); // eid -> Array<[t, hp]>
@@ -898,6 +980,10 @@
               isKnown: true,
               shipClassHint: isAux ? 'Auxiliary' : '',
             });
+            if (!buildByEid.has(eid5)) {
+              var bCfg = decodeShipConfigFrom05(dv, base, sz, mv.shipId >>> 0, is1510Plus, is1509Plus);
+              if (bCfg) buildByEid.set(eid5, bCfg);
+            }
           } else {
             entityInfo.set(eid5, {
               eid: eid5,
@@ -1097,6 +1183,7 @@
         samples: tr,
         hpSamples: hpTracks.get(eid) || [],
         regenSamples: regenTracks.get(eid) || [],
+        build: buildByEid.get(eid) || null,
         dist: Math.round(dist * 10) / 10,
         shotCount: shotCountByEid.get(eid) || 0,
         damage: br ? br.damage : null,

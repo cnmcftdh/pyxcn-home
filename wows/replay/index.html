@@ -62,7 +62,8 @@
     /* Column 1: Primary Nav Rail */
     .nav-rail{width:188px;flex:0 0 188px;display:flex;flex-direction:column;background:var(--bg-1);border-right:1px solid var(--line);z-index:30;user-select:none}
     .nav-list{flex:1;padding:10px 8px;display:flex;flex-direction:column;gap:3px;overflow-y:auto}
-    .nav-item{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--txt-2);text-align:left;transition:.15s;border:1px solid transparent}
+    .nav-sep{height:1px;background:var(--line);margin:6px 8px}
+    .nav-item{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--txt-2);text-align:left;transition:.15s;border:1px solid transparent;text-decoration:none}
     .nav-item:hover{background:rgba(255,255,255,.04);color:var(--txt-1)}
     .nav-item.active{background:rgba(14,165,233,.14);color:#67e8f9;border-color:rgba(56,189,248,.28)}
     .nav-item svg{width:16px;height:16px;opacity:.85}
@@ -124,8 +125,11 @@
     .view-inner{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 
     /* Replay Stage */
+    #view-replay.active{display:flex;flex-direction:column}
+    .replay-topbar{flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 12px;background:rgba(9,15,24,.94);border-bottom:1px solid var(--line);font-size:12px;z-index:18;min-height:38px}
+    .replay-topbar .sep{color:rgba(148,163,184,.3)}
+    .replay-stage-wrap{position:relative;flex:1;min-height:0;overflow:hidden}
     #tacCanvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
-    #tacCanvas:active{cursor:grabbing}
     .drop-veil{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:22;opacity:0;transition:.18s;background:rgba(6,13,24,.78);backdrop-filter:blur(4px);border:2px dashed var(--cyan)}
     .drop-veil.show{opacity:1}
     .drop-card{padding:28px 34px;border-radius:16px;background:var(--glass-strong);border:1px solid var(--line-hi);text-align:center;box-shadow:var(--shadow)}
@@ -136,11 +140,9 @@
     .empty-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 
     /* Floating Top HUD */
-    .hud-top-left{position:absolute;top:12px;left:12px;z-index:16;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 11px;border-radius:10px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px);max-width:calc(100% - 220px);font-size:12px;box-shadow:var(--shadow)}
-    .hud-top-left .sep{color:rgba(148,163,184,.3)}
     .hud-btn{padding:3px 9px;border-radius:6px;border:1px solid rgba(56,189,248,.28);background:rgba(14,165,233,.12);color:#bae6fd;font-size:11.5px;font-weight:700;transition:.14s}
     .hud-btn:hover{background:rgba(14,165,233,.24);color:#fff}
-    .hud-team-strip{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:15;display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 14px 8px;border-radius:14px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px);box-shadow:var(--shadow);max-width:calc(100% - 340px);overflow-x:auto}
+    .hud-team-strip{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:15;display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 14px 8px;border-radius:14px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px);box-shadow:var(--shadow);max-width:calc(100% - 110px);overflow-x:auto}
     .ts-top{display:flex;align-items:center;justify-content:center;gap:10px;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
     .ts-cnt{display:inline-flex;align-items:center;gap:5px}
     .ts-cnt i{width:7px;height:7px;border-radius:50%;display:inline-block}
@@ -196,6 +198,8 @@
     .st-group-lbl:first-of-type{margin-top:2px}
     .st-chips{display:flex;flex-wrap:wrap;gap:5px}
     .st-chip{padding:2px 8px;border-radius:999px;border:1px solid rgba(148,163,184,.28);background:rgba(30,41,59,.65);color:#e2e8f0;font-size:11px;font-weight:600;line-height:1.45}
+    .st-chip.mod{border-color:rgba(56,189,248,.45);background:rgba(14,165,233,.16);color:#bae6fd}
+    .st-chip.sig{border-color:rgba(250,204,21,.4);background:rgba(250,204,21,.12);color:#fde68a}
     .st-note{font-size:10.5px;color:#64748b;margin-top:7px;line-height:1.45}
 
     /* Left-Edge Quick Camera Tools */
@@ -332,9 +336,8 @@
       .replay-list-col{position:fixed;top:42px;bottom:0;left:0;width:280px;flex:0 0 280px;transform:translateX(-100%);transition:transform .2s ease;box-shadow:var(--shadow)}
       .replay-list-col.mob-open{transform:translateX(0)}
       .replay-list-col.collapsed{width:280px}
-      .hud-top-left{max-width:calc(100% - 24px);font-size:11px;padding:5px 8px}
-      .hud-team-strip{top:56px;max-width:calc(100% - 24px)}
-      .ship-tooltip{top:122px;max-height:calc(100% - 196px)}
+      .hud-team-strip{top:10px;max-width:calc(100% - 20px)}
+      .ship-tooltip{top:74px;max-height:calc(100% - 148px)}
       .hud-mini{width:128px;height:128px;bottom:68px;right:10px}
       .hud-ship{bottom:68px;left:10px;right:146px;min-width:0;max-width:none;flex-direction:column;gap:8px;padding:8px 10px}
       .hs-stats{border-left:none;border-top:1px solid var(--line);padding:6px 0 0}
@@ -378,18 +381,6 @@
     <!-- Column 1: Primary Navigation Rail -->
     <aside class="nav-rail" id="navRail">
       <nav class="nav-list" id="navList">
-        <button type="button" class="nav-item" data-view="my-stats">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19h16M7 15v-4M12 15V7M17 15v-6"/></svg>
-          <span>我的水表</span>
-        </button>
-        <button type="button" class="nav-item" data-view="stats-search">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-          <span>水表查询</span>
-        </button>
-        <button type="button" class="nav-item" data-view="ships">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 17l2-5h14l2 5H3zM7 12V8h10v4M12 8V4"/></svg>
-          <span>舰艇查询</span>
-        </button>
         <button type="button" class="nav-item active" data-view="replay">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="14" rx="2"/><polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none"/></svg>
           <span>录像复盘</span>
@@ -402,6 +393,15 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
           <span>战后统计</span>
         </button>
+        <div class="nav-sep"></div>
+        <a class="nav-item" href="/wows/stats/">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <span>水表查询 ↗</span>
+        </a>
+        <a class="nav-item" href="/wows/ships/">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 17l2-5h14l2 5H3zM7 12V8h10v4M12 8V4"/></svg>
+          <span>舰艇查询 ↗</span>
+        </a>
       </nav>
       <div class="nav-dock">
         <div class="dock-status"><span class="dock-dot"></span><span>本地引擎就绪 · 零上传</span></div>
@@ -409,10 +409,6 @@
           <div class="dock-label"><span>客户端版本</span><span class="cn-pill">CN</span></div>
           <div class="dock-val"><span>360 国服 (360)</span></div>
         </div>
-        <button type="button" class="dock-card clickable" id="accountDockBtn">
-          <div class="dock-label"><span>绑定账户</span><span class="cn-pill">CN</span></div>
-          <div class="dock-val"><span id="dockAcctName">点击绑定国服昵称</span><span style="color:var(--txt-3);font-size:11px">✎</span></div>
-        </button>
       </div>
     </aside>
 
@@ -469,6 +465,8 @@
     <main class="main-stage" id="mainStage">
       <!-- VIEW 1: 3D Holographic Replay -->
       <section class="view-panel active" id="view-replay">
+        <div class="replay-topbar" id="hudMeta" style="display:none"></div>
+        <div class="replay-stage-wrap" id="replayStageWrap">
         <canvas id="tacCanvas"></canvas>
 
         <!-- Drag Overlay -->
@@ -499,7 +497,6 @@
 
         <!-- Floating HUD (shown when active replay loaded) -->
         <div id="replayHud" style="display:none">
-          <div class="hud-top-left" id="hudMeta"></div>
           <div class="hud-team-strip" id="teamStrip"></div>
           <div class="ts-hover-pill" id="tsHoverPill"></div>
           <div class="ship-tooltip" id="shipTooltip"></div>
@@ -589,106 +586,19 @@
             <span class="mini-label" id="miniLabel">小地图</span>
           </div>
         </div>
+        </div>
       </section>
 
-      <!-- VIEW 2: 我的水表 -->
-      <section class="view-panel" id="view-my-stats">
-        <div class="view-scroll"><div class="view-inner" id="myStatsContent"></div></div>
-      </section>
-
-      <!-- VIEW 3: 水表查询 -->
-      <section class="view-panel" id="view-stats-search">
-        <div class="view-scroll"><div class="view-inner">
-          <div class="panel-card">
-            <div class="panel-head">
-              <div><h2>国服 360 水表查询</h2><div class="panel-sub">直连公开战绩接口 · 自动区分随机战 / 联合作战 / 排位赛 · 内置反和谐真名</div></div>
-            </div>
-            <form class="search-bar" id="statsSearchForm">
-              <input type="text" id="statsSearchInput" placeholder="输入国服 360 玩家昵称（至少 2 字）" autocomplete="off" />
-              <button type="submit" class="btn primary">查询战绩</button>
-            </form>
-            <div class="suggest-chips" id="statsSuggest"></div>
-          </div>
-          <div id="statsSearchOutput"></div>
-        </div></div>
-      </section>
-
-      <!-- VIEW 4: 舰艇查询 -->
-      <section class="view-panel" id="view-ships">
-        <div class="view-scroll"><div class="view-inner">
-          <div class="panel-card">
-            <div class="panel-head">
-              <div><h2>反和谐舰艇数据库 & 双船对比</h2><div class="panel-sub" id="shipsDbMeta">正在加载 1,058 艘舰船数据…</div></div>
-              <button type="button" class="btn sm" id="clearCmpBtn">清空对比</button>
-            </div>
-            <div class="search-bar">
-              <input type="text" id="shipQ" placeholder="搜索真名 / 和谐名 / 编号（如 大和 / 岛风 / Bismarck）" autocomplete="off" />
-              <select id="shipNation">
-                <option value="">全部系别</option>
-                <option value="japan">R系 (日)</option>
-                <option value="usa">M系 (美)</option>
-                <option value="ussr">S系 (苏)</option>
-                <option value="germany">D系 (德)</option>
-                <option value="uk">Y系 (英)</option>
-                <option value="france">F系 (法)</option>
-                <option value="italy">I系 (意)</option>
-                <option value="pan_asia">C系 (中)</option>
-                <option value="europe">E系 (欧)</option>
-                <option value="netherlands">HL系 (荷)</option>
-                <option value="spain">X系 (西)</option>
-                <option value="commonwealth">CW系 (联邦)</option>
-                <option value="pan_america">FM系 (泛美)</option>
-              </select>
-              <select id="shipType">
-                <option value="">全部舰种</option>
-                <option value="Destroyer">驱逐舰 (DD)</option>
-                <option value="Cruiser">巡洋舰 (CA)</option>
-                <option value="Battleship">战列舰 (BB)</option>
-                <option value="AirCarrier">航空母舰 (CV)</option>
-                <option value="Submarine">潜艇 (SS)</option>
-              </select>
-              <select id="shipTier">
-                <option value="">全部等级</option>
-                <option value="11">★ 超级舰</option>
-                <option value="10">T10</option><option value="9">T9</option><option value="8">T8</option>
-                <option value="7">T7</option><option value="6">T6</option><option value="5">T5</option>
-                <option value="4">T4</option><option value="3">T3</option><option value="2">T2</option><option value="1">T1</option>
-              </select>
-            </div>
-          </div>
-          <div id="shipCompareBox"></div>
-          <div class="ship-grid" id="shipGrid"></div>
-        </div></div>
-      </section>
-
-      <!-- VIEW 5: 战术分析 (AI 战报) -->
+      <!-- VIEW 2: 战术分析 (AI 战报) -->
       <section class="view-panel" id="view-analysis">
         <div class="view-scroll"><div class="view-inner" id="analysisContent"></div></div>
       </section>
 
-      <!-- VIEW 6: 战后统计 -->
+      <!-- VIEW 3: 战后统计 -->
       <section class="view-panel" id="view-scoreboard">
         <div class="view-scroll"><div class="view-inner" id="scoreboardContent"></div></div>
       </section>
     </main>
-  </div>
-</div>
-
-<!-- Bind Account Modal -->
-<div class="modal-bg" id="bindModal">
-  <div class="modal sm">
-    <div class="modal-head">
-      <b>绑定国服 360 账户</b>
-      <button type="button" class="ic-btn" data-close="bindModal">✕</button>
-    </div>
-    <div class="modal-body">
-      <p style="font-size:12.5px;color:var(--txt-2);margin-bottom:12px">绑定后仅保存在本机浏览器 <code>localStorage</code>，用于「我的水表」快速加载与录像身份标识。</p>
-      <input type="text" class="sb-input" id="bindNickInput" placeholder="输入你的国服游戏昵称" autocomplete="off" style="height:38px;font-size:14px" />
-      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
-        <button type="button" class="btn sm" id="unbindBtn">解除绑定</button>
-        <button type="button" class="btn primary sm" id="saveBindBtn">保存并查询</button>
-      </div>
-    </div>
   </div>
 </div>
 
@@ -719,7 +629,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="../replay-engine.js?v=20261227p"></script>
+<script src="../replay-engine.js?v=20261227q"></script>
 <script>
 (function(){
   'use strict';
@@ -733,25 +643,20 @@
   function toast(msg){ var el=$('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){el.classList.remove('show');},2200); }
 
   // ===== Ship & Map Databases =====
-  var NATION_CN = { japan:'R系', usa:'M系', ussr:'S系', germany:'D系', uk:'Y系', france:'F系', italy:'I系', pan_asia:'C系', europe:'E系', netherlands:'HL系', spain:'X系', commonwealth:'CW系', pan_america:'FM系' };
-  var MODE_LABEL = { pvp:'随机战（PvP）', pve:'联合作战（PvE）', rank:'排位赛（Rank）' };
+  var NATION_CN = { japan:'日本', usa:'美国', ussr:'苏联', germany:'德国', uk:'英国', france:'法国', italy:'意大利', pan_asia:'泛亚', europe:'欧洲', netherlands:'荷兰', spain:'西班牙', commonwealth:'英联邦', pan_america:'泛美' };
 
   var shipsArr = [];
   var shipById = new Map();
   var mapsData = {};
   var silData = null; // { p: string[], c: {code: idx}, n: {normName: idx} }
+  var buildCatalog = null; // { m: {}, a: {}, s: {} }
   var shipsLoaded = false;
 
   fetch('../data/ships.json?v=20261226r').then(function(r){ return r.json(); }).then(function(arr){
     shipsArr = arr;
     arr.forEach(function(s){ shipById.set(Number(s.id)>>>0, s); });
     shipsLoaded = true;
-    var meta = $('shipsDbMeta');
-    if (meta) meta.textContent = '已加载 ' + arr.length.toLocaleString() + ' 艘反和谐舰船 · 点击任意两艘卡片进行横向参数对比';
     if (active) { renderSidebar(); updateHud(); draw(); renderScoreboard(); }
-    if (currentView === 'ships') renderShipBrowser();
-    if (currentView === 'my-stats' && myStatsData) renderPlayerStats($('myStatsContent'), myStatsData, myStatsMode, myStatsSort, 'my');
-    if (currentView === 'stats-search' && searchStatsData) renderPlayerStats($('statsSearchOutput'), searchStatsData, searchStatsMode, searchStatsSort, 'sr');
   }).catch(function(){});
 
   fetch('../data/maps.json?v=20261227k').then(function(r){ return r.json(); }).then(function(d){
@@ -762,7 +667,11 @@
   fetch('../data/silhouettes.json?v=20261227n').then(function(r){ return r.json(); }).then(function(d){
     silData = d || null;
     if (active) updateHud();
-    if (currentView === 'ships') renderShipBrowser();
+  }).catch(function(){});
+
+  fetch('../data/build-catalog.json?v=20261227q').then(function(r){ return r.json(); }).then(function(d){
+    buildCatalog = d || null;
+    if (tooltipEid) renderShipTooltip(tooltipEid);
   }).catch(function(){});
 
   // ===== Ship Class Icons (exact langyo/wowsp ship_class_glyphs.py 20x11 geometry) =====
@@ -972,19 +881,6 @@
   var layers = { islands: true, grid: true, labels: true, rings: true, trails: true, shells: true, torps: true, smokes: true };
   var cam = { targetX: 0, targetZ: 0, yaw: 0, pitch: 0.62, dist: 950 };
 
-  // Account & Stats state
-  var ACCT_KEY = 'pyxcn_wowsp_account';
-  var boundAccount = null;
-  try { boundAccount = JSON.parse(localStorage.getItem(ACCT_KEY) || 'null'); } catch(_){}
-  var myStatsData = null, myStatsMode = 'pvp', myStatsSort = 'battles';
-  var searchStatsData = null, searchStatsMode = 'pvp', searchStatsSort = 'battles';
-  var cmpIds = [];
-
-  function syncAccountDock(){
-    $('dockAcctName').textContent = (boundAccount && boundAccount.name) ? boundAccount.name : '点击绑定国服昵称';
-  }
-  syncAccountDock();
-
   // ===== View Navigation =====
   function switchView(view){
     currentView = view;
@@ -994,10 +890,6 @@
     $('replayListCol').classList.remove('mob-open');
     if (view === 'replay') {
       requestAnimationFrame(function(){ draw(); if (active) drawMinimap(active.data); });
-    } else if (view === 'my-stats') {
-      renderMyStatsView();
-    } else if (view === 'ships') {
-      renderShipBrowser();
     } else if (view === 'analysis') {
       renderAnalysis();
     } else if (view === 'scoreboard') {
@@ -1025,33 +917,6 @@
     bg.addEventListener('click', function(e){ if (e.target === bg) bg.classList.remove('open'); });
   });
   $('helpBtn').addEventListener('click', function(){ $('helpModal').classList.add('open'); });
-  $('accountDockBtn').addEventListener('click', function(){
-    $('bindNickInput').value = (boundAccount && boundAccount.name) || '';
-    $('bindModal').classList.add('open');
-  });
-  $('saveBindBtn').addEventListener('click', function(){
-    var nick = $('bindNickInput').value.trim();
-    if (nick.length < 2) { toast('请输入至少 2 个字的昵称'); return; }
-    fetch('/api/wows?action=search&q=' + encodeURIComponent(nick)).then(function(r){ return r.json(); }).then(function(d){
-      if (!d || !d.ok || !d.players || !d.players.length) { toast('未找到该国服玩家'); return; }
-      var exact = d.players.find(function(p){ return p.name === nick; }) || d.players[0];
-      boundAccount = { id: exact.id, name: exact.name };
-      try { localStorage.setItem(ACCT_KEY, JSON.stringify(boundAccount)); } catch(_){}
-      syncAccountDock();
-      $('bindModal').classList.remove('open');
-      myStatsData = null;
-      toast('已绑定 ' + exact.name);
-      switchView('my-stats');
-    }).catch(function(){ toast('查询接口异常'); });
-  });
-  $('unbindBtn').addEventListener('click', function(){
-    boundAccount = null; myStatsData = null;
-    try { localStorage.removeItem(ACCT_KEY); } catch(_){}
-    syncAccountDock();
-    $('bindModal').classList.remove('open');
-    if (currentView === 'my-stats') renderMyStatsView();
-    toast('已解除绑定');
-  });
 
   // ===== Fullscreen =====
   function toggleFs(){
@@ -1382,6 +1247,7 @@
     var me = d.entities.find(function(e){ return e.isPlayer; }) || d.entities[0];
     selectedEid = me ? me.eid : 0;
     $('emptyStage').style.display = 'none';
+    $('hudMeta').style.display = 'flex';
     $('replayHud').style.display = 'block';
     $('timeSlider').max = String(Math.max(10, Math.ceil(d.duration)));
     $('timeSlider').value = '0';
@@ -2441,170 +2307,6 @@
     });
   }
 
-  // ===== View: 我的水表 & 水表查询 =====
-  function wrClass(w){ return w>=60?'wr-hi':w>=54?'wr-good':w>=49?'wr-mid':'wr-low'; }
-
-  function renderMyStatsView(){
-    var host = $('myStatsContent');
-    if (!boundAccount || !boundAccount.id) {
-      host.innerHTML = '<div class="panel-card" style="text-align:center;padding:40px 20px">' +
-        '<h2>尚未绑定国服 360 账户</h2>' +
-        '<p class="panel-sub" style="margin:8px 0 18px">绑定后自动在此拉取随机战 / 联合作战 / 排位赛总览与反和谐单船战绩（仅保存本机）。</p>' +
-        '<button type="button" class="btn primary" id="goBindBtn">立即绑定国服昵称</button></div>';
-      $('goBindBtn').addEventListener('click', function(){ $('bindNickInput').value = ''; $('bindModal').classList.add('open'); });
-      return;
-    }
-    if (!myStatsData) {
-      host.innerHTML = '<div class="panel-card" style="text-align:center;color:var(--txt-3);padding:32px">正在拉取 <b>' + esc(boundAccount.name) + '</b> 的国服战绩…</div>';
-      fetch('/api/wows?action=stats&id=' + encodeURIComponent(boundAccount.id)).then(function(r){ return r.json(); }).then(function(d){
-        if (!d || !d.ok) { host.innerHTML = '<div class="panel-card" style="color:#fca5a5">' + esc((d&&d.message)||'查询失败') + '</div>'; return; }
-        myStatsData = d;
-        myStatsMode = d.overall.pvp ? 'pvp' : (d.overall.pve ? 'pve' : 'rank');
-        renderPlayerStats(host, myStatsData, myStatsMode, myStatsSort, 'my');
-      }).catch(function(){ host.innerHTML = '<div class="panel-card" style="color:#fca5a5">网络异常，请稍后重试</div>'; });
-      return;
-    }
-    renderPlayerStats(host, myStatsData, myStatsMode, myStatsSort, 'my');
-  }
-
-  function renderPlayerStats(host, d, mode, sortKey, prefix){
-    if (!d) return;
-    if (d.hidden) { host.innerHTML = '<div class="panel-card"><h2>' + esc(d.name) + '</h2><p class="panel-sub">该玩家已隐藏战绩。</p></div>'; return; }
-    var o = (d.overall && d.overall[mode]) || null;
-    var list = ((d.shipsByMode && d.shipsByMode[mode]) || []).slice().sort(function(a,b){ return (b[sortKey]||0) - (a[sortKey]||0); });
-    var tabs = ['pvp','pve','rank'].map(function(m){
-      var cnt = (d.overall && d.overall[m]) ? d.overall[m].battles : 0;
-      return '<button type="button" data-smode="' + m + '" class="' + (mode===m?'active':'') + '">' + MODE_LABEL[m] + ' · ' + cnt + '</button>';
-    }).join('');
-    var body = '';
-    if (!o) {
-      body = '<p class="panel-sub" style="margin-top:14px">该玩家在 ' + MODE_LABEL[mode] + ' 暂无战斗记录。</p>';
-    } else {
-      var rows = list.slice(0, 120).map(function(s){
-        var m = resolveShipMeta(s.shipId);
-        var sn = m ? ('T' + m.tier + ' ' + m.name) : ('舰船 ' + s.shipId);
-        var alias = (m && m.cnName) ? '<span class="alias">(' + esc(m.cnName) + ')</span>' : '';
-        return '<tr><td><b>' + esc(sn) + '</b>' + alias + '</td><td>' + esc(m?(TYPE_CN[m.type]||m.type):'-') + '</td><td>' + s.battles + '</td>' +
-          '<td class="' + wrClass(s.winRate) + '">' + s.winRate.toFixed(1) + '%</td>' +
-          '<td>' + s.avgDmg.toLocaleString() + '</td><td>' + s.kd.toFixed(2) + '</td><td>' + s.avgFrags.toFixed(2) + '</td><td>' + s.mainHitRate.toFixed(1) + '%</td><td>' + s.maxDmg.toLocaleString() + '</td></tr>';
-      }).join('');
-      body = '<div class="kpi-grid" style="margin-top:14px">' +
-        '<div class="kpi"><span>场次</span><b>' + o.battles.toLocaleString() + '</b></div>' +
-        '<div class="kpi"><span>胜率</span><b class="' + wrClass(o.winRate) + '">' + o.winRate.toFixed(2) + '%</b></div>' +
-        '<div class="kpi"><span>场均伤害</span><b class="cyan">' + o.avgDmg.toLocaleString() + '</b></div>' +
-        '<div class="kpi"><span>K/D</span><b>' + o.kd.toFixed(2) + '</b></div>' +
-        '<div class="kpi"><span>存活率</span><b>' + o.surviveRate.toFixed(1) + '%</b></div>' +
-        '<div class="kpi"><span>主炮命中率</span><b>' + o.mainHitRate.toFixed(1) + '%</b></div>' +
-        '<div class="kpi"><span>场均经验</span><b>' + o.avgExp.toLocaleString() + '</b></div>' +
-        '<div class="kpi"><span>最高伤害</span><b class="gold">' + o.maxDmg.toLocaleString() + '</b></div>' +
-      '</div>' +
-      '<div style="font-weight:800;margin:16px 0 8px">单船战绩 · ' + MODE_LABEL[mode] + '（共 ' + list.length + ' 艘，点击表头排序）</div>' +
-      '<div class="tbl-wrap"><table class="wt"><thead><tr><th>舰船（反和谐真名）</th><th>舰种</th><th data-ssort="battles">场次</th><th data-ssort="winRate">胜率</th><th data-ssort="avgDmg">场均</th><th data-ssort="kd">K/D</th><th data-ssort="avgFrags">场均击杀</th><th data-ssort="mainHitRate">命中率</th><th data-ssort="maxDmg">最高伤害</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
-    }
-    host.innerHTML = '<div class="panel-card"><div class="panel-head"><div><h2>' + esc(d.name) + ' <span class="panel-sub">ID: ' + esc(d.id) + '</span></h2></div><div class="sub-tabs">' + tabs + '</div></div>' + body + '</div>';
-    host.querySelectorAll('[data-smode]').forEach(function(b){
-      b.addEventListener('click', function(){
-        var m = b.getAttribute('data-smode');
-        if (prefix === 'my') { myStatsMode = m; renderPlayerStats(host, myStatsData, myStatsMode, myStatsSort, 'my'); }
-        else { searchStatsMode = m; renderPlayerStats(host, searchStatsData, searchStatsMode, searchStatsSort, 'sr'); }
-      });
-    });
-    host.querySelectorAll('[data-ssort]').forEach(function(th){
-      th.addEventListener('click', function(){
-        var sk = th.getAttribute('data-ssort');
-        if (prefix === 'my') { myStatsSort = sk; renderPlayerStats(host, myStatsData, myStatsMode, myStatsSort, 'my'); }
-        else { searchStatsSort = sk; renderPlayerStats(host, searchStatsData, searchStatsMode, searchStatsSort, 'sr'); }
-      });
-    });
-  }
-
-  $('statsSearchForm').addEventListener('submit', function(e){
-    e.preventDefault();
-    var q = $('statsSearchInput').value.trim();
-    if (q.length < 2) { toast('请输入至少 2 个字符'); return; }
-    $('statsSuggest').innerHTML = '<span class="panel-sub">正在搜索国服玩家…</span>';
-    fetch('/api/wows?action=search&q=' + encodeURIComponent(q)).then(function(r){ return r.json(); }).then(function(d){
-      if (!d || !d.ok) { $('statsSuggest').innerHTML = ''; toast((d&&d.message)||'搜索失败'); return; }
-      if (!d.players.length) { $('statsSuggest').innerHTML = '<span class="panel-sub">未找到匹配玩家</span>'; return; }
-      $('statsSuggest').innerHTML = d.players.slice(0, 12).map(function(p){
-        return '<button type="button" class="chip" data-pid="' + esc(p.id) + '" data-pname="' + esc(p.name) + '">' + esc(p.name) + (p.hidden?' (隐藏)':'') + '</button>';
-      }).join('');
-      if (d.players.length === 1) loadSearchPlayer(d.players[0].id, d.players[0].name);
-    }).catch(function(){ $('statsSuggest').innerHTML = ''; toast('网络异常'); });
-  });
-  $('statsSuggest').addEventListener('click', function(e){
-    var b = e.target.closest('[data-pid]');
-    if (b) loadSearchPlayer(b.getAttribute('data-pid'), b.getAttribute('data-pname'));
-  });
-  function loadSearchPlayer(id, name){
-    var out = $('statsSearchOutput');
-    out.innerHTML = '<div class="panel-card" style="text-align:center;color:var(--txt-3)">正在拉取 ' + esc(name) + ' 的战绩…</div>';
-    fetch('/api/wows?action=stats&id=' + encodeURIComponent(id)).then(function(r){ return r.json(); }).then(function(d){
-      if (!d || !d.ok) { out.innerHTML = '<div class="panel-card" style="color:#fca5a5">' + esc((d&&d.message)||'查询失败') + '</div>'; return; }
-      searchStatsData = d;
-      searchStatsMode = d.overall.pvp ? 'pvp' : (d.overall.pve ? 'pve' : 'rank');
-      renderPlayerStats(out, searchStatsData, searchStatsMode, searchStatsSort, 'sr');
-    }).catch(function(){ out.innerHTML = '<div class="panel-card" style="color:#fca5a5">网络异常</div>'; });
-  }
-
-  // ===== View: 舰艇查询 & 双船对比 =====
-  function renderShipBrowser(){
-    var q = ($('shipQ').value || '').trim().toLowerCase();
-    var nat = $('shipNation').value;
-    var tp = $('shipType').value;
-    var tier = $('shipTier').value;
-    var list = shipsArr.filter(function(s){
-      if (nat && s.nation !== nat) return false;
-      if (tp && s.type !== tp) return false;
-      if (tier && String(s.tier) !== tier) return false;
-      if (!q) return true;
-      return ((s.name||'') + ' ' + (s.cnName||'') + ' ' + (s.code||'')).toLowerCase().indexOf(q) !== -1;
-    }).sort(function(a,b){ return b.tier - a.tier || (b.hp||0) - (a.hp||0); });
-
-    // Comparison Box
-    var cmpBox = $('shipCompareBox');
-    if (cmpIds.length > 0) {
-      var cards = cmpIds.map(function(id){
-        var s = shipById.get(id);
-        if (!s) return '';
-        var a = s.arty || {};
-        return '<div class="panel-card">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center"><b>T' + s.tier + ' ' + esc(s.name) + '</b><span class="badge mode">' + esc(NATION_CN[s.nation]||s.nation) + ' · ' + esc(TYPE_CN[s.type]||s.type) + '</span></div>' +
-          '<div class="hs-sil" style="margin:10px 0">' + sideSilhouetteSvg(resolveSilhouettePath(null, s), 100, 100, false, false) + '</div>' +
-          '<div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">' +
-          '<div class="kpi"><span>血量</span><b>' + fmtNum(s.hp) + '</b></div>' +
-          '<div class="kpi"><span>航速</span><b>' + (s.spd||'—') + ' kt</b></div>' +
-          '<div class="kpi"><span>隐蔽(海)</span><b>' + (s.detSea||'—') + ' km</b></div>' +
-          '<div class="kpi"><span>主炮口径</span><b>' + (a.cal||'—') + ' mm</b></div>' +
-          '<div class="kpi"><span>主炮射程</span><b>' + (a.rng||'—') + ' km</b></div>' +
-          '<div class="kpi"><span>装填时间</span><b>' + (a.rld||'—') + ' s</b></div>' +
-          '</div></div>';
-      }).join('');
-      cmpBox.innerHTML = '<div class="cmp-grid">' + cards + '</div>';
-    } else cmpBox.innerHTML = '';
-
-    $('shipGrid').innerHTML = list.slice(0, 72).map(function(s){
-      var picked = cmpIds.indexOf(Number(s.id)>>>0) !== -1;
-      var alias = s.cnName ? '<span class="alias">(' + esc(s.cnName) + ')</span>' : '';
-      return '<button type="button" class="ship-card' + (picked ? ' picked' : '') + '" data-cmp="' + s.id + '" style="text-align:left">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b style="font-size:13.5px">T' + s.tier + ' ' + esc(s.name) + '</b><span class="badge cn">' + esc(TYPE_CN[s.type]||s.type) + '</span></div>' +
-        '<div style="font-size:11px;color:var(--txt-3)">' + esc(NATION_CN[s.nation]||s.nation) + ' · ' + esc(s.code||'') + alias + '</div>' +
-        '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--txt-2);margin-top:4px">' +
-          '<span>HP ' + fmtNum(s.hp) + '</span><span>' + (s.arty&&s.arty.rng?('射程 '+s.arty.rng+'km'):'—') + '</span><span>' + (s.spd||'-') + 'kt</span>' +
-        '</div></button>';
-    }).join('');
-  }
-  ['shipQ','shipNation','shipType','shipTier'].forEach(function(id){ $(id).addEventListener('input', renderShipBrowser); $(id).addEventListener('change', renderShipBrowser); });
-  $('shipGrid').addEventListener('click', function(e){
-    var c = e.target.closest('[data-cmp]'); if (!c) return;
-    var id = Number(c.getAttribute('data-cmp')) >>> 0;
-    var idx = cmpIds.indexOf(id);
-    if (idx !== -1) cmpIds.splice(idx, 1);
-    else { if (cmpIds.length >= 2) cmpIds.shift(); cmpIds.push(id); }
-    renderShipBrowser();
-  });
-  $('clearCmpBtn').addEventListener('click', function(){ cmpIds = []; renderShipBrowser(); });
-
   // ===== View: 战术分析 (AI 战报) =====
   function renderAnalysis(){
     var host = $('analysisContent');
@@ -2948,8 +2650,24 @@
 
     box.className = 'ship-tooltip open' + (isEnemy ? ' is-enemy' : (ent.isPlayer ? ' is-self' : ''));
     var clanHtml = ent.clanTag ? '<span class="st-clan">[' + esc(ent.clanTag) + ']</span>' : '';
-    var chips = buildStandardChips(stype, (meta && meta.tier) || 8, (meta && meta.nation) ? String(meta.nation).toLowerCase() : '', meta);
-    var chipsHtml = chips.map(function(c){ return '<span class="st-chip">' + esc(c) + '</span>'; }).join('');
+    var realMods = [], realAbs = [], realSigs = [];
+    if (ent.build && buildCatalog) {
+      (ent.build.mods || []).forEach(function(id){ var n = buildCatalog.m && buildCatalog.m[String(id)]; if (n && realMods.indexOf(n) === -1) realMods.push(n); });
+      (ent.build.abilities || []).forEach(function(id){ var n = buildCatalog.a && buildCatalog.a[String(id)]; if (n && realAbs.indexOf(n) === -1) realAbs.push(n); });
+      (ent.build.exteriors || []).forEach(function(id){ var n = buildCatalog.s && buildCatalog.s[String(id)]; if (n && realSigs.indexOf(n) === -1) realSigs.push(n); });
+    }
+    var hasRealBuild = (realMods.length + realAbs.length + realSigs.length) > 0;
+    var loadoutTitle = hasRealBuild ? '实际配置' : '标准配置';
+    var loadoutNote = hasRealBuild ? '已从录像实时解码该舰本场实际配件、消耗品与信号旗' : '录像未包含该单位的实际配件数据，此处为通用配置参考';
+    var chipsHtml = '';
+    if (hasRealBuild) {
+      if (realMods.length) chipsHtml += realMods.map(function(c){ return '<span class="st-chip mod">' + esc(c) + '</span>'; }).join('');
+      if (realAbs.length) chipsHtml += realAbs.map(function(c){ return '<span class="st-chip">' + esc(c) + '</span>'; }).join('');
+      if (realSigs.length) chipsHtml += '<span class="st-chip sig" title="' + esc(realSigs.join(' / ')) + '">⚑ ×' + realSigs.length + '</span>';
+    } else {
+      var chips = buildStandardChips(stype, (meta && meta.tier) || 8, (meta && meta.nation) ? String(meta.nation).toLowerCase() : '', meta);
+      chipsHtml = chips.map(function(c){ return '<span class="st-chip">' + esc(c) + '</span>'; }).join('');
+    }
 
     var specHtml = '';
     if (meta) {
@@ -3008,9 +2726,9 @@
         '<div class="st-row"><span>击杀</span><b>' + (ent.kills !== null ? String(ent.kills) : '0') + '</b></div>' +
       '</div>' +
       '<div class="st-sec">' +
-        '<div class="st-sec-title">标准配置</div>' +
+        '<div class="st-sec-title">' + loadoutTitle + '</div>' +
         '<div class="st-chips">' + chipsHtml + '</div>' +
-        '<div class="st-note">录像不包含玩家的实际配件与舰长，此处为该舰的通用配置能力</div>' +
+        '<div class="st-note">' + loadoutNote + '</div>' +
       '</div>' +
       '<div class="st-sec">' +
         '<div class="st-sec-title">船只属性</div>' +
@@ -3033,7 +2751,7 @@
   });
   $('teamStrip').addEventListener('pointerover', function(e){
     var s = e.target.closest('[data-hovertxt]'); if (!s) return;
-    var pill = $('tsHoverPill'), stage = $('mainStage');
+    var pill = $('tsHoverPill'), stage = $('replayStageWrap') || $('mainStage');
     if (!pill || !stage) return;
     var sr = s.getBoundingClientRect(), mr = stage.getBoundingClientRect();
     pill.textContent = s.getAttribute('data-hovertxt');
@@ -3082,6 +2800,7 @@
         if (replays.length) selectReplay(replays[0]);
         else {
           $('emptyStage').style.display = '';
+          $('hudMeta').style.display = 'none';
           $('replayHud').style.display = 'none';
           closeShipTooltip();
           try { localStorage.removeItem(LAST_RP_KEY); } catch (_) {}
