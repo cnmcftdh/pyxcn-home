@@ -115,6 +115,7 @@
   }
 
   var MAP_NAMES_ZH = {
+    '00_co_ocean': '海洋',
     '01_solomon_islands': '所罗门群岛',
     '02_area': '大竞赛',
     '04_archipelago': '群岛',
@@ -124,6 +125,7 @@
     '13_oc_new_dawn': '新的黎明',
     '14_atlantic': '大西洋',
     '15_ne_north': '北方水域',
+    '16_oc_bees_to_honey': '热点',
     '16_oc_new_dawn': '新的黎明',
     '17_na_fault_line': '断层线',
     '18_ne_ice_islands': '冰岛',
@@ -133,6 +135,7 @@
     '23_shards': '碎钻群岛',
     '25_sea_hope': '命运之海',
     '28_naval_mission': '大西洋航线',
+    '33_new_tierra': '火地岛(新)',
     '34_oc_islands': '群岛',
     '35_ne_north_winter': '北方群岛',
     '37_ridge': '崇山峻岭',
@@ -150,11 +153,32 @@
     '53_shoreside': '奥古斯塔皇后湾',
     '54_faroe': '法罗群岛',
     '55_seychelles': '塞舌尔',
+    '56_angelwings': '天使之翼',
     '56_kamchatka': '堪察加',
+    '58_ridgenew': '崇山峻岭(新)',
+    'r01_military_navigation': '军事导航',
     's01_navalbase': '“纽波特”海军基地',
     's02_naval_base': '“纽波特”海军基地',
+    's02_naval_defense': '“纽波特”海军基地保卫战',
     's03_barents': '巴伦支海',
+    's03_labyrinth': '虎鲸行动',
+    's06_atoll': '神盾行动',
+    's07_advance': '那莱行动',
+    's09_lepve': '切里行动',
+    's10_uss_cl': '赫尔墨斯行动',
+    's12_ww2_op1': '敦刻尔克行动',
+    's13_ww2_op2': '太平洋行动',
+    's14_ww2_op3': '终局行动',
   };
+
+  function extractMapSpaceKey(meta) {
+    var raw = (meta && (meta.mapName || meta.mapDisplayName)) || '';
+    if (!raw) return '';
+    var s = String(raw).replace(/\\/g, '/').trim();
+    var idx = s.lastIndexOf('/');
+    if (idx !== -1) s = s.slice(idx + 1);
+    return s.toLowerCase();
+  }
 
   var BATTLE_TYPE_ZH = {
     pvp: '随机战',
@@ -292,23 +316,217 @@
     return { meta: meta, decompSize: decompSize, compSize: compSize, encrypted: bytes.subarray(off + 8, end) };
   }
 
+  function parseBattleResultsJson(rawJson, meta) {
+    if (!rawJson || typeof rawJson !== 'object') return null;
+    var common = Array.isArray(rawJson.commonList) ? rawJson.commonList : [];
+    var winnerTeamId = typeof common[3] === 'number' ? common[3] : -1;
+    var battleDuration = typeof common[8] === 'number' ? common[8] : 0;
+    var scenarioName = typeof common[10] === 'string' ? common[10] : '';
+    var pub = rawJson.playersPublicInfo || {};
+    var players = [];
+    var byName = new Map();
+    var byKey = Object.keys(pub);
+    for (var i = 0; i < byKey.length; i++) {
+      var k = byKey[i];
+      var row = pub[k];
+      if (!Array.isArray(row) || row.length < 25) continue;
+      var pname = String(row[1] || '');
+      var isBot = pname.indexOf('IDS_') === 0;
+      var totalDmg = Number(row[426]) || 0;
+      var potDmg = Number(row[416]) || 0;
+      var spotDmg = Number(row[417]) || 0;
+      var mainShots = Number(row[35]) || 0;
+      var mainHits = Number(row[66]) || Number(row[420]) || 0;
+      var secShots = Number(row[43]) || 0;
+      var secHits = Number(row[74]) || 0;
+      var kills = Number(row[32]) || 0;
+      var maxHP = Number(row[15]) || 0;
+      var remHP = Number(row[20]) || 0;
+      var survived = Boolean(row[21]);
+      var baseXP = Number(row[403]) || 0;
+      var battleXP = Number(row[404]) || 0;
+      var teamId = Number(row[6]) || 0;
+      var shipId = (Number(row[7]) || 0) >>> 0;
+      var pObj = {
+        accountDBID: String(row[0] || k),
+        name: pname,
+        clanTag: String(row[3] || ''),
+        teamId: teamId,
+        shipId: shipId,
+        maxHP: maxHP,
+        remainingHP: survived ? (remHP || maxHP) : 0,
+        survived: survived,
+        lifeTime: Number(row[22]) || 0,
+        kills: kills,
+        mainShots: mainShots,
+        mainHits: mainHits,
+        secShots: secShots,
+        secHits: secHits,
+        apDamage: Number(row[155]) || 0,
+        heDamage: Number(row[157]) || 0,
+        fireSecDamage: Number(row[176]) || 0,
+        damage: totalDmg,
+        potentialDamage: potDmg,
+        spottingDamage: spotDmg,
+        baseXP: baseXP,
+        battleXP: battleXP,
+        isBot: isBot,
+        isPlayer: pname === (meta && meta.playerName),
+        isWinner: winnerTeamId >= 0 && teamId === winnerTeamId,
+      };
+      players.push(pObj);
+      if (pname) byName.set(pname, pObj);
+    }
+    players.sort(function (a, b) {
+      if (a.teamId !== b.teamId) return a.teamId - b.teamId;
+      return b.baseXP - a.baseXP;
+    });
+    var priv = Array.isArray(rawJson.privateDataList) ? rawJson.privateDataList : [];
+    var econ = Array.isArray(priv[7]) ? priv[7] : [];
+    var me = byName.get(meta && meta.playerName) || players.find(function (p) { return p.isPlayer; }) || null;
+    return {
+      winnerTeamId: winnerTeamId,
+      battleDuration: battleDuration,
+      scenarioName: scenarioName,
+      credits: Number(econ[0]) || 0,
+      freeXP: Number(econ[1]) || 0,
+      xpEarned: Number(econ[3]) || 0,
+      playerWon: me ? me.isWinner : null,
+      playerTeamId: me ? me.teamId : -1,
+      players: players,
+    };
+  }
+
+  function buildAnalysis(entities, events, battleResults, duration, meta) {
+    var playerEnt = entities.find(function (e) { return e.isPlayer; }) || entities[0] || null;
+    var outcome = '未知';
+    var dmgRank = 0, xpRank = 0, teamSize = 0;
+    var pRes = null;
+    if (battleResults && battleResults.players && battleResults.players.length) {
+      pRes = battleResults.players.find(function (p) { return p.isPlayer; }) || null;
+      if (pRes) {
+        outcome = battleResults.winnerTeamId < 0 ? '未知' : (pRes.isWinner ? '胜利' : '战败');
+        var sameTeam = battleResults.players.filter(function (p) { return p.teamId === pRes.teamId && !p.isBot; });
+        teamSize = sameTeam.length || 1;
+        var byDmg = sameTeam.slice().sort(function (a, b) { return b.damage - a.damage; });
+        var byXp = sameTeam.slice().sort(function (a, b) { return b.baseXP - a.baseXP; });
+        dmgRank = byDmg.indexOf(pRes) + 1;
+        xpRank = byXp.indexOf(pRes) + 1;
+      }
+    }
+
+    // Distance & engagement curve sampled every 15s
+    var series = [];
+    var distSum = 0, distCnt = 0, minEng = Infinity;
+    var dur = Math.max(10, Math.round(duration));
+    var step = Math.max(10, Math.round(dur / 32));
+    function sampleEntAt(ent, t) {
+      var s = ent && ent.samples;
+      if (!s || !s.length) return null;
+      if (t <= s[0][0]) return s[0];
+      if (t >= s[s.length - 1][0]) return s[s.length - 1];
+      var lo = 0, hi = s.length - 1;
+      while (lo + 1 < hi) {
+        var mid = (lo + hi) >> 1;
+        if (s[mid][0] <= t) lo = mid; else hi = mid;
+      }
+      return s[lo];
+    }
+    var enemies = entities.filter(function (e) { return e.relation === 2; });
+    for (var tt = 0; tt <= dur; tt += step) {
+      var ps = playerEnt ? sampleEntAt(playerEnt, tt) : null;
+      var nearest = null;
+      if (ps) {
+        for (var ei = 0; ei < enemies.length; ei++) {
+          var es = sampleEntAt(enemies[ei], tt);
+          if (!es) continue;
+          var dd = Math.hypot(es[1] - ps[1], es[2] - ps[2]);
+          if (nearest === null || dd < nearest) nearest = dd;
+        }
+      }
+      if (nearest !== null) {
+        distSum += nearest; distCnt++;
+        if (nearest < minEng) minEng = nearest;
+      }
+      var shotsSoFar = 0;
+      for (var evi = 0; evi < events.length; evi++) { if (events[evi].t <= tt) shotsSoFar++; }
+      series.push({ t: tt, nearest: nearest !== null ? Math.round(nearest * 10) / 10 : null, events: shotsSoFar });
+    }
+
+    var phases = [
+      { name: '开局展开 (0–3min)', shots: 0, range: [0, 180], note: '完成初始点位展开与试探' },
+      { name: '中期接战 (3–8min)', shots: 0, range: [180, 480], note: '主力火力交换与走位拉扯' },
+      { name: '残局收割 (8min+)', shots: 0, range: [480, 9999], note: '优势扩大或残局保全血量' },
+    ];
+    for (var i = 0; i < events.length; i++) {
+      var et = events[i].t;
+      if (et < 180) phases[0].shots++;
+      else if (et < 480) phases[1].shots++;
+      else phases[2].shots++;
+    }
+
+    var avgEngKm = distCnt ? Math.round((distSum / distCnt) * 0.03 * 10) / 10 : null;
+    var minEngKm = Number.isFinite(minEng) ? Math.round(minEng * 0.03 * 10) / 10 : null;
+    var insights = [];
+    if (pRes) {
+      if (dmgRank === 1 && teamSize > 1) insights.push('伤害位列本队第 1，输出核心表现突出。');
+      else if (pRes.damage >= 80000) insights.push('本局总伤害达到 ' + pRes.damage.toLocaleString() + '，有效压制了敌方血量。');
+      if (pRes.potentialDamage >= 1200000) insights.push('承受潜在伤害高达 ' + Math.round(pRes.potentialDamage / 10000) + ' 万，在前线承担了大量敌方火力。');
+      if (pRes.spottingDamage >= 50000) insights.push('提供了 ' + pRes.spottingDamage.toLocaleString() + ' 协助点亮伤害，视野贡献显著。');
+      if (pRes.mainShots > 0) {
+        var acc = Math.round((pRes.mainHits / pRes.mainShots) * 100);
+        insights.push('主炮发射 ' + pRes.mainShots + ' 发、命中 ' + pRes.mainHits + ' 发（命中率约 ' + acc + '%）。');
+      }
+      if (!pRes.survived && pRes.lifeTime < dur * 0.55) {
+        insights.push('生存时间偏短（' + Math.round(pRes.lifeTime) + 's），建议中前期利用岛屿掩体拉扯避开集火。');
+      }
+    }
+    if (avgEngKm !== null && avgEngKm < 9) insights.push('平均最近交战距离约 ' + avgEngKm + ' km，属于激进近战打法，需注意防雷与交叉火力。');
+    else if (avgEngKm !== null) insights.push('平均最近交战距离约 ' + avgEngKm + ' km，保持了较稳健的交战间距。');
+    if (!insights.length) insights.push('录像未包含完整结算数据，已基于走位与事件包生成基础复盘报告。');
+
+    return {
+      outcome: outcome,
+      dmgRank: dmgRank,
+      xpRank: xpRank,
+      teamSize: teamSize,
+      totalDist: playerEnt ? playerEnt.dist : 0,
+      avgEngKm: avgEngKm,
+      minEngKm: minEngKm,
+      phases: phases,
+      series: series,
+      insights: insights,
+      summary: (pRes
+        ? (outcome !== '未知' ? '本局' + outcome + '。' : '') + '驾驶战舰打出 ' + pRes.damage.toLocaleString() + ' 伤害、' + pRes.kills + ' 击沉、' + pRes.baseXP + ' 裸经验（队内伤害第 ' + dmgRank + '/' + teamSize + '，经验第 ' + xpRank + '/' + teamSize + '）。'
+        : '本局持续 ' + Math.round(dur) + ' 秒，共追踪到 ' + entities.length + ' 艘舰船与 ' + events.length + ' 个事件。'),
+    };
+  }
+
   function parsePackets(decomp, meta) {
     var dv = new DataView(decomp.buffer, decomp.byteOffset, decomp.byteLength);
     var len = decomp.byteLength;
     var vehByShipId = new Map();
+    var assignedVehIdx = new Set();
     var vehicles = Array.isArray(meta.vehicles) ? meta.vehicles : [];
     for (var vi = 0; vi < vehicles.length; vi++) {
-      vehByShipId.set(vehicles[vi].shipId >>> 0, vehicles[vi]);
+      var sid = vehicles[vi].shipId >>> 0;
+      var arr = vehByShipId.get(sid);
+      if (!arr) { arr = []; vehByShipId.set(sid, arr); }
+      arr.push({ idx: vi, veh: vehicles[vi] });
     }
 
-    var entityInfo = new Map(); // eid -> { eid, name, shipId, relation, isPlayer, isBot }
+    var entityInfo = new Map(); // eid -> { eid, name, shipId, relation, isPlayer, isKnown }
     var tracks = new Map(); // eid -> Array<[t, x, z, yaw]>
     var lastSavedT = new Map(); // eid -> last sampled clock
     var events = []; // Array<{ t, kind, eid, x, z, tx, tz }>
+    var zones = []; // Capture zones if detected
+    var zoneSeen = new Set();
     var lastEventT = new Map(); // eid -> last 0x2a clock
     var minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
     var maxClock = 0;
     var posPackets = 0;
+    var battleResultsRaw = null;
+    var decoder = new TextDecoder('utf-8');
 
     var pos = 0;
     while (pos + 12 <= len) {
@@ -323,23 +541,36 @@
         var eid5 = dv.getUint32(base, true);
         var etype = dv.getUint16(base + 4, true);
         if (etype === 2 && !entityInfo.has(eid5)) {
-          var matched = null;
-          // Match shipId uint32 inside EntityCreate payload (WoWS 15.8 puts it around offset 206..218)
+          var matchedEntry = null;
           var scanEnd = Math.min(sz - 4, 300);
           for (var so = 40; so <= scanEnd; so++) {
             var cand = dv.getUint32(base + so, true);
-            if (vehByShipId.has(cand)) {
-              matched = vehByShipId.get(cand);
+            var list = vehByShipId.get(cand);
+            if (list && list.length) {
+              // Prefer unassigned self vehicle first, then any unassigned matching shipId
+              for (var li = 0; li < list.length; li++) {
+                if (!assignedVehIdx.has(list[li].idx) && (list[li].veh.relation === 0 || list[li].veh.name === meta.playerName)) {
+                  matchedEntry = list[li]; break;
+                }
+              }
+              if (!matchedEntry) {
+                for (var lj = 0; lj < list.length; lj++) {
+                  if (!assignedVehIdx.has(list[lj].idx)) { matchedEntry = list[lj]; break; }
+                }
+              }
+              if (!matchedEntry) matchedEntry = list[0];
               break;
             }
           }
-          if (matched) {
+          if (matchedEntry) {
+            assignedVehIdx.add(matchedEntry.idx);
+            var mv = matchedEntry.veh;
             entityInfo.set(eid5, {
               eid: eid5,
-              name: matched.name || '未知玩家',
-              shipId: matched.shipId >>> 0,
-              relation: matched.relation, // 0=self, 1=ally, 2=enemy
-              isPlayer: matched.relation === 0 || matched.name === meta.playerName,
+              name: mv.name || '未知玩家',
+              shipId: mv.shipId >>> 0,
+              relation: mv.relation, // 0=self, 1=ally, 2=enemy
+              isPlayer: mv.relation === 0 || mv.name === meta.playerName,
               isKnown: true,
             });
           } else {
@@ -351,6 +582,13 @@
               isPlayer: false,
               isKnown: false,
             });
+          }
+        } else if (etype === 14 && !zoneSeen.has(eid5) && sz >= 32) {
+          zoneSeen.add(eid5);
+          var zx = dv.getFloat32(base + 12, true);
+          var zz = dv.getFloat32(base + 20, true);
+          if (Number.isFinite(zx) && Number.isFinite(zz) && Math.abs(zx) < 1200 && Math.abs(zz) < 1200 && (Math.abs(zx) > 1 || Math.abs(zz) > 1)) {
+            zones.push({ eid: eid5, label: String.fromCharCode(65 + (zones.length % 6)), x: Math.round(zx * 10) / 10, z: Math.round(zz * 10) / 10, r: 90 });
           }
         }
       } else if (ptype === 0x0A && sz >= 40) {
@@ -372,8 +610,30 @@
             lastSavedT.set(eidA, clk);
           }
         }
+      } else if (ptype === 0x2C && sz >= 32) {
+        // Player avatar / local vehicle physics update (eid, pad, x, y, z, yaw, pitch, roll)
+        var eidC = dv.getUint32(base, true);
+        var infoC = entityInfo.get(eidC);
+        if (infoC && infoC.isPlayer) {
+          var cx = dv.getFloat32(base + 8, true);
+          var cz = dv.getFloat32(base + 16, true);
+          var cyaw = dv.getFloat32(base + 20, true);
+          if (Number.isFinite(cx) && Number.isFinite(cz) && Math.abs(cx) < 1500 && Math.abs(cz) < 1500) {
+            posPackets++;
+            if (cx < minX) minX = cx;
+            if (cx > maxX) maxX = cx;
+            if (cz < minZ) minZ = cz;
+            if (cz > maxZ) maxZ = cz;
+            var prevTC = lastSavedT.get(eidC);
+            if (prevTC === undefined || clk - prevTC >= 0.9 || clk < prevTC) {
+              var trC = tracks.get(eidC);
+              if (!trC) { trC = []; tracks.set(eidC, trC); }
+              trC.push([Math.round(clk * 10) / 10, Math.round(cx * 10) / 10, Math.round(cz * 10) / 10, Math.round(cyaw * 1000) / 1000]);
+              lastSavedT.set(eidC, clk);
+            }
+          }
+        }
       } else if (ptype === 0x2A && sz >= 28) {
-        // 0x2A projectile/aim/salvo indicator packet
         var eid2 = dv.getUint32(base, true);
         var tx = dv.getFloat32(base + 8, true);
         var tz = dv.getFloat32(base + 16, true);
@@ -384,11 +644,27 @@
             lastEventT.set(eid2, clk);
           }
         }
+      } else if (ptype === 0x22 && sz > 16 && !battleResultsRaw) {
+        try {
+          var sl = dv.getUint32(base, true);
+          var endJson = base + 4 + Math.min(sl, sz - 4);
+          battleResultsRaw = JSON.parse(decoder.decode(decomp.subarray(base + 4, endJson)));
+        } catch (err) {
+          battleResultsRaw = null;
+        }
       }
       pos += 12 + sz;
     }
 
-    // Build unified entities list sorted: self -> allies -> known enemies -> detected unknowns
+    var battleResults = parseBattleResultsJson(battleResultsRaw, meta);
+    var brByName = new Map();
+    if (battleResults && battleResults.players) {
+      for (var bri = 0; bri < battleResults.players.length; bri++) {
+        var bp = battleResults.players[bri];
+        if (bp.name) brByName.set(bp.name, bp);
+      }
+    }
+
     var shotCountByEid = new Map();
     for (var evi = 0; evi < events.length; evi++) {
       var eeid = events[evi].eid;
@@ -406,6 +682,7 @@
         isPlayer: false,
         isKnown: false,
       };
+      var br = brByName.get(info.name) || null;
       var dist = 0;
       for (var i = 1; i < tr.length; i++) {
         dist += Math.hypot(tr[i][1] - tr[i - 1][1], tr[i][2] - tr[i - 1][2]);
@@ -413,7 +690,8 @@
       entities.push({
         eid: eid,
         name: info.name,
-        shipId: info.shipId,
+        clanTag: br ? br.clanTag : '',
+        shipId: info.shipId || (br ? br.shipId : 0),
         relation: info.relation,
         isPlayer: info.isPlayer,
         isKnown: info.isKnown,
@@ -422,6 +700,18 @@
         samples: tr,
         dist: Math.round(dist * 10) / 10,
         shotCount: shotCountByEid.get(eid) || 0,
+        damage: br ? br.damage : null,
+        kills: br ? br.kills : null,
+        hits: br ? br.mainHits : null,
+        mainShots: br ? br.mainShots : null,
+        secHits: br ? br.secHits : null,
+        potentialDamage: br ? br.potentialDamage : null,
+        spottingDamage: br ? br.spottingDamage : null,
+        baseXP: br ? br.baseXP : null,
+        battleXP: br ? br.battleXP : null,
+        maxHP: br ? br.maxHP : null,
+        remainingHP: br ? br.remainingHP : null,
+        survived: br ? br.survived : null,
       });
     });
 
@@ -439,27 +729,35 @@
       500
     );
     var halfBound = Math.ceil(absMax / 100) * 100;
+    var durFinal = Math.max(maxClock, 1);
+    var mapSpaceKey = extractMapSpaceKey(meta);
 
     return {
       meta: meta,
+      mapSpaceKey: mapSpaceKey,
       mapNameZh: resolveMapNameZh(meta.mapDisplayName || meta.mapName),
       battleTypeZh: resolveBattleTypeZh(meta),
       dateTime: meta.dateTime || '',
       playerVehicle: meta.playerVehicle || '',
-      duration: Math.max(maxClock, 1),
+      duration: durFinal,
       posPackets: posPackets,
       bounds: { minX: -halfBound, maxX: halfBound, minZ: -halfBound, maxZ: halfBound },
       entities: entities,
+      zones: zones,
       events: events.slice(0, 600),
       vehicles: vehicles,
+      battleResults: battleResults,
+      analysis: buildAnalysis(entities, events, battleResults, durFinal, meta),
     };
   }
 
   async function parseReplay(arrayBuf) {
     var hdr = parseHeader(arrayBuf);
+    var mapSpaceKey = extractMapSpaceKey(hdr.meta);
     if (!hdr.encrypted || hdr.encrypted.byteLength < 8) {
       return {
         meta: hdr.meta,
+        mapSpaceKey: mapSpaceKey,
         mapNameZh: resolveMapNameZh(hdr.meta.mapDisplayName || hdr.meta.mapName),
         battleTypeZh: resolveBattleTypeZh(hdr.meta),
         dateTime: hdr.meta.dateTime || '',
@@ -468,8 +766,11 @@
         posPackets: 0,
         bounds: { minX: -700, maxX: 700, minZ: -700, maxZ: 700 },
         entities: [],
+        zones: [],
         events: [],
         vehicles: hdr.meta.vehicles || [],
+        battleResults: null,
+        analysis: null,
       };
     }
     var decrypted = decryptBlockStream(hdr.encrypted);

@@ -3,991 +3,2100 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="WoWS 本地 .wowsreplay 录像解密与 WoWSP 风格 2.5D/2D 战术复盘：支持多录像列表、文件夹导入、拖动进度条、航迹、射程圈、炮击弧线、战后阵容与反和谐舰名。" />
+  <meta name="description" content="WoWSP Web 战舰世界全功能复盘与战绩工作台：3D 全息真实岛屿录像复盘、国服 360 查水表、1058 艘反和谐舰艇查询与对比、战后统计与 AI 战报。" />
   <link rel="canonical" href="https://pyxcn.dpdns.org/wows/replay/" />
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="pyxcn" />
-  <meta property="og:title" content="录像复盘 · WoWS | pyxcn" />
-  <meta property="og:description" content="WoWSP 风格 2.5D/2D 本地 .wowsreplay 录像复盘（零上传），内置反和谐舰名、射程圈、炮击弧线与多录像列表。" />
-  <meta property="og:url" content="https://pyxcn.dpdns.org/wows/replay/" />
-  <meta name="twitter:card" content="summary" />
-  <meta name="theme-color" content="#0d131d" id="themeColorMeta" />
-  <title>录像复盘 · WoWS | pyxcn</title>
+  <meta name="theme-color" content="#0a1019" />
+  <title>WoWSP Web · 战舰世界录像复盘与战绩工作台 | pyxcn</title>
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="/assets/pwa-icon.svg" />
-  <script>
-    (function(){try{var s=localStorage.getItem('pyxcn_theme'),d=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches,t=(s==='dark'||s==='light')?s:(d?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();
-  </script>
   <style>
     :root{
-      --bg:#0d131d;--panel:#131b29;--card:#1a2436;--card-hover:#212e45;
-      --border:rgba(148,163,184,.16);--border-strong:rgba(148,163,184,.28);
-      --text:#e2e8f0;--text-2:#94a3b8;--text-3:#64748b;
-      --accent:#38bdf8;--green:#22c55e;--amber:#f59e0b;--red:#ef4444;--gold:#facc15;--purple:#a78bfa;
+      --bg-0:#090f18;
+      --bg-1:#0e1623;
+      --bg-2:#131e30;
+      --bg-3:#1a283f;
+      --glass:rgba(13,22,36,.88);
+      --glass-strong:rgba(10,17,29,.94);
+      --line:rgba(125,175,225,.14);
+      --line-hi:rgba(56,189,248,.42);
+      --txt-1:#eaf1f9;
+      --txt-2:#9fb2c8;
+      --txt-3:#687d96;
+      --cyan:#22d3ee;
+      --sky:#0ea5e9;
+      --green:#22c55e;
+      --gold:#facc15;
+      --red:#ef4444;
+      --purple:#a78bfa;
+      --amber:#f59e0b;
+      --shadow:0 12px 32px rgba(0,0,0,.48);
       color-scheme:dark;
     }
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-    html,body{width:100%;max-width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:"MiSans",Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px}
-    a{color:inherit;text-decoration:none}button,input,select{font-family:inherit;color:inherit}button{cursor:pointer}svg{display:block;flex-shrink:0}
+    html,body{width:100%;height:100%;overflow:hidden;background:var(--bg-0);color:var(--txt-1);font-family:"MiSans",Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none}
+    button,input,select{font-family:inherit;color:inherit}
+    button{cursor:pointer;background:none;border:none}
+    svg{display:block;flex-shrink:0}
+    ::-webkit-scrollbar{width:6px;height:6px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:rgba(148,163,184,.24);border-radius:99px}
+    ::-webkit-scrollbar-thumb:hover{background:rgba(148,163,184,.42)}
 
-    /* Top Site Header */
-    .gh-header{height:46px;background:#0f1622;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 12px;gap:10px;position:relative;z-index:60}
-    .header-left{display:flex;align-items:center;gap:10px;min-width:0}
-    .gh-logo{display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:15px;flex-shrink:0}
-    .top-nav{display:flex;align-items:center;gap:2px}
-    .top-nav a{padding:4px 8px;border-radius:6px;font-size:12.5px;color:var(--text-2);white-space:nowrap}
-    .top-nav a:hover{background:rgba(255,255,255,.06);color:#fff}
-    .top-nav a.is-active{background:rgba(56,189,248,.16);color:var(--accent);font-weight:700}
-    .icon-btn{width:30px;height:30px;border-radius:7px;border:1px solid var(--border);background:var(--card);color:var(--text);display:grid;place-items:center;font-size:13px}
-    .icon-btn:hover{border-color:var(--accent)}
+    /* App Shell */
+    .app{display:flex;flex-direction:column;width:100%;height:100dvh;overflow:hidden}
+    .titlebar{height:42px;flex:0 0 42px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#0b121e;border-bottom:1px solid var(--line);gap:10px;z-index:40}
+    .tb-left,.tb-right{display:flex;align-items:center;gap:8px;min-width:0}
+    .brand{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:14.5px;letter-spacing:.02em;white-space:nowrap}
+    .brand-pill{padding:1px 6px;border-radius:4px;font-size:10.5px;font-weight:800;background:rgba(34,211,238,.16);color:var(--cyan);border:1px solid rgba(34,211,238,.32)}
+    .tb-link{padding:4px 9px;border-radius:6px;font-size:12px;color:var(--txt-2);white-space:nowrap;transition:.15s}
+    .tb-link:hover{background:rgba(255,255,255,.06);color:var(--txt-1)}
+    .tb-btn{height:28px;padding:0 9px;border-radius:6px;border:1px solid var(--line);background:var(--bg-2);color:var(--txt-2);font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:.15s}
+    .tb-btn:hover{border-color:var(--line-hi);color:var(--txt-1)}
+    .tb-icon{width:28px;height:28px;padding:0;justify-content:center}
+    .mob-menu-btn{display:none}
 
-    /* Main WoWSP Workbench */
-    .wb{display:flex;height:calc(100dvh - 46px);width:100%;position:relative;overflow:hidden}
-    .sidebar{width:268px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:30;transition:margin-left .2s ease}
-    .sidebar.collapsed{margin-left:-268px}
-    .sb-head{padding:10px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:6px}
-    .sb-title{font-weight:800;font-size:13.5px}
-    .sb-actions{display:flex;gap:5px}
-    .sb-count{padding:6px 12px;font-size:11.5px;color:var(--text-3);display:flex;justify-content:space-between;border-bottom:1px solid var(--border)}
-    .sb-list{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:7px}
-    .sb-list::-webkit-scrollbar{width:5px}.sb-list::-webkit-scrollbar-thumb{background:rgba(148,163,184,.25);border-radius:99px}
-    .rp-item{padding:9px 10px;border-radius:10px;background:var(--card);border:1px solid var(--border);cursor:pointer;transition:.14s}
-    .rp-item:hover{background:var(--card-hover);border-color:var(--border-strong)}
-    .rp-item.active{border-color:var(--accent);background:rgba(56,189,248,.10);box-shadow:0 0 0 1px rgba(56,189,248,.3)}
-    .rp-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
-    .rp-name{font-weight:700;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .rp-badges{display:flex;gap:4px;flex-shrink:0}
-    .badge{padding:1px 6px;border-radius:5px;font-size:10px;font-weight:700;background:rgba(148,163,184,.16);color:var(--text-2)}
-    .badge.cn{background:rgba(56,189,248,.16);color:var(--accent)}
-    .badge.mode{background:rgba(245,158,11,.18);color:#fbbf24}
-    .rp-row{display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-2);margin-top:2px;gap:6px}
-    .rp-row b{color:var(--text);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .sb-empty{padding:18px 10px;text-align:center;color:var(--text-3);font-size:12px;line-height:1.6}
+    /* 3-Column Body */
+    .workspace{flex:1;min-height:0;display:flex;position:relative;overflow:hidden}
 
-    /* Tactical Stage */
-    .stage{flex:1;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#10253f 0%,#0b1726 55%,#060d17 100%);min-width:0}
-    #tacCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+    /* Column 1: Primary Nav Rail */
+    .nav-rail{width:188px;flex:0 0 188px;display:flex;flex-direction:column;background:var(--bg-1);border-right:1px solid var(--line);z-index:30;user-select:none}
+    .nav-list{flex:1;padding:10px 8px;display:flex;flex-direction:column;gap:3px;overflow-y:auto}
+    .nav-item{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--txt-2);text-align:left;transition:.15s;border:1px solid transparent}
+    .nav-item:hover{background:rgba(255,255,255,.04);color:var(--txt-1)}
+    .nav-item.active{background:rgba(14,165,233,.14);color:#67e8f9;border-color:rgba(56,189,248,.28)}
+    .nav-item svg{width:16px;height:16px;opacity:.85}
+    .nav-dock{padding:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;background:rgba(9,15,24,.5)}
+    .dock-status{display:flex;align-items:center;gap:6px;padding:6px 9px;border-radius:7px;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.22);font-size:11px;color:#86efac}
+    .dock-dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex:0 0 6px;box-shadow:0 0 6px var(--green)}
+    .dock-card{padding:8px 10px;border-radius:8px;background:var(--bg-2);border:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+    .dock-card.clickable{cursor:pointer;text-align:left;transition:.15s}
+    .dock-card.clickable:hover{border-color:var(--line-hi)}
+    .dock-label{font-size:10.5px;color:var(--txt-3);display:flex;justify-content:space-between;align-items:center}
+    .dock-val{font-size:12px;font-weight:700;color:var(--txt-1);display:flex;align-items:center;justify-content:space-between;gap:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .cn-pill{font-size:9.5px;font-weight:800;padding:1px 5px;border-radius:4px;background:rgba(34,197,94,.16);color:#86efac;border:1px solid rgba(34,197,94,.3);flex:0 0 auto}
+
+    /* Column 2: Replay List Sidebar */
+    .replay-list-col{width:268px;flex:0 0 268px;display:flex;flex-direction:column;background:#0d1522;border-right:1px solid var(--line);z-index:25;transition:width .18s ease}
+    .replay-list-col.collapsed{width:0;flex:0 0 0;border-right:none;overflow:hidden}
+    .sb-head{padding:11px 12px 8px;display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid var(--line)}
+    .sb-title{font-size:13.5px;font-weight:800;color:var(--txt-1)}
+    .sb-tools{display:flex;align-items:center;gap:4px}
+    .ic-btn{width:28px;height:28px;border-radius:6px;display:grid;place-items:center;color:var(--txt-2);border:1px solid transparent;transition:.15s}
+    .ic-btn:hover,.ic-btn.on{background:var(--bg-3);border-color:var(--line);color:var(--cyan)}
+    .sb-filter{padding:8px 10px;border-bottom:1px solid var(--line);display:none;flex-direction:column;gap:6px;background:rgba(9,15,24,.35)}
+    .sb-filter.open{display:flex}
+    .sb-input{width:100%;height:32px;padding:0 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg-0);font-size:13px;outline:none;color:var(--txt-1)}
+    .sb-input:focus{border-color:var(--cyan)}
+    .sb-count{padding:6px 12px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--txt-3);border-bottom:1px solid rgba(125,175,225,.08)}
+    .sb-scroll{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:7px}
+    .rp-item{padding:10px 11px;border-radius:9px;background:var(--bg-2);border:1px solid var(--line);cursor:pointer;transition:.14s;display:flex;flex-direction:column;gap:5px}
+    .rp-item:hover{border-color:rgba(56,189,248,.32);background:#17243a}
+    .rp-item.active{border-color:var(--cyan);background:linear-gradient(135deg,rgba(14,165,233,.16),rgba(19,30,48,.96));box-shadow:0 0 0 1px rgba(34,211,238,.22),inset 0 0 18px rgba(34,211,238,.06)}
+    .rp-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+    .rp-name{font-size:12.5px;font-weight:800;color:var(--txt-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .rp-badges{display:flex;gap:4px;flex:0 0 auto}
+    .badge{font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;white-space:nowrap}
+    .badge.cn{background:rgba(34,197,94,.16);color:#86efac}
+    .badge.mode{background:rgba(245,158,11,.18);color:#fcd34d}
+    .badge.win{background:rgba(34,197,94,.2);color:#4ade80}
+    .badge.loss{background:rgba(239,68,68,.2);color:#fca5a5}
+    .rp-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--txt-3);gap:6px}
+    .rp-row b{color:var(--txt-2);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .rp-ship{display:inline-flex;align-items:center;gap:5px;color:#cbd5e1;font-weight:700;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .sb-empty{padding:26px 14px;text-align:center;color:var(--txt-3);font-size:12px;line-height:1.7}
+    .sb-cta{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg-3);color:var(--txt-1);font-size:12.5px;font-weight:700;transition:.15s;white-space:nowrap}
+    .btn:hover{border-color:var(--line-hi);background:#21324d}
+    .btn.primary{background:linear-gradient(135deg,#0284c7,#0891b2);border-color:#22d3ee;color:#fff}
+    .btn.primary:hover{filter:brightness(1.08)}
+    .btn.sm{height:30px;padding:0 10px;font-size:12px;border-radius:6px}
+
+    /* Column 3: Main View Area */
+    .main-stage{flex:1;min-width:0;min-height:0;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#0e2238 0%,#08111d 68%,#050a12 100%)}
+    .view-panel{display:none;width:100%;height:100%;position:relative}
+    .view-panel.active{display:block}
+    .view-scroll{width:100%;height:100%;overflow-y:auto;padding:18px 20px 36px}
+    .view-inner{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+
+    /* Replay Stage */
+    #tacCanvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
     #tacCanvas:active{cursor:grabbing}
+    .drop-veil{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:22;opacity:0;transition:.18s;background:rgba(6,13,24,.78);backdrop-filter:blur(4px);border:2px dashed var(--cyan)}
+    .drop-veil.show{opacity:1}
+    .drop-card{padding:28px 34px;border-radius:16px;background:var(--glass-strong);border:1px solid var(--line-hi);text-align:center;box-shadow:var(--shadow)}
+    .empty-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:12;padding:20px;pointer-events:auto}
+    .empty-box{max-width:440px;width:100%;padding:28px 26px;border-radius:16px;background:var(--glass);border:1px solid var(--line);box-shadow:var(--shadow);text-align:center;backdrop-filter:blur(12px)}
+    .empty-box h2{font-size:18px;font-weight:900;margin-top:10px}
+    .empty-box p{color:var(--txt-2);font-size:12.5px;margin-top:6px;line-height:1.6}
+    .empty-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 
-    /* Empty dropzone overlay */
-    .empty-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;z-index:20;pointer-events:none}
-    .empty-card{pointer-events:auto;max-width:460px;width:100%;padding:26px 22px;border-radius:16px;background:rgba(19,27,41,.92);border:1.5px dashed rgba(56,189,248,.45);backdrop-filter:blur(10px);text-align:center;display:flex;flex-direction:column;gap:12px}
-    .empty-card h1{font-size:18px;font-weight:800}
-    .empty-card p{font-size:12.5px;color:var(--text-2);line-height:1.6}
-    .empty-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-    .pill-btn{height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong);background:var(--card);color:var(--text);font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
-    .pill-btn.primary{background:var(--accent);border-color:var(--accent);color:#06111f}
-    .pill-btn:hover{border-color:var(--accent)}
+    /* Floating Top HUD */
+    .hud-top-left{position:absolute;top:12px;left:12px;z-index:16;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 11px;border-radius:10px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px);max-width:calc(100% - 220px);font-size:12px;box-shadow:var(--shadow)}
+    .hud-top-left .sep{color:rgba(148,163,184,.3)}
+    .hud-btn{padding:3px 9px;border-radius:6px;border:1px solid rgba(56,189,248,.28);background:rgba(14,165,233,.12);color:#bae6fd;font-size:11.5px;font-weight:700;transition:.14s}
+    .hud-btn:hover{background:rgba(14,165,233,.24);color:#fff}
+    .hud-team-strip{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:15;display:flex;align-items:center;gap:10px;padding:6px 14px;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px);box-shadow:var(--shadow);max-width:calc(100% - 340px);overflow-x:auto}
+    .team-icons{display:flex;align-items:center;gap:4px}
+    .t-ico{width:17px;height:13px;opacity:.96;transition:.15s;cursor:pointer}
+    .t-ico.ally{color:var(--green)}
+    .t-ico.self{color:var(--gold);filter:drop-shadow(0 0 4px rgba(250,204,21,.6))}
+    .t-ico.enemy{color:var(--red)}
+    .t-ico.sunk{opacity:.24;filter:grayscale(1)}
+    .team-vs{font-size:10px;font-weight:900;color:var(--txt-3);letter-spacing:.08em}
 
-    /* Global drag hint */
-    .drag-mask{position:fixed;inset:0;z-index:120;background:rgba(6,13,23,.78);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;pointer-events:none}
-    .drag-mask.show{display:flex}
-    .drag-box{padding:26px 36px;border-radius:18px;border:2px dashed var(--accent);background:rgba(19,27,41,.94);font-size:17px;font-weight:800;color:var(--accent)}
+    /* Left-Edge Quick Camera Tools */
+    .cam-tools{position:absolute;top:60px;left:12px;z-index:15;display:flex;flex-direction:column;gap:5px}
+    .cam-btn{width:32px;height:32px;border-radius:8px;background:var(--glass);border:1px solid var(--line);color:var(--txt-2);display:grid;place-items:center;font-size:11px;font-weight:800;backdrop-filter:blur(10px);transition:.14s;box-shadow:var(--shadow)}
+    .cam-btn:hover,.cam-btn.on{border-color:var(--cyan);color:var(--cyan);background:rgba(14,165,233,.18)}
 
-    /* Top Floating Battle Bar */
-    .hud-top{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none;z-index:15}
-    .hud-meta{pointer-events:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 11px;border-radius:999px;background:rgba(15,23,42,.78);border:1px solid var(--border);backdrop-filter:blur(8px);font-size:12px}
-    .hud-meta .sep{color:var(--text-3)}
-    .hud-btn{padding:3px 9px;border-radius:999px;border:1px solid var(--border-strong);background:rgba(30,41,59,.9);color:var(--text);font-size:11.5px;font-weight:700}
-    .hud-btn:hover{border-color:var(--accent);color:var(--accent)}
-    .team-strip{pointer-events:auto;align-self:center;display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,.76);border:1px solid var(--border);backdrop-filter:blur(8px)}
-    .team-icons{display:flex;gap:3px;align-items:center}
-    .ship-pip{width:14px;height:7px;border-radius:2px;background:var(--green);opacity:.95;transition:opacity .2s}
-    .ship-pip.enemy{background:var(--red)}
-    .ship-pip.self{background:var(--gold)}
-    .ship-pip.dim{opacity:.22}
-    .team-vs{font-size:10px;color:var(--text-3);font-weight:800;padding:0 3px}
+    /* Bottom-left Selected Ship HUD Card */
+    .hud-ship{position:absolute;left:12px;bottom:14px;z-index:16;display:flex;align-items:stretch;gap:12px;padding:10px 14px;border-radius:12px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:var(--shadow);min-width:340px;max-width:440px}
+    .hs-left{flex:1;min-width:170px;display:flex;flex-direction:column;justify-content:space-between;gap:5px}
+    .hs-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+    .hs-name{font-size:13.5px;font-weight:800;color:var(--txt-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .hs-hp{font-size:11.5px;font-weight:700;color:#cbd5e1;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .hs-sil{width:100%;height:42px;display:flex;align-items:center;justify-content:center;background:rgba(9,15,24,.38);border-radius:7px;padding:2px 8px;border:1px solid rgba(125,175,225,.08)}
+    .hs-sil svg{width:100%;height:34px;color:var(--green)}
+    .hs-sil.self svg{color:var(--green)}
+    .hs-sil.enemy svg{color:var(--red)}
+    .hs-bar-wrap{width:100%;height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+    .hs-bar{height:100%;border-radius:99px;background:linear-gradient(90deg,#16a34a,#4ade80);transition:width .18s}
+    .hs-bar.enemy{background:linear-gradient(90deg,#b91c1c,#f87171)}
+    .hs-stats{display:grid;grid-template-columns:repeat(4,minmax(46px,1fr));gap:6px;align-items:center;padding-left:10px;border-left:1px solid var(--line)}
+    .hs-stat{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+    .hs-stat svg{width:14px;height:14px;color:var(--txt-2)}
+    .hs-stat span{font-size:10px;color:var(--txt-3);white-space:nowrap}
+    .hs-stat b{font-size:12px;font-weight:800;color:var(--txt-1);font-variant-numeric:tabular-nums}
 
-    /* Reset Cam Button */
-    .cam-reset{position:absolute;top:52px;left:12px;z-index:15;width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:rgba(15,23,42,.8);color:var(--text);display:grid;place-items:center;font-size:15px}
-    .cam-reset:hover{border-color:var(--accent);color:var(--accent)}
+    /* Bottom-center Floating Playback Pill */
+    .hud-ctrl{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:17;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:var(--shadow);max-width:calc(100% - 460px);min-width:340px}
+    .ctrl-ic{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;color:var(--txt-2);font-size:11.5px;font-weight:800;border:1px solid transparent;transition:.14s;flex:0 0 auto}
+    .ctrl-ic:hover{background:rgba(255,255,255,.07);color:var(--txt-1)}
+    .ctrl-ic.on{background:rgba(14,165,233,.2);border-color:rgba(56,189,248,.4);color:#67e8f9}
+    .ctrl-play{width:34px;height:32px;border-radius:8px;background:rgba(56,189,248,.18);border:1px solid rgba(56,189,248,.45);color:#e0f2fe;display:grid;place-items:center;font-size:13px;flex:0 0 auto}
+    .ctrl-play:hover{background:rgba(56,189,248,.3)}
+    .slider-wrap{flex:1;min-width:110px;position:relative;display:flex;align-items:center;height:20px}
+    .slider-ticks{position:absolute;left:0;right:0;top:50%;height:6px;transform:translateY(-50%);pointer-events:none}
+    .slider-ticks i{position:absolute;top:0;width:2px;height:6px;border-radius:1px;background:rgba(250,204,21,.6)}
+    #timeSlider{width:100%;appearance:none;background:transparent;position:relative;z-index:2;cursor:pointer;height:20px}
+    #timeSlider::-webkit-slider-runnable-track{height:4px;border-radius:99px;background:rgba(148,163,184,.28)}
+    #timeSlider::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:50%;background:var(--cyan);margin-top:-4.5px;box-shadow:0 0 8px rgba(34,211,238,.8);border:2px solid #091322}
+    .time-out{font-size:11px;font-weight:700;color:#cbd5e1;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:78px;text-align:center}
+    .speed-sel{height:28px;padding:0 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg-0);color:var(--txt-1);font-size:11.5px;font-weight:700;outline:none;cursor:pointer}
 
-    /* Bottom-Left Focused Ship HUD Card */
-    .hud-ship{position:absolute;left:12px;bottom:14px;z-index:16;width:300px;max-width:calc(100% - 24px);padding:11px 12px;border-radius:12px;background:rgba(15,23,42,.86);border:1px solid var(--border);backdrop-filter:blur(10px);display:none;flex-direction:column;gap:8px}
-    .hud-ship.show{display:flex}
-    .hs-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-    .hs-name{font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .hs-hp{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--green);font-weight:700;flex-shrink:0}
-    .hs-bar-wrap{height:7px;border-radius:99px;background:rgba(148,163,184,.2);overflow:hidden}
-    .hs-bar{height:100%;width:100%;background:linear-gradient(90deg,#16a34a,#4ade80)}
-    .hs-bar.enemy{background:linear-gradient(90deg,#dc2626,#f87171)}
-    .hs-bar.self{background:linear-gradient(90deg,#ca8a04,#facc15)}
-    .hs-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-    .kpi{padding:5px 6px;border-radius:8px;background:rgba(30,41,59,.75);border:1px solid var(--border);text-align:center}
-    .kpi span{display:block;font-size:10px;color:var(--text-3)}
-    .kpi b{display:block;font-size:12.5px;font-weight:800;font-family:ui-monospace,Menlo,monospace}
+    /* Layer popover */
+    .layer-pop{position:absolute;bottom:62px;left:50%;transform:translateX(-50%);z-index:24;display:none;flex-wrap:wrap;gap:6px;padding:10px 12px;border-radius:10px;background:var(--glass-strong);border:1px solid var(--line-hi);backdrop-filter:blur(14px);box-shadow:var(--shadow)}
+    .layer-pop.open{display:flex}
+    .layer-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:6px;border:1px solid var(--line);font-size:11.5px;font-weight:600;color:var(--txt-2);background:var(--bg-2)}
+    .layer-chip.on{border-color:rgba(34,211,238,.45);background:rgba(14,165,233,.18);color:#67e8f9}
 
-    /* Bottom-Center Playback Pill */
-    .hud-ctrl{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:17;display:none;align-items:center;gap:7px;padding:7px 11px;border-radius:14px;background:rgba(15,23,42,.88);border:1px solid var(--border-strong);backdrop-filter:blur(10px);max-width:calc(100% - 24px)}
-    .hud-ctrl.show{display:flex}
-    .ctrl-ic{width:29px;height:29px;border-radius:7px;border:1px solid var(--border);background:rgba(30,41,59,.8);color:var(--text-2);display:grid;place-items:center;font-size:12px;flex-shrink:0}
-    .ctrl-ic.on{border-color:var(--accent);color:var(--accent);background:rgba(56,189,248,.14)}
-    .ctrl-play{width:32px;height:32px;border-radius:8px;border:none;background:var(--accent);color:#06111f;display:grid;place-items:center;font-weight:900;font-size:13px;flex-shrink:0}
-    .ctrl-slider{width:190px;max-width:34vw;accent-color:var(--accent)}
-    .ctrl-time{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;font-weight:700;min-width:86px;text-align:center;flex-shrink:0}
-    .ctrl-spd{height:28px;padding:0 5px;border-radius:7px;border:1px solid var(--border);background:rgba(30,41,59,.9);color:var(--text);font-size:11.5px;font-weight:700}
-
-    /* Bottom-Right Radar Minimap */
-    .hud-minimap{position:absolute;right:12px;bottom:14px;z-index:16;width:168px;height:168px;border-radius:10px;overflow:hidden;border:1px solid var(--border-strong);background:rgba(9,20,34,.92);display:none;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-    .hud-minimap.show{display:block}
+    /* Bottom-right Tactical Minimap */
+    .hud-mini{position:absolute;right:12px;bottom:14px;z-index:16;width:196px;height:196px;border-radius:10px;overflow:hidden;border:1px solid rgba(56,189,248,.28);background:#08121f;box-shadow:var(--shadow);cursor:crosshair}
     #miniCanvas{width:100%;height:100%;display:block}
+    .mini-label{position:absolute;top:4px;left:6px;font-size:9.5px;font-weight:800;color:rgba(148,197,255,.72);pointer-events:none;text-shadow:0 1px 3px #000}
 
-    /* Roster / Battle Stats Modal */
-    .modal-bg{position:fixed;inset:0;z-index:100;background:rgba(4,9,18,.72);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px}
+    /* Cards, KPIs, Tables for Secondary Views */
+    .panel-card{padding:18px;border-radius:12px;background:var(--bg-1);border:1px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.22)}
+    .panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+    .panel-head h2{font-size:18px;font-weight:900}
+    .panel-sub{font-size:12px;color:var(--txt-3)}
+    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px}
+    .kpi{padding:12px 14px;border-radius:10px;background:var(--bg-2);border:1px solid var(--line)}
+    .kpi span{display:block;font-size:11px;color:var(--txt-3);font-weight:600}
+    .kpi b{display:block;font-size:20px;font-weight:900;margin-top:3px;font-variant-numeric:tabular-nums;color:var(--txt-1)}
+    .kpi b.cyan{color:var(--cyan)}.kpi b.green{color:var(--green)}.kpi b.red{color:var(--red)}.kpi b.gold{color:var(--gold)}.kpi b.purple{color:var(--purple)}
+    .sub-tabs{display:inline-flex;padding:3px;border-radius:8px;background:var(--bg-0);border:1px solid var(--line);gap:3px;flex-wrap:wrap}
+    .sub-tabs button{padding:6px 12px;border-radius:6px;font-size:12px;font-weight:700;color:var(--txt-2)}
+    .sub-tabs button.active{background:rgba(14,165,233,.2);color:#67e8f9}
+    .search-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .search-bar input,.search-bar select{height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg-0);color:var(--txt-1);font-size:14px;outline:none}
+    .search-bar input{flex:1;min-width:180px}
+    .search-bar input:focus,.search-bar select:focus{border-color:var(--cyan)}
+    .tbl-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    table.wt{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
+    table.wt th,table.wt td{padding:9px 10px;text-align:left;border-bottom:1px solid rgba(125,175,225,.08);white-space:nowrap}
+    table.wt th{font-size:11.5px;color:var(--txt-3);font-weight:700;background:rgba(9,15,24,.45);cursor:pointer;user-select:none}
+    table.wt th:hover{color:var(--cyan)}
+    table.wt tr:hover td{background:rgba(255,255,255,.025)}
+    table.wt tr.is-me td{background:rgba(250,204,21,.07)}
+    .wr-hi{color:#c084fc;font-weight:800}.wr-good{color:#4ade80;font-weight:800}.wr-mid{color:#fbbf24;font-weight:700}.wr-low{color:#f87171;font-weight:700}
+    .alias{font-size:11px;color:var(--txt-3);margin-left:5px}
+    .ship-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+    .ship-card{padding:12px 14px;border-radius:10px;background:var(--bg-2);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;transition:.14s}
+    .ship-card:hover{border-color:var(--line-hi)}
+    .ship-card.picked{border-color:var(--cyan);background:rgba(14,165,233,.12)}
+    .cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .insight-list{display:flex;flex-direction:column;gap:8px}
+    .insight-item{padding:10px 12px;border-radius:8px;background:var(--bg-2);border-left:3px solid var(--cyan);font-size:13px;color:var(--txt-1)}
+    .phase-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+    .phase-card{padding:12px;border-radius:9px;background:var(--bg-2);border:1px solid var(--line)}
+    .chart-box{width:100%;height:220px;border-radius:9px;background:var(--bg-0);border:1px solid var(--line);overflow:hidden;position:relative}
+    .chart-box canvas{width:100%;height:100%;display:block}
+    .suggest-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+    .chip{padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg-2);font-size:12px;font-weight:600;color:var(--txt-2)}
+    .chip:hover{border-color:var(--cyan);color:var(--cyan)}
+
+    /* Modal & Toast */
+    .modal-bg{position:fixed;inset:0;z-index:80;background:rgba(4,9,16,.74);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px}
     .modal-bg.open{display:flex}
-    .modal{width:100%;max-width:760px;max-height:84dvh;background:var(--panel);border:1px solid var(--border-strong);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
-    .modal-head{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14.5px}
-    .modal-body{padding:14px;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-    .team-col h3{font-size:13px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
-    .r-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:8px;background:var(--card);border:1px solid var(--border);margin-bottom:6px;cursor:pointer}
-    .r-row:hover{border-color:var(--accent)}
-    .r-main{min-width:0;flex:1}
-    .r-name{font-weight:700;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .r-sub{font-size:11px;color:var(--text-3)}
-    .r-link{padding:3px 7px;border-radius:6px;border:1px solid var(--border-strong);font-size:11px;color:var(--accent);flex-shrink:0}
+    .modal{width:min(860px,100%);max-height:86dvh;display:flex;flex-direction:column;border-radius:14px;background:var(--bg-1);border:1px solid var(--line-hi);box-shadow:var(--shadow);overflow:hidden}
+    .modal.sm{width:min(420px,100%)}
+    .modal-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+    .modal-body{padding:16px 18px;overflow-y:auto}
+    .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(8px);background:rgba(15,23,42,.96);color:#fff;border:1px solid var(--line-hi);padding:8px 16px;border-radius:999px;font-size:12.5px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:120}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-    .toast{position:fixed;left:50%;top:56px;transform:translateX(-50%) translateY(-8px);background:rgba(15,23,42,.95);border:1px solid var(--border-strong);color:#fff;padding:7px 14px;border-radius:999px;font-size:12.5px;font-weight:700;opacity:0;pointer-events:none;transition:.18s;z-index:200}
-    .toast.visible{opacity:1;transform:translateX(-50%) translateY(0)}
-
-    @media (max-width:1180px){.hud-ship{bottom:68px;width:270px}.hud-minimap{width:136px;height:136px;bottom:68px}}
-    @media (max-width:860px){
-      .sidebar{position:absolute;top:0;bottom:0;left:0;box-shadow:8px 0 28px rgba(0,0,0,.5)}
-      .hud-minimap{display:none!important}
-      .modal-body{grid-template-columns:1fr}
-      .top-nav{display:none}
+    /* Mobile Responsive */
+    @media (max-width:1180px){
+      .hud-ctrl{max-width:calc(100% - 230px);min-width:260px;bottom:14px;left:12px;transform:none}
+      .hud-ship{bottom:66px;left:12px;min-width:290px;max-width:calc(100% - 224px)}
     }
-    @media (max-width:600px){
-      .hud-ship{display:none!important}
-      .ctrl-slider{width:110px}
-      .hud-meta{font-size:11px;padding:5px 8px}
-      .team-strip{display:none}
+    @media (max-width:860px){
+      .mob-menu-btn{display:inline-flex}
+      .tb-link{display:none}
+      .nav-rail{position:fixed;top:42px;bottom:0;left:0;transform:translateX(-100%);transition:transform .2s ease;box-shadow:var(--shadow)}
+      .nav-rail.mob-open{transform:translateX(0)}
+      .replay-list-col{position:fixed;top:42px;bottom:0;left:0;width:280px;flex:0 0 280px;transform:translateX(-100%);transition:transform .2s ease;box-shadow:var(--shadow)}
+      .replay-list-col.mob-open{transform:translateX(0)}
+      .replay-list-col.collapsed{width:280px}
+      .hud-top-left{max-width:calc(100% - 24px);font-size:11px;padding:5px 8px}
+      .hud-team-strip{top:56px;max-width:calc(100% - 24px)}
+      .hud-mini{width:128px;height:128px;bottom:68px;right:10px}
+      .hud-ship{bottom:68px;left:10px;right:146px;min-width:0;max-width:none;flex-direction:column;gap:8px;padding:8px 10px}
+      .hs-stats{border-left:none;border-top:1px solid var(--line);padding:6px 0 0}
+      .hud-ctrl{left:8px;right:8px;bottom:8px;max-width:none;min-width:0;padding:5px 8px;gap:4px}
+      .time-out{display:none}
+      .cmp-grid{grid-template-columns:1fr}
+      .search-bar input,.search-bar select,.sb-input{font-size:16px}
     }
   </style>
-  <link rel="stylesheet" href="/watch.css?v=20261227b" media="(max-width: 320px), (max-width: 480px) and (max-height: 480px)" />
 </head>
 <body>
-  <header class="gh-header">
-    <div class="header-left">
-      <button type="button" class="icon-btn" id="sbToggleBtn" title="显示/隐藏录像列表" aria-label="录像列表">☰</button>
-      <a class="gh-logo" href="/"><svg viewBox="0 0 40 40" width="22" height="22"><circle cx="20" cy="20" r="18" fill="#FF9A2E" stroke="#1D2129" stroke-width="2"/><path d="M20 2 A18 18 0 0 1 38 20 L20 20 Z" fill="#7ED321" opacity="0.9"/><line x1="7" y1="7" x2="33" y2="33" stroke="#1D2129" stroke-width="2"/><circle cx="20" cy="20" r="18" fill="none" stroke="#1D2129" stroke-width="2"/></svg><span>pyxcn · WoWS</span></a>
-      <nav class="top-nav"><a href="/">首页</a><a href="/wows/">WoWS</a><a href="/wows/stats/">查水表</a><a href="/wows/replay/" class="is-active">录像复盘</a><a href="/wows/ships/">舰船图鉴</a></nav>
+<div class="app">
+  <!-- Top App Bar -->
+  <header class="titlebar">
+    <div class="tb-left">
+      <button type="button" class="tb-btn tb-icon mob-menu-btn" id="mobNavBtn" title="功能菜单">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a class="brand" href="/wows/replay/">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L20 6v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6l8-4z" fill="rgba(34,211,238,.16)" stroke="#22d3ee" stroke-width="1.8"/>
+          <path d="M12 7v10M8 12h8" stroke="#22d3ee" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="2.2" fill="#22d3ee"/>
+        </svg>
+        <span>WoWSP</span>
+        <span class="brand-pill">Web</span>
+      </a>
+      <a class="tb-link" href="/">pyxcn 首页</a>
+      <a class="tb-link" href="/wows/">WoWS 专区</a>
     </div>
-    <div style="display:flex;gap:6px;align-items:center">
-      <button type="button" class="pill-btn" id="topAddBtn" style="height:29px;padding:0 10px;font-size:12px">+ 导入录像</button>
-      <button type="button" class="pill-btn" id="topDirBtn" style="height:29px;padding:0 10px;font-size:12px">选文件夹</button>
+    <div class="tb-right">
+      <button type="button" class="tb-btn mob-menu-btn" id="mobListBtn" title="录像列表">录像</button>
+      <button type="button" class="tb-btn" id="helpBtn" title="操作说明">? 操作</button>
+      <button type="button" class="tb-btn tb-icon" id="topFsBtn" title="全屏">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+      </button>
     </div>
   </header>
 
-  <input type="file" id="fileInput" accept=".wowsreplay" multiple hidden />
-  <input type="file" id="dirInput" webkitdirectory multiple hidden />
-
-  <div class="wb">
-    <aside class="sidebar" id="sidebar">
-      <div class="sb-head">
-        <span class="sb-title">录像列表</span>
-        <div class="sb-actions">
-          <button type="button" class="icon-btn" id="sbClearBtn" title="清空列表" aria-label="清空列表" style="width:26px;height:26px;font-size:12px">✕</button>
+  <div class="workspace">
+    <!-- Column 1: Primary Navigation Rail -->
+    <aside class="nav-rail" id="navRail">
+      <nav class="nav-list" id="navList">
+        <button type="button" class="nav-item" data-view="my-stats">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19h16M7 15v-4M12 15V7M17 15v-6"/></svg>
+          <span>我的水表</span>
+        </button>
+        <button type="button" class="nav-item" data-view="stats-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <span>水表查询</span>
+        </button>
+        <button type="button" class="nav-item" data-view="ships">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 17l2-5h14l2 5H3zM7 12V8h10v4M12 8V4"/></svg>
+          <span>舰艇查询</span>
+        </button>
+        <button type="button" class="nav-item active" data-view="replay">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="14" rx="2"/><polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none"/></svg>
+          <span>录像复盘</span>
+        </button>
+        <button type="button" class="nav-item" data-view="analysis">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 3"/></svg>
+          <span>战术分析</span>
+        </button>
+        <button type="button" class="nav-item" data-view="scoreboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          <span>战后统计</span>
+        </button>
+      </nav>
+      <div class="nav-dock">
+        <div class="dock-status"><span class="dock-dot"></span><span>本地引擎就绪 · 零上传</span></div>
+        <div class="dock-card">
+          <div class="dock-label"><span>客户端版本</span><span class="cn-pill">CN</span></div>
+          <div class="dock-val"><span>360 国服 (360)</span></div>
         </div>
-      </div>
-      <div class="sb-count"><span id="sbTotal">0 个录像</span><span>CN 360 · 本地解析</span></div>
-      <div class="sb-list" id="sbList">
-        <div class="sb-empty">点击上方「+ 导入录像」或「选文件夹」，<br/>或直接将 <code>.wowsreplay</code> 拖入窗口。<br/><br/>纯浏览器本地解密（零上传）</div>
+        <button type="button" class="dock-card clickable" id="accountDockBtn">
+          <div class="dock-label"><span>绑定账户</span><span class="cn-pill">CN</span></div>
+          <div class="dock-val"><span id="dockAcctName">点击绑定国服昵称</span><span style="color:var(--txt-3);font-size:11px">✎</span></div>
+        </button>
       </div>
     </aside>
 
-    <main class="stage" id="stage">
-      <canvas id="tacCanvas"></canvas>
-
-      <div class="empty-overlay" id="emptyOverlay">
-        <div class="empty-card">
-          <h1>WoWS 战术录像复盘</h1>
-          <p>WoWSP 风格 2.5D / 2D 实时回放 · 纯本地 Blowfish 解密 + zlib 解压（零上传），内置 1,058 艘反和谐舰名、射程圈、航迹与炮击弧线。</p>
-          <div class="empty-btns">
-            <button type="button" class="pill-btn primary" id="empAddBtn">选择 .wowsreplay 录像</button>
-            <button type="button" class="pill-btn" id="empDirBtn">选择 replays 文件夹</button>
+    <!-- Column 2: Replay List Sidebar -->
+    <aside class="replay-list-col" id="replayListCol">
+      <div class="sb-head">
+        <span class="sb-title">录像列表</span>
+        <div class="sb-tools">
+          <button type="button" class="ic-btn" id="sbFilterBtn" title="筛选录像">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.5 10 19 14 21 14 12.5 22 3"/></svg>
+          </button>
+          <button type="button" class="ic-btn" id="sbFolderBtn" title="选择录像文件夹">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          </button>
+          <button type="button" class="ic-btn" id="sbAddBtn" title="导入 .wowsreplay 文件">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <button type="button" class="ic-btn" id="sbDemoBtn" title="加载演示对局">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="sb-filter" id="sbFilterBox">
+        <input type="text" class="sb-input" id="sbSearch" placeholder="搜索玩家 / 地图 / 舰船…" autocomplete="off" />
+        <select class="sb-input" id="sbModeFilter">
+          <option value="">全部模式</option>
+          <option value="随机战">随机战</option>
+          <option value="对决">对决</option>
+          <option value="排位赛">排位赛</option>
+          <option value="行动">行动</option>
+          <option value="联合作战">联合作战</option>
+        </select>
+      </div>
+      <div class="sb-count">
+        <span id="sbTotal">0 个录像</span>
+        <span>CN <b id="sbCnCount" style="color:var(--txt-2)">0</b></span>
+      </div>
+      <div class="sb-scroll" id="sbList">
+        <div class="sb-empty">
+          选择本地 <code>.wowsreplay</code> 录像或整个 <code>replays/</code> 文件夹，纯浏览器本地解密与解析（零上传）。
+          <div class="sb-cta">
+            <button type="button" class="btn primary sm" id="emptyAddBtn">+ 导入录像文件</button>
+            <button type="button" class="btn sm" id="emptyDemoBtn">▶ 加载演示对局（碎钻群岛）</button>
           </div>
-          <p style="font-size:11.5px;color:var(--text-3)">提示：支持一次多选或拖入整个目录；滚轮缩放、拖拽旋转视角、点击舰船聚焦。</p>
         </div>
       </div>
+    </aside>
 
-      <div class="hud-top" id="hudTop" style="display:none">
-        <div class="hud-meta" id="hudMeta"></div>
-        <div class="team-strip" id="teamStrip"></div>
-      </div>
+    <!-- Hidden File Inputs -->
+    <input type="file" id="fileInput" accept=".wowsreplay" multiple hidden />
+    <input type="file" id="dirInput" webkitdirectory directory multiple hidden />
 
-      <button type="button" class="cam-reset" id="camResetBtn" title="重置视角" style="display:none">⌖</button>
+    <!-- Column 3: Main Stage -->
+    <main class="main-stage" id="mainStage">
+      <!-- VIEW 1: 3D Holographic Replay -->
+      <section class="view-panel active" id="view-replay">
+        <canvas id="tacCanvas"></canvas>
 
-      <section class="hud-ship" id="hudShip">
-        <div class="hs-top">
-          <div class="hs-name" id="hsName">—</div>
-          <div class="hs-hp" id="hsHp">—</div>
+        <!-- Drag Overlay -->
+        <div class="drop-veil" id="dropVeil">
+          <div class="drop-card">
+            <div style="font-size:28px">⚓</div>
+            <h3 style="margin-top:8px;font-size:16px">释放以导入 .wowsreplay 录像</h3>
+            <p style="color:var(--txt-3);font-size:12px;margin-top:4px">纯浏览器本地 Blowfish 解密 + zlib 解压 + 0x22 战报解析</p>
+          </div>
         </div>
-        <div class="hs-bar-wrap"><div class="hs-bar" id="hsBar"></div></div>
-        <div class="hs-kpis">
-          <div class="kpi"><span>格位</span><b id="kpGrid">—</b></div>
-          <div class="kpi"><span>航向</span><b id="kpYaw">—</b></div>
-          <div class="kpi"><span>航程</span><b id="kpDist">—</b></div>
-          <div class="kpi"><span>炮击</span><b id="kpShot">0</b></div>
+
+        <!-- Empty Stage Overlay -->
+        <div class="empty-stage" id="emptyStage">
+          <div class="empty-box">
+            <svg width="46" height="46" viewBox="0 0 24 24" fill="none" style="margin:0 auto">
+              <path d="M12 2L20 6v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6l8-4z" fill="rgba(34,211,238,.12)" stroke="#22d3ee" stroke-width="1.6"/>
+              <path d="M4 13h16M8 10l4-3 4 3" stroke="#22d3ee" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <h2>WoWSP Web 3D 全息录像复盘</h2>
+            <p>已内置 <b>48+ 张官方地图真实岛屿轮廓</b>与 <b>1,058 艘反和谐舰船数据</b>。支持直接拖入 <code>.wowsreplay</code> 文件或整个录像文件夹，本地毫秒级解析走位、弹道、点亮与完整战后结算。</p>
+            <div class="empty-actions">
+              <button type="button" class="btn primary" id="stageImportBtn">+ 导入本地录像</button>
+              <button type="button" class="btn" id="stageFolderBtn">选文件夹批量导入</button>
+              <button type="button" class="btn" id="stageDemoBtn">▶ 体验演示对局</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating HUD (shown when active replay loaded) -->
+        <div id="replayHud" style="display:none">
+          <div class="hud-top-left" id="hudMeta"></div>
+          <div class="hud-team-strip" id="teamStrip"></div>
+
+          <div class="cam-tools">
+            <button type="button" class="cam-btn" id="camResetBtn" title="重置视角 (⌖)">⌖</button>
+            <button type="button" class="cam-btn on" id="presetIsoBtn" title="3D 经典俯视">3D</button>
+            <button type="button" class="cam-btn" id="presetLowBtn" title="低空战术视角">低</button>
+            <button type="button" class="cam-btn" id="presetTopBtn" title="2D 正交海图">2D</button>
+            <button type="button" class="cam-btn" id="toggleListBtn" title="展开/收起录像列表">☰</button>
+          </div>
+
+          <div class="hud-ship" id="hudShip">
+            <div class="hs-left">
+              <div class="hs-head">
+                <span class="hs-name" id="hsName">—</span>
+                <span class="hs-hp" id="hsHp">—</span>
+              </div>
+              <div class="hs-sil self" id="hsSil"></div>
+              <div class="hs-bar-wrap"><div class="hs-bar" id="hsBar" style="width:100%"></div></div>
+            </div>
+            <div class="hs-stats">
+              <div class="hs-stat">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>命中</span><b id="stHits">—</b>
+              </div>
+              <div class="hs-stat">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L4 7v6c0 5 8 9 8 9s8-4 8-9V7l-8-5z"/><path d="M9 12h6M12 9v6"/></svg>
+                <span>击沉</span><b id="stKills">—</b>
+              </div>
+              <div class="hs-stat">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4"/></svg>
+                <span>伤害</span><b id="stDmg">—</b>
+              </div>
+              <div class="hs-stat">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6l8-4z"/></svg>
+                <span>承伤</span><b id="stPot">—</b>
+              </div>
+            </div>
+          </div>
+
+          <div class="layer-pop" id="layerPop">
+            <button type="button" class="layer-chip on" data-layer="islands">🏝 岛屿</button>
+            <button type="button" class="layer-chip on" data-layer="grid">⊞ 网格</button>
+            <button type="button" class="layer-chip on" data-layer="labels">🏷 铭牌</button>
+            <button type="button" class="layer-chip on" data-layer="rings">◎ 射程圈</button>
+            <button type="button" class="layer-chip on" data-layer="trails">〜 航迹</button>
+            <button type="button" class="layer-chip on" data-layer="shells">☄ 炮弹</button>
+          </div>
+
+          <div class="hud-ctrl">
+            <button type="button" class="ctrl-ic" id="layerBtn" title="图层开关">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+            <button type="button" class="ctrl-ic on" id="tog3d" title="切换 3D / 2D">3D</button>
+            <button type="button" class="ctrl-ic" id="togFollow" title="视角跟随当前舰船">跟</button>
+            <button type="button" class="ctrl-play" id="playBtn" title="播放/暂停 (Space)">▶</button>
+            <div class="slider-wrap">
+              <div class="slider-ticks" id="sliderTicks"></div>
+              <input type="range" id="timeSlider" min="0" max="600" step="0.5" value="0" />
+            </div>
+            <span class="time-out" id="timeOut">00:00 / 00:00</span>
+            <select class="speed-sel" id="speedSel" title="倍速">
+              <option value="0.5">0.5x</option>
+              <option value="1">1x</option>
+              <option value="2" selected>2x</option>
+              <option value="4">4x</option>
+              <option value="8">8x</option>
+            </select>
+            <button type="button" class="ctrl-ic" id="ctrlFsBtn" title="全屏">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            </button>
+          </div>
+
+          <div class="hud-mini" id="hudMini" title="点击或拖动小地图移动主视角">
+            <canvas id="miniCanvas"></canvas>
+            <span class="mini-label" id="miniLabel">小地图</span>
+          </div>
         </div>
       </section>
 
-      <div class="hud-ctrl" id="hudCtrl">
-        <button type="button" class="ctrl-ic on" id="tog3d" title="切换 3D 透视 / 2D 俯视">3D</button>
-        <button type="button" class="ctrl-ic" id="togFollow" title="视角跟随聚焦舰船">跟</button>
-        <button type="button" class="ctrl-ic on" id="togLbl" title="显示/隐藏舰船标签">标</button>
-        <button type="button" class="ctrl-ic on" id="togRing" title="显示/隐藏射程圈">圈</button>
-        <button type="button" class="ctrl-ic on" id="togTrail" title="显示/隐藏航迹">迹</button>
-        <button type="button" class="ctrl-play" id="playBtn" title="播放/暂停">▶</button>
-        <input type="range" class="ctrl-slider" id="timeSlider" min="0" max="100" step="0.2" value="0" />
-        <span class="ctrl-time" id="timeOut">00:00 / 00:00</span>
-        <select class="ctrl-spd" id="speedSel" aria-label="倍速">
-          <option value="1">1x</option>
-          <option value="2">2x</option>
-          <option value="5" selected>5x</option>
-          <option value="10">10x</option>
-          <option value="20">20x</option>
-        </select>
-        <button type="button" class="ctrl-ic" id="openRosterBtn" title="参战阵容 / 统计">☰</button>
-      </div>
+      <!-- VIEW 2: 我的水表 -->
+      <section class="view-panel" id="view-my-stats">
+        <div class="view-scroll"><div class="view-inner" id="myStatsContent"></div></div>
+      </section>
 
-      <div class="hud-minimap" id="hudMinimap"><canvas id="miniCanvas"></canvas></div>
+      <!-- VIEW 3: 水表查询 -->
+      <section class="view-panel" id="view-stats-search">
+        <div class="view-scroll"><div class="view-inner">
+          <div class="panel-card">
+            <div class="panel-head">
+              <div><h2>国服 360 水表查询</h2><div class="panel-sub">直连公开战绩接口 · 自动区分随机战 / 联合作战 / 排位赛 · 内置反和谐真名</div></div>
+            </div>
+            <form class="search-bar" id="statsSearchForm">
+              <input type="text" id="statsSearchInput" placeholder="输入国服 360 玩家昵称（至少 2 字）" autocomplete="off" />
+              <button type="submit" class="btn primary">查询战绩</button>
+            </form>
+            <div class="suggest-chips" id="statsSuggest"></div>
+          </div>
+          <div id="statsSearchOutput"></div>
+        </div></div>
+      </section>
+
+      <!-- VIEW 4: 舰艇查询 -->
+      <section class="view-panel" id="view-ships">
+        <div class="view-scroll"><div class="view-inner">
+          <div class="panel-card">
+            <div class="panel-head">
+              <div><h2>反和谐舰艇数据库 & 双船对比</h2><div class="panel-sub" id="shipsDbMeta">正在加载 1,058 艘舰船数据…</div></div>
+              <button type="button" class="btn sm" id="clearCmpBtn">清空对比</button>
+            </div>
+            <div class="search-bar">
+              <input type="text" id="shipQ" placeholder="搜索真名 / 和谐名 / 编号（如 大和 / 岛风 / Bismarck）" autocomplete="off" />
+              <select id="shipNation">
+                <option value="">全部系别</option>
+                <option value="japan">R系 (日)</option>
+                <option value="usa">M系 (美)</option>
+                <option value="ussr">S系 (苏)</option>
+                <option value="germany">D系 (德)</option>
+                <option value="uk">Y系 (英)</option>
+                <option value="france">F系 (法)</option>
+                <option value="italy">I系 (意)</option>
+                <option value="pan_asia">C系 (中)</option>
+                <option value="europe">E系 (欧)</option>
+                <option value="netherlands">HL系 (荷)</option>
+                <option value="spain">X系 (西)</option>
+                <option value="commonwealth">CW系 (联邦)</option>
+                <option value="pan_america">FM系 (泛美)</option>
+              </select>
+              <select id="shipType">
+                <option value="">全部舰种</option>
+                <option value="Destroyer">驱逐舰 (DD)</option>
+                <option value="Cruiser">巡洋舰 (CA)</option>
+                <option value="Battleship">战列舰 (BB)</option>
+                <option value="AirCarrier">航空母舰 (CV)</option>
+                <option value="Submarine">潜艇 (SS)</option>
+              </select>
+              <select id="shipTier">
+                <option value="">全部等级</option>
+                <option value="11">★ 超级舰</option>
+                <option value="10">T10</option><option value="9">T9</option><option value="8">T8</option>
+                <option value="7">T7</option><option value="6">T6</option><option value="5">T5</option>
+                <option value="4">T4</option><option value="3">T3</option><option value="2">T2</option><option value="1">T1</option>
+              </select>
+            </div>
+          </div>
+          <div id="shipCompareBox"></div>
+          <div class="ship-grid" id="shipGrid"></div>
+        </div></div>
+      </section>
+
+      <!-- VIEW 5: 战术分析 (AI 战报) -->
+      <section class="view-panel" id="view-analysis">
+        <div class="view-scroll"><div class="view-inner" id="analysisContent"></div></div>
+      </section>
+
+      <!-- VIEW 6: 战后统计 -->
+      <section class="view-panel" id="view-scoreboard">
+        <div class="view-scroll"><div class="view-inner" id="scoreboardContent"></div></div>
+      </section>
     </main>
   </div>
+</div>
 
-  <div class="drag-mask" id="dragMask"><div class="drag-box">松开以导入 .wowsreplay 录像</div></div>
-
-  <div class="modal-bg" id="rosterModal">
-    <div class="modal">
-      <div class="modal-head">
-        <span id="modalTitle">参战阵容与统计</span>
-        <button type="button" class="icon-btn" id="closeModalBtn">✕</button>
+<!-- Bind Account Modal -->
+<div class="modal-bg" id="bindModal">
+  <div class="modal sm">
+    <div class="modal-head">
+      <b>绑定国服 360 账户</b>
+      <button type="button" class="ic-btn" data-close="bindModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12.5px;color:var(--txt-2);margin-bottom:12px">绑定后仅保存在本机浏览器 <code>localStorage</code>，用于「我的水表」快速加载与录像身份标识。</p>
+      <input type="text" class="sb-input" id="bindNickInput" placeholder="输入你的国服游戏昵称" autocomplete="off" style="height:38px;font-size:14px" />
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+        <button type="button" class="btn sm" id="unbindBtn">解除绑定</button>
+        <button type="button" class="btn primary sm" id="saveBindBtn">保存并查询</button>
       </div>
-      <div class="modal-body" id="modalBody"></div>
     </div>
   </div>
+</div>
 
-  <div class="toast" id="toast"></div>
+<!-- Help Modal -->
+<div class="modal-bg" id="helpModal">
+  <div class="modal sm">
+    <div class="modal-head">
+      <b>WoWSP Web 操作说明</b>
+      <button type="button" class="ic-btn" data-close="helpModal">✕</button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:var(--txt-2)">
+      <div>• <b style="color:var(--txt-1)">左键拖拽</b>：平移海图视角（自动解除舰船跟随）</div>
+      <div>• <b style="color:var(--txt-1)">右键拖拽 / Shift + 左键</b>：自由旋转 3D 偏航角与俯仰角</div>
+      <div>• <b style="color:var(--txt-1)">鼠标滚轮</b>：缩放视距（180 – 3600）</div>
+      <div>• <b style="color:var(--txt-1)">点击舰船 / 顶部图标</b>：切换选中目标并更新左下角 HUD</div>
+      <div>• <b style="color:var(--txt-1)">点击/拖动小地图</b>：快速定位主视角中心</div>
+      <div>• <b style="color:var(--txt-1)">空格键 Space</b>：播放 / 暂停时间轴</div>
+      <div>• <b style="color:var(--txt-1)">拖入文件</b>：支持批量拖入 <code>.wowsreplay</code> 或导入整个文件夹</div>
+      <div style="margin-top:6px;padding:8px 10px;border-radius:8px;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.22);color:#86efac">所有录像解密与解析均在本机浏览器完成，不会上传任何文件。</div>
+    </div>
+  </div>
+</div>
 
-  <script src="../replay-engine.js?v=20261227i"></script>
-  <script>
-  (function(){
-    'use strict';
-    var $ = function(id){ return document.getElementById(id); };
-    var toastEl = $('toast'), tt = null;
-    function toast(m){ toastEl.textContent=m; toastEl.classList.add('visible'); clearTimeout(tt); tt=setTimeout(function(){toastEl.classList.remove('visible');},2400); }
-    function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-    function fmtClock(sec){ sec=Math.max(0,Math.floor(sec||0)); return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'); }
+<div class="toast" id="toast"></div>
 
-    var shipById = new Map();
-    fetch('../data/ships.json?v=20261226r').then(function(r){return r.json();}).then(function(arr){
-      arr.forEach(function(s){ shipById.set(Number(s.id), s); });
-      renderSidebar();
-      if (active) { updateHud(); draw(); }
-    }).catch(function(){});
+<script src="../replay-engine.js?v=20261227k"></script>
+<script>
+(function(){
+  'use strict';
 
-    var replays = []; // { id, name, data, playerShipName }
-    var active = null;
-    var curT = 0, playing = false, rafId = null, lastTs = 0, selectedEid = null;
-    var opt3D = true, optFollow = false, optLbl = true, optRing = true, optTrail = true;
-    var cam = { targetX: 0, targetZ: 0, yaw: 0, pitch: 0.62, dist: 950 };
-    var hitBoxes = []; // clickable ship screen coords
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function fmtClock(sec){ sec=Math.max(0,Math.floor(sec||0)); return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'); }
+  function fmtNum(n){ return (n===null||n===undefined||!Number.isFinite(Number(n)))?'—':Math.round(Number(n)).toLocaleString(); }
+  function fmtWan(n){ if(n===null||n===undefined||!Number.isFinite(Number(n)))return '—'; n=Number(n); return n>=10000?(n/10000).toFixed(n>=100000?0:1)+'w':Math.round(n).toLocaleString(); }
+  var toastTimer;
+  function toast(msg){ var el=$('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){el.classList.remove('show');},2200); }
 
-    function getShipName(ent) {
-      if (ent && ent.shipId) {
-        var s = shipById.get(ent.shipId);
-        if (s && s.name) return s.name;
-      }
-      return (ent && ent.name) || '未知舰船';
+  // ===== Ship & Map Databases =====
+  var TYPE_CN = { Destroyer:'驱逐', Cruiser:'巡洋', Battleship:'战列', AirCarrier:'航母', Submarine:'潜艇' };
+  var NATION_CN = { japan:'R系', usa:'M系', ussr:'S系', germany:'D系', uk:'Y系', france:'F系', italy:'I系', pan_asia:'C系', europe:'E系', netherlands:'HL系', spain:'X系', commonwealth:'CW系', pan_america:'FM系' };
+  var MODE_LABEL = { pvp:'随机战（PvP）', pve:'联合作战（PvE）', rank:'排位赛（Rank）' };
+
+  var shipsArr = [];
+  var shipById = new Map();
+  var mapsData = {};
+  var shipsLoaded = false;
+
+  fetch('../data/ships.json?v=20261226r').then(function(r){ return r.json(); }).then(function(arr){
+    shipsArr = arr;
+    arr.forEach(function(s){ shipById.set(Number(s.id)>>>0, s); });
+    shipsLoaded = true;
+    var meta = $('shipsDbMeta');
+    if (meta) meta.textContent = '已加载 ' + arr.length.toLocaleString() + ' 艘反和谐舰船 · 点击任意两艘卡片进行横向参数对比';
+    if (active) { renderSidebar(); updateHud(); draw(); renderScoreboard(); }
+    if (currentView === 'ships') renderShipBrowser();
+    if (currentView === 'my-stats' && myStatsData) renderPlayerStats($('myStatsContent'), myStatsData, myStatsMode, myStatsSort, 'my');
+    if (currentView === 'stats-search' && searchStatsData) renderPlayerStats($('statsSearchOutput'), searchStatsData, searchStatsMode, searchStatsSort, 'sr');
+  }).catch(function(){});
+
+  fetch('../data/maps.json?v=20261227k').then(function(r){ return r.json(); }).then(function(d){
+    mapsData = d || {};
+    if (active) draw();
+  }).catch(function(){});
+
+  // ===== Ship Class Icons & Side Silhouettes =====
+  function classIconSvg(type, cls){
+    var p = '';
+    if (type === 'Destroyer') p = '<path d="M2 10h16l4-3-4-3H4L2 7v3z" fill="currentColor"/>';
+    else if (type === 'Cruiser') p = '<path d="M2 11h17l4-4-4-4H5L2 7v4z" fill="currentColor"/><rect x="8" y="4" width="5" height="6" fill="currentColor" opacity=".6"/>';
+    else if (type === 'AirCarrier') p = '<path d="M2 5h20l-2 7H4L2 5z" fill="currentColor"/><rect x="13" y="3" width="4" height="3" fill="currentColor"/>';
+    else if (type === 'Submarine') p = '<path d="M2 9c2-3 6-4 11-4s8 2 9 4c-1 2-4 3-9 3S4 12 2 9z" fill="currentColor"/><rect x="10" y="2" width="3" height="4" fill="currentColor"/>';
+    else p = '<path d="M1 11h18l4-4-4-4H3L1 7v4z" fill="currentColor"/><rect x="6" y="4" width="9" height="6" fill="currentColor"/>';
+    return '<svg class="'+(cls||'')+'" viewBox="0 0 24 14">'+p+'</svg>';
+  }
+
+  function sideSilhouetteSvg(type){
+    if (type === 'AirCarrier') {
+      return '<svg viewBox="0 0 260 44" fill="currentColor"><path d="M8 34 L250 34 L244 25 L254 22 L12 22 L6 26 Z" opacity=".95"/><rect x="148" y="13" width="30" height="9" rx="1"/><rect x="166" y="6" width="3" height="8"/><rect x="155" y="10" width="8" height="3"/><path d="M20 22 L42 19 L62 22" opacity=".7"/></svg>';
     }
-    function resolveVehicleName(meta) {
-      var pv = (meta && meta.playerVehicle) || '';
-      var vs = (meta && meta.vehicles) || [];
-      for (var i = 0; i < vs.length; i++) {
-        if (vs[i].relation === 0) {
-          var s = shipById.get(Number(vs[i].shipId));
-          if (s && s.name) return s.name;
-        }
-      }
-      return pv.replace(/^[A-Z0-9]+-/, '').replace(/-/g, ' ') || '未知舰船';
+    if (type === 'Destroyer') {
+      return '<svg viewBox="0 0 260 44" fill="currentColor"><path d="M18 35 L238 35 L250 24 L215 24 L208 26 L56 26 L44 23 L16 25 Z"/><rect x="138" y="16" width="24" height="10"/><rect x="104" y="18" width="14" height="8"/><rect x="170" y="20" width="12" height="6"/><rect x="150" y="7" width="2.5" height="10"/><rect x="112" y="11" width="2.5" height="8"/><line x1="200" y1="22" x2="216" y2="21" stroke="currentColor" stroke-width="2"/><line x1="60" y1="22" x2="44" y2="21" stroke="currentColor" stroke-width="2"/></svg>';
     }
-
-    function worldToGrid(x, z, b) {
-      var nx = (x - b.minX) / (b.maxX - b.minX);
-      var nz = 1 - (z - b.minZ) / (b.maxZ - b.minZ);
-      return String.fromCharCode(65 + Math.max(0, Math.min(9, Math.floor(nz * 10)))) + Math.max(1, Math.min(10, Math.floor(nx * 10) + 1));
+    if (type === 'Cruiser') {
+      return '<svg viewBox="0 0 260 44" fill="currentColor"><path d="M12 35 L242 35 L254 22 L212 23 L200 26 L48 26 L36 22 L10 25 Z"/><rect x="132" y="14" width="38" height="12"/><rect x="148" y="7" width="14" height="7"/><rect x="86" y="18" width="30" height="8"/><rect x="120" y="15" width="8" height="11"/><rect x="142" y="3" width="2.5" height="12"/><rect x="96" y="10" width="2.5" height="8"/><line x1="184" y1="22" x2="206" y2="20" stroke="currentColor" stroke-width="2.5"/><line x1="64" y1="22" x2="44" y2="20" stroke="currentColor" stroke-width="2.5"/></svg>';
     }
-
-    function sampleAt(ent, t) {
-      var s = ent.samples;
-      if (!s.length || t < ent.firstT - 0.5 || t > ent.lastT + 1.5) return null;
-      var lo = 0, hi = s.length - 1;
-      while (lo < hi) {
-        var mid = (lo + hi + 1) >> 1;
-        if (s[mid][0] <= t) lo = mid; else hi = mid - 1;
-      }
-      var a = s[lo], b = s[Math.min(lo + 1, s.length - 1)];
-      if (b[0] === a[0] || t <= a[0]) return { x: a[1], z: a[2], yaw: a[3] };
-      var k = Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0])));
-      return { x: a[1] + (b[1] - a[1]) * k, z: a[2] + (b[2] - a[2]) * k, yaw: a[3] };
+    if (type === 'Submarine') {
+      return '<svg viewBox="0 0 260 44" fill="currentColor"><path d="M16 32 Q42 22 104 22 L176 22 Q226 22 246 31 Q220 35 170 35 L58 35 Q28 35 16 32 Z"/><path d="M116 22 L124 11 L154 11 L158 22 Z"/><rect x="136" y="5" width="2" height="7"/><path d="M22 29 L12 21 L18 29 Z"/></svg>';
     }
+    // Battleship
+    return '<svg viewBox="0 0 260 44" fill="currentColor"><path d="M8 35 L244 35 L255 22 L205 22 L192 25 L48 25 L34 21 L6 24 Z"/><rect x="118" y="11" width="44" height="14"/><rect x="132" y="4" width="18" height="8"/><rect x="82" y="16" width="28" height="9"/><rect x="166" y="17" width="18" height="8"/><rect x="110" y="14" width="7" height="11"/><rect x="148" y="1" width="2.6" height="10"/><rect x="94" y="8" width="2.6" height="9"/><line x1="184" y1="20" x2="210" y2="18" stroke="currentColor" stroke-width="3"/><line x1="74" y1="20" x2="48" y2="18" stroke="currentColor" stroke-width="3"/></svg>';
+  }
 
-    // True 3D pinhole lookAt perspective camera (Y-up, XZ ocean plane)
-    // Camera sits south (-Z) of target looking north (+Z), so near edge (-Z) is WIDE at bottom and far edge (+Z) narrows toward top horizon!
-    function buildCamera(w, h) {
-      var NEAR = 8;
-      var tx = cam.targetX, tz = cam.targetZ;
-      if (!opt3D) {
-        var orthoScale = Math.min(w, h) * 0.68 / Math.max(200, cam.dist);
-        var cosY = Math.cos(cam.yaw), sinY = Math.sin(cam.yaw);
-        return {
-          ortho: true,
-          near: NEAR,
-          w: w, h: h,
-          rightX: cosY, rightZ: sinY,
-          fwdX: -sinY, fwdZ: cosY,
-          project: function(wx, wy, wz) {
-            var dx = wx - tx, dz = wz - tz;
-            var rx = dx * cosY + dz * sinY;
-            var rz = -dx * sinY + dz * cosY;
-            return {
-              x: w * 0.5 + rx * orthoScale,
-              y: h * 0.5 - rz * orthoScale,
-              cx: rx, cy: rz, cz: cam.dist,
-              s: orthoScale,
-              visible: true
-            };
-          },
-          raw: function(wx, wy, wz) {
-            var dx = wx - tx, dz = wz - tz;
-            return { cx: dx * cosY + dz * sinY, cy: -dx * sinY + dz * cosY, cz: cam.dist };
-          },
-          screenFromCam: function(cx, cy) {
-            return { x: w * 0.5 + cx * orthoScale, y: h * 0.5 - cy * orthoScale, s: orthoScale };
-          }
-        };
+  function resolveShipMeta(shipId){
+    if (!shipId) return null;
+    return shipById.get(Number(shipId) >>> 0) || null;
+  }
+
+  function resolveVehicleName(meta){
+    if (!meta) return '未知舰船';
+    if (meta.playerVehicle) {
+      var pv = String(meta.playerVehicle);
+      var codeMatch = pv.match(/^(P[A-Z]{3}\d{3})/);
+      if (codeMatch) {
+        var found = shipsArr.find(function(s){ return s.code === codeMatch[1]; });
+        if (found) return 'T' + found.tier + ' ' + found.name;
       }
+      return pv.replace(/^P[A-Z]{3}\d{3}-/, '').replace(/-/g, ' ');
+    }
+    return '未知舰船';
+  }
 
-      var cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
-      var sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw);
-      var eyeX = tx + cam.dist * cp * sy;
-      var eyeY = cam.dist * sp;
-      var eyeZ = tz - cam.dist * cp * cy;
+  function getMapPolys(data){
+    if (!data) return [];
+    var k = String(data.mapSpaceKey || '').toLowerCase();
+    if (k && mapsData[k] && Array.isArray(mapsData[k].p)) return mapsData[k].p;
+    // Fuzzy fallback
+    for (var mk in mapsData) {
+      if (k && (mk.indexOf(k) !== -1 || k.indexOf(mk) !== -1)) return mapsData[mk].p || [];
+    }
+    return [];
+  }
 
-      // forward = normalize(target - eye)
-      var fx = tx - eyeX, fy = -eyeY, fz = tz - eyeZ;
-      var fl = Math.hypot(fx, fy, fz) || 1;
-      fx /= fl; fy /= fl; fz /= fl;
+  // ===== State =====
+  var currentView = 'replay';
+  var replays = [];
+  var active = null;
+  var curT = 0;
+  var playing = false;
+  var speed = 2;
+  var lastTs = 0;
+  var rafId = 0;
+  var selectedEid = 0;
+  var hitBoxes = [];
 
-      // right = normalize(cross(worldUp=[0,1,0], forward)) = normalize([fz, 0, -fx])
-      // Matches 2D ortho map orientation: facing North (+Z), East (+X) is screen right
-      var rx = fz, ry = 0, rz = -fx;
-      var rl = Math.hypot(rx, rz) || 1;
-      rx /= rl; rz /= rl;
+  var opt3D = true;
+  var optFollow = false;
+  var layers = { islands: true, grid: true, labels: true, rings: true, trails: true, shells: true };
+  var cam = { targetX: 0, targetZ: 0, yaw: 0, pitch: 0.62, dist: 950 };
 
-      // camUp = cross(forward, right)
-      var ux = fy * rz - fz * ry;
-      var uy = fz * rx - fx * rz;
-      var uz = fx * ry - fy * rx;
+  // Account & Stats state
+  var ACCT_KEY = 'pyxcn_wowsp_account';
+  var boundAccount = null;
+  try { boundAccount = JSON.parse(localStorage.getItem(ACCT_KEY) || 'null'); } catch(_){}
+  var myStatsData = null, myStatsMode = 'pvp', myStatsSort = 'battles';
+  var searchStatsData = null, searchStatsMode = 'pvp', searchStatsSort = 'battles';
+  var cmpIds = [];
 
-      var f = (h * 0.5) / Math.tan(22.5 * Math.PI / 180); // 45 deg vertical FOV
-      var gfl = Math.hypot(fx, fz) || 1;
+  function syncAccountDock(){
+    $('dockAcctName').textContent = (boundAccount && boundAccount.name) ? boundAccount.name : '点击绑定国服昵称';
+  }
+  syncAccountDock();
 
-      function raw(wx, wy, wz) {
-        var dx = wx - eyeX, dy = wy - eyeY, dz = wz - eyeZ;
-        return {
-          cx: dx * rx + dy * ry + dz * rz,
-          cy: dx * ux + dy * uy + dz * uz,
-          cz: dx * fx + dy * fy + dz * fz
-        };
-      }
-      function screenFromCam(cx, cy, cz) {
-        return {
-          x: w * 0.5 + (cx / cz) * f,
-          y: h * 0.5 - (cy / cz) * f,
-          s: f / cz
-        };
-      }
+  // ===== View Navigation =====
+  function switchView(view){
+    currentView = view;
+    document.querySelectorAll('.nav-item').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-view') === view); });
+    document.querySelectorAll('.view-panel').forEach(function(p){ p.classList.toggle('active', p.id === 'view-' + view); });
+    $('navRail').classList.remove('mob-open');
+    $('replayListCol').classList.remove('mob-open');
+    if (view === 'replay') {
+      requestAnimationFrame(function(){ draw(); if (active) drawMinimap(active.data); });
+    } else if (view === 'my-stats') {
+      renderMyStatsView();
+    } else if (view === 'ships') {
+      renderShipBrowser();
+    } else if (view === 'analysis') {
+      renderAnalysis();
+    } else if (view === 'scoreboard') {
+      renderScoreboard();
+    }
+  }
+  $('navList').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-view]');
+    if (b) switchView(b.getAttribute('data-view'));
+  });
+  $('mobNavBtn').addEventListener('click', function(){
+    $('replayListCol').classList.remove('mob-open');
+    $('navRail').classList.toggle('mob-open');
+  });
+  $('mobListBtn').addEventListener('click', function(){
+    $('navRail').classList.remove('mob-open');
+    $('replayListCol').classList.toggle('mob-open');
+  });
+
+  // ===== Modals =====
+  document.querySelectorAll('[data-close]').forEach(function(btn){
+    btn.addEventListener('click', function(){ $(btn.getAttribute('data-close')).classList.remove('open'); });
+  });
+  document.querySelectorAll('.modal-bg').forEach(function(bg){
+    bg.addEventListener('click', function(e){ if (e.target === bg) bg.classList.remove('open'); });
+  });
+  $('helpBtn').addEventListener('click', function(){ $('helpModal').classList.add('open'); });
+  $('accountDockBtn').addEventListener('click', function(){
+    $('bindNickInput').value = (boundAccount && boundAccount.name) || '';
+    $('bindModal').classList.add('open');
+  });
+  $('saveBindBtn').addEventListener('click', function(){
+    var nick = $('bindNickInput').value.trim();
+    if (nick.length < 2) { toast('请输入至少 2 个字的昵称'); return; }
+    fetch('/api/wows?action=search&q=' + encodeURIComponent(nick)).then(function(r){ return r.json(); }).then(function(d){
+      if (!d || !d.ok || !d.players || !d.players.length) { toast('未找到该国服玩家'); return; }
+      var exact = d.players.find(function(p){ return p.name === nick; }) || d.players[0];
+      boundAccount = { id: exact.id, name: exact.name };
+      try { localStorage.setItem(ACCT_KEY, JSON.stringify(boundAccount)); } catch(_){}
+      syncAccountDock();
+      $('bindModal').classList.remove('open');
+      myStatsData = null;
+      toast('已绑定 ' + exact.name);
+      switchView('my-stats');
+    }).catch(function(){ toast('查询接口异常'); });
+  });
+  $('unbindBtn').addEventListener('click', function(){
+    boundAccount = null; myStatsData = null;
+    try { localStorage.removeItem(ACCT_KEY); } catch(_){}
+    syncAccountDock();
+    $('bindModal').classList.remove('open');
+    if (currentView === 'my-stats') renderMyStatsView();
+    toast('已解除绑定');
+  });
+
+  // ===== Fullscreen =====
+  function toggleFs(){
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(function(){});
+    else document.exitFullscreen && document.exitFullscreen().catch(function(){});
+  }
+  $('topFsBtn').addEventListener('click', toggleFs);
+  $('ctrlFsBtn').addEventListener('click', toggleFs);
+
+  // ===== True 3D Pinhole lookAt Perspective Camera =====
+  // Y-up, XZ ocean plane; East = +X = screen right, North = +Z = top
+  function buildCamera(w, h){
+    var NEAR = 8;
+    var tx = cam.targetX, tz = cam.targetZ;
+    if (!opt3D) {
+      var orthoScale = Math.min(w, h) * 0.72 / Math.max(200, cam.dist);
+      var cosY = Math.cos(cam.yaw), sinY = Math.sin(cam.yaw);
       return {
-        ortho: false,
+        ortho: true,
         near: NEAR,
-        w: w, h: h, f: f,
-        eyeY: eyeY,
-        rightX: rx, rightZ: rz,
-        fwdX: fx / gfl, fwdZ: fz / gfl,
-        raw: raw,
-        screenFromCam: screenFromCam,
-        project: function(wx, wy, wz) {
-          var c = raw(wx, wy, wz);
-          if (c.cz <= NEAR) return { x: 0, y: 0, cx: c.cx, cy: c.cy, cz: c.cz, s: 0, visible: false };
-          var s = screenFromCam(c.cx, c.cy, c.cz);
-          return { x: s.x, y: s.y, cx: c.cx, cy: c.cy, cz: c.cz, s: s.s, visible: true };
+        w: w, h: h,
+        rightX: cosY, rightZ: sinY,
+        fwdX: -sinY, fwdZ: cosY,
+        eyeX: tx, eyeY: cam.dist, eyeZ: tz,
+        project: function(wx, wy, wz){
+          var dx = wx - tx, dz = wz - tz;
+          var rx = dx * cosY + dz * sinY;
+          var rz = -dx * sinY + dz * cosY;
+          return { x: w * 0.5 + rx * orthoScale, y: h * 0.5 - rz * orthoScale, cx: rx, cy: rz, cz: cam.dist, s: orthoScale, visible: true };
+        },
+        raw: function(wx, wy, wz){
+          var dx = wx - tx, dz = wz - tz;
+          return { cx: dx * cosY + dz * sinY, cy: -dx * sinY + dz * cosY, cz: cam.dist };
+        },
+        screenFromCam: function(cx, cy){
+          return { x: w * 0.5 + cx * orthoScale, y: h * 0.5 - cy * orthoScale, s: orthoScale };
         }
       };
     }
 
-    // Clip 3D segment against camera near plane so lines behind camera never invert
-    function drawSeg3D(ctx, camera, ax, ay, az, bx, by, bz) {
-      var a = camera.raw(ax, ay, az);
-      var b = camera.raw(bx, by, bz);
-      if (a.cz <= camera.near && b.cz <= camera.near) return false;
-      if (a.cz < camera.near) {
-        var ta = (camera.near - a.cz) / (b.cz - a.cz);
-        a = { cx: a.cx + (b.cx - a.cx) * ta, cy: a.cy + (b.cy - a.cy) * ta, cz: camera.near };
-      } else if (b.cz < camera.near) {
-        var tb = (camera.near - b.cz) / (a.cz - b.cz);
-        b = { cx: b.cx + (a.cx - b.cx) * tb, cy: b.cy + (a.cy - b.cy) * tb, cz: camera.near };
-      }
-      var sa = camera.screenFromCam(a.cx, a.cy, a.cz);
-      var sb = camera.screenFromCam(b.cx, b.cy, b.cz);
-      ctx.beginPath();
-      ctx.moveTo(sa.x, sa.y);
-      ctx.lineTo(sb.x, sb.y);
-      ctx.stroke();
-      return true;
+    var cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    var sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw);
+    var eyeX = tx + cam.dist * cp * sy;
+    var eyeY = cam.dist * sp;
+    var eyeZ = tz - cam.dist * cp * cy;
+
+    // forward = normalize(target - eye)
+    var fx = tx - eyeX, fy = -eyeY, fz = tz - eyeZ;
+    var fl = Math.hypot(fx, fy, fz) || 1;
+    fx /= fl; fy /= fl; fz /= fl;
+
+    // right = normalize(cross(worldUp=[0,1,0], forward)) = normalize([fz, 0, -fx])
+    // Matches 2D ortho map orientation: facing North (+Z), East (+X) is screen right
+    var rx = fz, ry = 0, rz = -fx;
+    var rl = Math.hypot(rx, rz) || 1;
+    rx /= rl; rz /= rl;
+
+    // camUp = cross(forward, right)
+    var ux = fy * rz - fz * ry;
+    var uy = fz * rx - fx * rz;
+    var uz = fx * ry - fy * rx;
+
+    var f = (h * 0.5) / Math.tan(22.5 * Math.PI / 180);
+    var gfl = Math.hypot(fx, fz) || 1;
+
+    function raw(wx, wy, wz){
+      var dx = wx - eyeX, dy = wy - eyeY, dz = wz - eyeZ;
+      return { cx: dx * rx + dy * ry + dz * rz, cy: dx * ux + dy * uy + dz * uz, cz: dx * fx + dy * fy + dz * fz };
     }
+    function screenFromCam(cx, cy, cz){
+      return { x: w * 0.5 + (cx / cz) * f, y: h * 0.5 - (cy / cz) * f, s: f / cz };
+    }
+    return {
+      ortho: false,
+      near: NEAR,
+      w: w, h: h, f: f,
+      eyeX: eyeX, eyeY: eyeY, eyeZ: eyeZ,
+      rightX: rx, rightZ: rz,
+      fwdX: fx / gfl, fwdZ: fz / gfl,
+      raw: raw,
+      screenFromCam: screenFromCam,
+      project: function(wx, wy, wz){
+        var c = raw(wx, wy, wz);
+        if (c.cz <= NEAR) return { x: 0, y: 0, cx: c.cx, cy: c.cy, cz: c.cz, s: 0, visible: false };
+        var s = screenFromCam(c.cx, c.cy, c.cz);
+        return { x: s.x, y: s.y, cx: c.cx, cy: c.cy, cz: c.cz, s: s.s, visible: true };
+      }
+    };
+  }
 
-    function drawPolyLine3D(ctx, camera, pts) {
-      for (var i = 1; i < pts.length; i++) {
-        var p0 = pts[i - 1], p1 = pts[i];
-        drawSeg3D(ctx, camera, p0[0], p0[1], p0[2], p1[0], p1[1], p1[2]);
+  function drawSeg3D(ctx, camera, ax, ay, az, bx, by, bz){
+    var a = camera.raw(ax, ay, az);
+    var b = camera.raw(bx, by, bz);
+    if (a.cz <= camera.near && b.cz <= camera.near) return false;
+    if (a.cz < camera.near) {
+      var ta = (camera.near - a.cz) / (b.cz - a.cz);
+      a = { cx: a.cx + (b.cx - a.cx) * ta, cy: a.cy + (b.cy - a.cy) * ta, cz: camera.near };
+    } else if (b.cz < camera.near) {
+      var tb = (camera.near - b.cz) / (a.cz - b.cz);
+      b = { cx: b.cx + (a.cx - b.cx) * tb, cy: b.cy + (a.cy - b.cy) * tb, cz: camera.near };
+    }
+    var sa = camera.screenFromCam(a.cx, a.cy, a.cz);
+    var sb = camera.screenFromCam(b.cx, b.cy, b.cz);
+    ctx.beginPath(); ctx.moveTo(sa.x, sa.y); ctx.lineTo(sb.x, sb.y); ctx.stroke();
+    return true;
+  }
+
+  // Sutherland-Hodgman clip 3D polygon against camera near plane so islands never tear/invert
+  function clipPolyNear(camera, pts){
+    if (!pts.length) return [];
+    var out = [];
+    var n = camera.near;
+    var prev = camera.raw(pts[pts.length - 1][0], pts[pts.length - 1][1], pts[pts.length - 1][2]);
+    for (var i = 0; i < pts.length; i++) {
+      var cur = camera.raw(pts[i][0], pts[i][1], pts[i][2]);
+      var curIn = cur.cz >= n, prevIn = prev.cz >= n;
+      if (curIn) {
+        if (!prevIn) {
+          var t1 = (n - prev.cz) / (cur.cz - prev.cz);
+          out.push({ cx: prev.cx + (cur.cx - prev.cx) * t1, cy: prev.cy + (cur.cy - prev.cy) * t1, cz: n });
+        }
+        out.push(cur);
+      } else if (prevIn) {
+        var t2 = (n - prev.cz) / (cur.cz - prev.cz);
+        out.push({ cx: prev.cx + (cur.cx - prev.cx) * t2, cy: prev.cy + (cur.cy - prev.cy) * t2, cz: n });
+      }
+      prev = cur;
+    }
+    return out;
+  }
+
+  function fillClippedPoly(ctx, camera, pts3){
+    var c = clipPolyNear(camera, pts3);
+    if (c.length < 3) return false;
+    ctx.beginPath();
+    var p0 = camera.screenFromCam(c[0].cx, c[0].cy, c[0].cz);
+    ctx.moveTo(p0.x, p0.y);
+    for (var i = 1; i < c.length; i++) {
+      var pi = camera.screenFromCam(c[i].cx, c[i].cy, c[i].cz);
+      ctx.lineTo(pi.x, pi.y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    return true;
+  }
+
+  function strokeClippedPoly(ctx, camera, pts3){
+    var c = clipPolyNear(camera, pts3);
+    if (c.length < 3) return false;
+    ctx.beginPath();
+    var p0 = camera.screenFromCam(c[0].cx, c[0].cy, c[0].cz);
+    ctx.moveTo(p0.x, p0.y);
+    for (var i = 1; i < c.length; i++) {
+      var pi = camera.screenFromCam(c[i].cx, c[i].cy, c[i].cz);
+      ctx.lineTo(pi.x, pi.y);
+    }
+    ctx.closePath();
+    ctx.stroke();
+    return true;
+  }
+
+  // ===== Sampling & Helpers =====
+  function sampleAt(ent, t){
+    var s = ent && ent.samples;
+    if (!s || !s.length) return null;
+    if (t < s[0][0] - 0.5 || t > s[s.length - 1][0] + 0.5) return null;
+    if (t <= s[0][0]) return { x: s[0][1], z: s[0][2], yaw: s[0][3] };
+    if (t >= s[s.length - 1][0]) return { x: s[s.length - 1][1], z: s[s.length - 1][2], yaw: s[s.length - 1][3] };
+    var lo = 0, hi = s.length - 1;
+    while (lo + 1 < hi) {
+      var mid = (lo + hi) >> 1;
+      if (s[mid][0] <= t) lo = mid; else hi = mid;
+    }
+    var a = s[lo], b = s[hi];
+    var dt = b[0] - a[0] || 1;
+    var k = Math.max(0, Math.min(1, (t - a[0]) / dt));
+    return { x: a[1] + (b[1] - a[1]) * k, z: a[2] + (b[2] - a[2]) * k, yaw: a[3] };
+  }
+
+  function worldToGrid(x, z, b){
+    var cx = Math.max(0, Math.min(9, Math.floor((x - b.minX) / (b.maxX - b.minX) * 10)));
+    var cz = Math.max(0, Math.min(9, Math.floor((b.maxZ - z) / (b.maxZ - b.minZ) * 10)));
+    return String.fromCharCode(65 + cz) + (cx + 1);
+  }
+
+  function focusCameraOnShip(ent, bounds, resetAngles){
+    var half = (bounds.maxX - bounds.minX) / 2;
+    if (ent) {
+      var st = sampleAt(ent, curT) || (ent.samples[0] ? { x: ent.samples[0][1], z: ent.samples[0][2] } : null);
+      if (st) { cam.targetX = st.x; cam.targetZ = st.z; }
+    } else { cam.targetX = 0; cam.targetZ = 0; }
+    if (resetAngles) {
+      cam.yaw = 0; cam.pitch = 0.62; cam.dist = Math.max(520, half * 1.42);
+      opt3D = true; $('tog3d').classList.add('on'); $('tog3d').textContent = '3D';
+      setPresetBtn('presetIsoBtn');
+    }
+  }
+
+  function setPresetBtn(id){
+    ['presetIsoBtn','presetLowBtn','presetTopBtn'].forEach(function(bid){ $(bid).classList.toggle('on', bid === id); });
+  }
+
+  // ===== Replay List & Import =====
+  function renderSidebar(){
+    var q = ($('sbSearch').value || '').trim().toLowerCase();
+    var mf = $('sbModeFilter').value || '';
+    var filtered = replays.filter(function(rp){
+      var d = rp.data;
+      if (mf && d.battleTypeZh !== mf) return false;
+      if (!q) return true;
+      return (d.mapNameZh + ' ' + (d.meta.playerName||'') + ' ' + resolveVehicleName(d.meta)).toLowerCase().indexOf(q) !== -1;
+    });
+    $('sbTotal').textContent = filtered.length + ' 个录像';
+    $('sbCnCount').textContent = String(replays.length);
+    if (!filtered.length) {
+      $('sbList').innerHTML = '<div class="sb-empty">' + (replays.length ? '没有匹配筛选条件的录像' : '选择本地 <code>.wowsreplay</code> 或录像文件夹，纯浏览器本地解析（零上传）。') +
+        '<div class="sb-cta"><button type="button" class="btn primary sm" id="emptyAddBtn2">+ 导入录像文件</button><button type="button" class="btn sm" id="emptyDemoBtn2">▶ 加载演示对局</button></div></div>';
+      var b1=$('emptyAddBtn2'), b2=$('emptyDemoBtn2');
+      if (b1) b1.addEventListener('click', function(){ $('fileInput').click(); });
+      if (b2) b2.addEventListener('click', loadDemoReplay);
+      return;
+    }
+    $('sbList').innerHTML = filtered.map(function(rp){
+      var isAct = active && active.id === rp.id;
+      var d = rp.data;
+      var me = d.entities.find(function(e){ return e.isPlayer; });
+      var meta = me ? resolveShipMeta(me.shipId) : null;
+      var shipN = meta ? meta.name : resolveVehicleName(d.meta);
+      var out = d.analysis && d.analysis.outcome;
+      var outBadge = out === '胜利' ? '<span class="badge win">胜</span>' : (out === '战败' ? '<span class="badge loss">负</span>' : '');
+      return '<div class="rp-item' + (isAct ? ' active' : '') + '" data-rpid="' + rp.id + '">' +
+        '<div class="rp-top"><span class="rp-name">' + esc(d.meta.playerName || rp.name) + '</span>' +
+        '<div class="rp-badges"><span class="badge cn">CN</span><span class="badge mode">' + esc(d.battleTypeZh) + '</span>' + outBadge + '</div></div>' +
+        '<div class="rp-row"><span>对战时间</span><span>' + esc(d.dateTime || '演示对局') + '</span></div>' +
+        '<div class="rp-row"><span>地图</span><b>' + esc(d.mapNameZh) + '</b></div>' +
+        '<div class="rp-row"><span class="rp-ship">' + classIconSvg(meta ? meta.type : 'Battleship', '') + esc(shipN) + '</span><span>' + (d.entities.length) + ' 舰</span></div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function selectReplay(rp){
+    active = rp;
+    curT = 0;
+    playing = false;
+    $('playBtn').textContent = '▶';
+    if (rafId) cancelAnimationFrame(rafId);
+    var d = rp.data;
+    var me = d.entities.find(function(e){ return e.isPlayer; }) || d.entities[0];
+    selectedEid = me ? me.eid : 0;
+    $('emptyStage').style.display = 'none';
+    $('replayHud').style.display = 'block';
+    $('timeSlider').max = String(Math.max(10, Math.ceil(d.duration)));
+    $('timeSlider').value = '0';
+    // Build event tick marks on timeline
+    var ticks = [];
+    for (var i = 0; i < d.events.length && ticks.length < 48; i++) {
+      var pct = Math.max(0, Math.min(100, d.events[i].t / Math.max(1, d.duration) * 100));
+      ticks.push('<i style="left:' + pct.toFixed(1) + '%"></i>');
+    }
+    $('sliderTicks').innerHTML = ticks.join('');
+    $('miniLabel').textContent = d.mapNameZh;
+    focusCameraOnShip(me, d.bounds, true);
+    renderSidebar();
+    updateHud();
+    draw();
+    drawMinimap(d);
+    if (currentView === 'analysis') renderAnalysis();
+    if (currentView === 'scoreboard') renderScoreboard();
+  }
+
+  async function importFiles(fileList){
+    var files = Array.prototype.slice.call(fileList || []).filter(function(f){ return /\.wowsreplay$/i.test(f.name); });
+    if (!files.length) { toast('未找到 .wowsreplay 文件'); return; }
+    toast('正在解析 ' + files.length + ' 个录像…');
+    var added = 0;
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i];
+      try {
+        var ab = await f.arrayBuffer();
+        var data = await window.WowsReplayEngine.parseReplay(ab);
+        var id = 'rp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+        var rp = { id: id, name: f.name, data: data };
+        replays.unshift(rp);
+        added++;
+        if (added === 1) selectReplay(rp);
+      } catch (err) {
+        toast('解析失败：' + (err && err.message || f.name));
       }
     }
-
-    function focusCameraOnShip(ent, bounds, resetAngles) {
-      var half = (bounds.maxX - bounds.minX) / 2;
-      if (ent) {
-        var st = sampleAt(ent, curT) || (ent.samples[0] ? { x: ent.samples[0][1], z: ent.samples[0][2] } : null);
-        if (st) { cam.targetX = st.x; cam.targetZ = st.z; }
-      } else {
-        cam.targetX = 0; cam.targetZ = 0;
-      }
-      if (resetAngles) {
-        cam.yaw = 0;
-        cam.pitch = 0.62;
-        cam.dist = Math.max(520, half * 1.42);
-      }
+    if (added) {
+      renderSidebar();
+      toast('成功导入 ' + added + ' 个录像');
+      switchView('replay');
     }
+  }
 
-    function renderSidebar() {
-      $('sbTotal').textContent = replays.length + ' 个录像';
-      if (!replays.length) {
-        $('sbList').innerHTML = '<div class="sb-empty">点击上方「+ 导入录像」或「选文件夹」，<br/>或直接将 <code>.wowsreplay</code> 拖入窗口。<br/><br/>纯浏览器本地解密（零上传）</div>';
-        return;
+  // Built-in Demo Battle on Real 23_Shards Islands so users see full WoWSP UI immediately
+  function loadDemoReplay(){
+    var dur = 600;
+    var bounds = { minX: -600, maxX: 600, minZ: -600, maxZ: 600 };
+    var roster = [
+      { n:'用户_Demo', clan:'DEMO', rel:0, shipId:3552524080, x0:-260, z0:-320, x1:-60, z1:160, dmg:142860, k:2, hits:48, pot:1840000, spot:72400, xp:1820, maxHP:64500, surv:true },
+      { n:'星河巡洋', clan:'PYX', rel:1, shipId:4276008752, x0:-150, z0:-380, x1:40, z1:80, dmg:96400, k:1, hits:92, pot:980000, spot:34100, xp:1410, maxHP:49400, surv:true },
+      { n:'深海潜影', clan:'PYX', rel:1, shipId:4181604048, x0:120, z0:-360, x1:180, z1:120, dmg:61200, k:1, hits:31, pot:640000, spot:118500, xp:1360, maxHP:20400, surv:true },
+      { n:'晨曦铁壁', clan:'CN', rel:1, shipId:3741267760, x0:-340, z0:-260, x1:-190, z1:40, dmg:78300, k:0, hits:36, pot:2210000, spot:22600, xp:1120, maxHP:69500, surv:false },
+      { n:'白浪逐舰', clan:'', rel:1, shipId:4281284304, x0:280, z0:-310, x1:140, z1:-10, dmg:52400, k:0, hits:28, pot:1120000, spot:15300, xp:940, maxHP:69650, surv:false },
+      { n:'极光守卫', clan:'RED', rel:2, shipId:4292818736, x0:-240, z0:310, x1:-80, z1:60, dmg:104500, k:1, hits:42, pot:1950000, spot:41000, xp:1260, maxHP:69300, surv:false },
+      { n:'风暴突击', clan:'RED', rel:2, shipId:3342808880, x0:110, z0:340, x1:60, z1:90, dmg:88200, k:1, hits:64, pot:1420000, spot:52800, xp:1150, maxHP:58500, surv:true },
+      { n:'赤焰航母', clan:'RED', rel:2, shipId:4183733712, x0:-360, z0:390, x1:-290, z1:260, dmg:71900, k:0, hits:19, pot:760000, spot:96400, xp:980, maxHP:30800, surv:false },
+      { n:'寒冰驱逐', clan:'', rel:2, shipId:3751687984, x0:290, z0:320, x1:170, z1:100, dmg:43800, k:0, hits:24, pot:540000, spot:83200, xp:870, maxHP:46100, surv:false },
+      { n:'铁血巡洋', clan:'RED', rel:2, shipId:3542038512, x0:-10, z0:370, x1:-10, z1:150, dmg:66400, k:0, hits:58, pot:1180000, spot:29000, xp:810, maxHP:59000, surv:false },
+    ];
+    var entities = [], events = [], brPlayers = [];
+    roster.forEach(function(r, idx){
+      var eid = 900000 + idx;
+      var tr = [];
+      var life = r.surv ? dur : (310 + idx * 28);
+      for (var t = 0; t <= life; t += 2) {
+        var u = t / dur;
+        var curve = Math.sin(u * Math.PI * 1.4 + idx) * 48;
+        var x = r.x0 + (r.x1 - r.x0) * u + curve * (idx % 2 ? 1 : -1);
+        var z = r.z0 + (r.z1 - r.z0) * u + Math.cos(u * Math.PI + idx) * 28;
+        var dx = (r.x1 - r.x0) / dur, dz = (r.z1 - r.z0) / dur;
+        tr.push([t, Math.round(x*10)/10, Math.round(z*10)/10, Math.round(Math.atan2(dx, dz)*1000)/1000]);
       }
-      $('sbList').innerHTML = replays.map(function(rp) {
-        var isAct = active && active.id === rp.id;
-        var d = rp.data;
-        var shipN = resolveVehicleName(d.meta);
-        return '<div class="rp-item' + (isAct ? ' active' : '') + '" data-rpid="' + rp.id + '">' +
-          '<div class="rp-top"><span class="rp-name">' + esc(d.meta.playerName || rp.name) + '</span>' +
-          '<div class="rp-badges"><span class="badge cn">CN</span><span class="badge mode">' + esc(d.battleTypeZh) + '</span></div></div>' +
-          '<div class="rp-row"><span>对战时间</span><span>' + esc(d.dateTime || '-') + '</span></div>' +
-          '<div class="rp-row"><span>地图</span><b>' + esc(d.mapNameZh) + '</b></div>' +
-          '<div class="rp-row"><span>' + esc(shipN) + '</span><span>' + (d.vehicles ? d.vehicles.length : d.entities.length) + ' 人</span></div>' +
-        '</div>';
-      }).join('');
+      for (var s = 45; s < life - 15; s += (28 + (idx % 4) * 9)) {
+        var tgt = roster[r.rel === 2 ? (idx % 5) : (5 + (idx % 5))];
+        events.push({ t: s, kind: 'shot', eid: eid, x: Math.round((tgt.x0 + (tgt.x1 - tgt.x0) * (s/dur))*10)/10, z: Math.round((tgt.z0 + (tgt.z1 - tgt.z0) * (s/dur))*10)/10 });
+      }
+      entities.push({
+        eid: eid, name: r.n, clanTag: r.clan, shipId: r.shipId, relation: r.rel, isPlayer: r.rel === 0, isKnown: true,
+        firstT: 0, lastT: life, samples: tr, dist: 1420 + idx * 90, shotCount: 12,
+        damage: r.dmg, kills: r.k, hits: r.hits, mainShots: r.hits * 2, secHits: r.rel===0?214:0,
+        potentialDamage: r.pot, spottingDamage: r.spot, baseXP: r.xp, battleXP: r.rel===2?r.xp:Math.round(r.xp*1.5),
+        maxHP: r.maxHP, remainingHP: r.surv ? Math.round(r.maxHP * (0.42 + idx * 0.04)) : 0, survived: r.surv
+      });
+      brPlayers.push({
+        accountDBID: String(10000+idx), name: r.n, clanTag: r.clan, teamId: r.rel===2?1:0, shipId: r.shipId,
+        maxHP: r.maxHP, remainingHP: r.surv?Math.round(r.maxHP*0.5):0, survived: r.surv, lifeTime: life,
+        kills: r.k, mainShots: r.hits*2, mainHits: r.hits, secShots: r.rel===0?420:0, secHits: r.rel===0?214:0,
+        apDamage: Math.round(r.dmg*0.65), heDamage: Math.round(r.dmg*0.2), fireSecDamage: Math.round(r.dmg*0.15),
+        damage: r.dmg, potentialDamage: r.pot, spottingDamage: r.spot, baseXP: r.xp, battleXP: r.rel===2?r.xp:Math.round(r.xp*1.5),
+        isBot: false, isPlayer: r.rel===0, isWinner: r.rel!==2
+      });
+    });
+    var series = [];
+    for (var tt = 0; tt <= dur; tt += 20) {
+      series.push({ t: tt, nearest: Math.round((460 - Math.sin(tt/dur*Math.PI)*240)*10)/10, events: events.filter(function(e){return e.t<=tt;}).length });
     }
-
-    function updateHud() {
-      if (!active) return;
-      var d = active.data;
-      $('hudMeta').innerHTML =
-        '<b>' + esc(d.mapNameZh) + '</b><span class="sep">|</span>' +
-        '<span>' + esc(d.dateTime || '-') + '</span><span class="sep">|</span>' +
-        '<span class="badge mode">' + esc(d.battleTypeZh) + '</span>' +
-        '<span>时长 <b>' + fmtClock(d.duration) + '</b></span>' +
-        '<button type="button" class="hud-btn" id="hudStatsBtn">战后统计 / 阵容</button>';
-      var sb = $('hudStatsBtn');
-      if (sb) sb.addEventListener('click', openRosterModal);
-
-      var allies = d.entities.filter(function(e){ return e.relation !== 2; });
-      var enemies = d.entities.filter(function(e){ return e.relation === 2; });
-      var allyPips = allies.map(function(e){
-        var alive = Boolean(sampleAt(e, curT));
-        return '<i class="ship-pip' + (e.isPlayer ? ' self' : '') + (alive ? '' : ' dim') + '"></i>';
-      }).join('');
-      var enemyPips = enemies.map(function(e){
-        var alive = Boolean(sampleAt(e, curT));
-        return '<i class="ship-pip enemy' + (alive ? '' : ' dim') + '"></i>';
-      }).join('');
-      $('teamStrip').innerHTML = '<div class="team-icons">' + allyPips + '</div><span class="team-vs">VS</span><div class="team-icons">' + enemyPips + '</div>';
-
-      var sel = d.entities.find(function(e){ return e.eid === selectedEid; }) || d.entities[0];
-      if (sel) {
-        var meta = sel.shipId ? shipById.get(sel.shipId) : null;
-        var st = sampleAt(sel, curT);
-        $('hsName').textContent = (meta ? 'T' + meta.tier + ' ' + meta.name : sel.name);
-        var maxHp = meta && meta.hp ? meta.hp : 0;
-        $('hsHp').textContent = maxHp ? (maxHp.toLocaleString() + ' / ' + maxHp.toLocaleString()) : (sel.isPlayer ? '旗舰' : (sel.relation === 1 ? '友军' : '敌军'));
-        var bar = $('hsBar');
-        bar.className = 'hs-bar ' + (sel.isPlayer ? 'self' : (sel.relation === 1 ? '' : 'enemy'));
-        $('kpGrid').textContent = st ? worldToGrid(st.x, st.z, d.bounds) : '—';
-        $('kpYaw').textContent = st ? Math.round(((st.yaw * 180 / Math.PI) + 360) % 360) + '°' : '—';
-        $('kpDist').textContent = sel.dist.toFixed(0);
-        var fired = 0;
-        for (var i = 0; i < d.events.length; i++) { if (d.events[i].eid === sel.eid && d.events[i].t <= curT) fired++; }
-        $('kpShot').textContent = String(fired);
-      }
-      $('timeOut').textContent = fmtClock(curT) + ' / ' + fmtClock(d.duration);
-    }
-
-    function drawMinimap(d) {
-      var mc = $('miniCanvas');
-      if (!mc || !mc.clientWidth) return;
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      var sz = Math.floor(mc.clientWidth * dpr);
-      if (mc.width !== sz || mc.height !== sz) { mc.width = sz; mc.height = sz; }
-      var ctx = mc.getContext('2d');
-      var b = d.bounds, pad = 10 * dpr, ms = sz - pad * 2;
-      function px(x, z) { return [pad + (x - b.minX) / (b.maxX - b.minX) * ms, pad + (1 - (z - b.minZ) / (b.maxZ - b.minZ)) * ms]; }
-      ctx.fillStyle = '#091525'; ctx.fillRect(0, 0, sz, sz);
-      ctx.strokeStyle = 'rgba(148,197,255,.16)'; ctx.lineWidth = Math.max(1, dpr * 0.7);
-      for (var i = 0; i <= 10; i++) {
-        var p = pad + ms / 10 * i;
-        ctx.beginPath(); ctx.moveTo(p, pad); ctx.lineTo(p, pad + ms); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(pad, p); ctx.lineTo(pad + ms, p); ctx.stroke();
-      }
-      var sel = d.entities.find(function(e){ return e.eid === selectedEid; });
-      if (sel && optRing) {
-        var ss = sampleAt(sel, curT);
-        if (ss) {
-          var sp = px(ss.x, ss.z);
-          ctx.setLineDash([4 * dpr, 3 * dpr]);
-          ctx.strokeStyle = 'rgba(250,204,21,.65)'; ctx.lineWidth = 1.2 * dpr;
-          ctx.beginPath(); ctx.arc(sp[0], sp[1], ms * 0.28, 0, Math.PI * 2); ctx.stroke();
-          ctx.strokeStyle = 'rgba(167,139,250,.65)';
-          ctx.beginPath(); ctx.arc(sp[0], sp[1], ms * 0.16, 0, Math.PI * 2); ctx.stroke();
-          ctx.setLineDash([]);
+    var demo = {
+      id: 'demo_shards', name: '演示对局 · 碎钻群岛',
+      data: {
+        meta: { playerName: '用户_Demo', playerVehicle: 'PGSB708-Bismarck-1941', mapName: 'spaces/23_Shards', vehicles: [] },
+        mapSpaceKey: '23_shards', mapNameZh: '碎钻群岛', battleTypeZh: '随机战', dateTime: '演示对局 20:00',
+        playerVehicle: 'PGSB708-Bismarck-1941', duration: dur, posPackets: 3000, bounds: bounds,
+        entities: entities, zones: [{ eid: 1, label:'A', x:-240, z:0, r:85 }, { eid: 2, label:'B', x:0, z:0, r:85 }, { eid: 3, label:'C', x:240, z:0, r:85 }],
+        events: events.sort(function(a,b){return a.t-b.t;}),
+        battleResults: { winnerTeamId: 0, battleDuration: dur, credits: 326400, freeXP: 1850, xpEarned: 2730, playerWon: true, playerTeamId: 0, players: brPlayers },
+        analysis: {
+          outcome: '胜利', dmgRank: 1, xpRank: 1, teamSize: 5, totalDist: 1420, avgEngKm: 9.8, minEngKm: 6.4,
+          phases: [
+            { name:'开局展开 (0–3min)', shots: events.filter(function(e){return e.t<180;}).length, note:'完成点位展开与中路岛屿卡位' },
+            { name:'中期接战 (3–8min)', shots: events.filter(function(e){return e.t>=180&&e.t<480;}).length, note:'主副炮压制敌方战列线并协助占点' },
+            { name:'残局收割 (8min+)', shots: events.filter(function(e){return e.t>=480;}).length, note:'稳步推进收割残血目标' },
+          ],
+          series: series,
+          insights: [
+            '伤害位列本队第 1，输出核心表现突出（142,860 伤害 / 2 击沉）。',
+            '承受潜在伤害高达 184 万，在前线承担了大量敌方集火。',
+            '副炮命中 214 发，配合主炮在中近距离形成持续压制。',
+            '平均最近交战距离约 9.8 km，兼顾了副炮输出窗口与生存空间。',
+          ],
+          summary: '本局胜利。驾驶战舰打出 142,860 伤害、2 击沉、1,820 裸经验（队内伤害第 1/5，经验第 1/5）。'
         }
       }
-      d.entities.forEach(function(ent) {
-        var st = sampleAt(ent, curT); if (!st) return;
-        var pt = px(st.x, st.z);
-        ctx.fillStyle = ent.isPlayer ? '#facc15' : (ent.relation === 1 ? '#22c55e' : '#ef4444');
-        ctx.beginPath(); ctx.arc(pt[0], pt[1], (ent.eid === selectedEid ? 3.8 : 2.6) * dpr, 0, Math.PI * 2); ctx.fill();
-      });
+    };
+    replays = replays.filter(function(r){ return r.id !== demo.id; });
+    replays.unshift(demo);
+    selectReplay(demo);
+    switchView('replay');
+    toast('已加载演示对局（碎钻群岛真实岛屿地形）');
+  }
+
+  // ===== Replay HUD Update =====
+  function updateHud(){
+    if (!active) return;
+    var d = active.data;
+    var out = d.analysis && d.analysis.outcome;
+    var outBadge = out === '胜利' ? '<span class="badge win">胜利</span>' : (out === '战败' ? '<span class="badge loss">战败</span>' : '');
+    $('hudMeta').innerHTML =
+      '<b>' + esc(d.mapNameZh) + '</b><span class="sep">|</span>' +
+      '<span>' + esc(d.dateTime || '-') + '</span><span class="sep">|</span>' +
+      '<span class="badge mode">' + esc(d.battleTypeZh) + '</span>' + outBadge +
+      '<span><b>' + d.entities.length + '</b> 舰</span><span class="sep">|</span>' +
+      '<span>时长 <b>' + fmtClock(d.duration) + '</b></span>' +
+      '<button type="button" class="hud-btn" id="hudBrBtn">战后统计</button>' +
+      '<button type="button" class="hud-btn" id="hudAiBtn">AI 战报</button>' +
+      '<button type="button" class="hud-btn" id="hudShotBtn">截图</button>';
+    $('hudBrBtn').addEventListener('click', function(){ switchView('scoreboard'); });
+    $('hudAiBtn').addEventListener('click', function(){ switchView('analysis'); });
+    $('hudShotBtn').addEventListener('click', exportScreenshot);
+
+    var allies = d.entities.filter(function(e){ return e.relation !== 2; });
+    var enemies = d.entities.filter(function(e){ return e.relation === 2; });
+    function iconStrip(list, side){
+      return list.map(function(e){
+        var meta = resolveShipMeta(e.shipId);
+        var alive = Boolean(sampleAt(e, curT));
+        var cls = 't-ico ' + (e.isPlayer ? 'self' : side) + (alive ? '' : ' sunk');
+        return '<span title="' + esc((meta?meta.name:'') + ' · ' + e.name) + '" data-pickeid="' + e.eid + '">' + classIconSvg(meta ? meta.type : 'Battleship', cls) + '</span>';
+      }).join('');
+    }
+    $('teamStrip').innerHTML = '<div class="team-icons">' + iconStrip(allies, 'ally') + '</div><span class="team-vs">VS</span><div class="team-icons">' + iconStrip(enemies, 'enemy') + '</div>';
+
+    var sel = d.entities.find(function(e){ return e.eid === selectedEid; }) || d.entities[0];
+    if (sel) {
+      var meta = resolveShipMeta(sel.shipId);
+      var isEnemy = sel.relation === 2;
+      $('hsName').textContent = meta ? ('T' + meta.tier + ' ' + meta.name) : sel.name;
+      var maxHp = sel.maxHP || (meta && meta.hp) || 0;
+      var aliveNow = Boolean(sampleAt(sel, curT));
+      var estHp = maxHp ? (aliveNow ? (sel.survived === false ? Math.round(maxHp * Math.max(0.08, 1 - (curT / Math.max(1, sel.lastT)) * 0.9)) : (sel.remainingHP || maxHp)) : 0) : 0;
+      $('hsHp').textContent = maxHp ? (estHp.toLocaleString() + ' / ' + maxHp.toLocaleString()) : (sel.isPlayer ? '旗舰' : (isEnemy ? '敌军' : '友军'));
+      $('hsSil').className = 'hs-sil ' + (isEnemy ? 'enemy' : 'self');
+      $('hsSil').innerHTML = sideSilhouetteSvg(meta ? meta.type : 'Battleship');
+      var pct = maxHp ? Math.max(0, Math.min(100, estHp / maxHp * 100)) : (aliveNow ? 100 : 0);
+      var bar = $('hsBar');
+      bar.className = 'hs-bar' + (isEnemy ? ' enemy' : '');
+      bar.style.width = pct.toFixed(1) + '%';
+
+      $('stHits').textContent = sel.hits !== null ? String(sel.hits) : String(sel.shotCount || 0);
+      $('stKills').textContent = sel.kills !== null ? String(sel.kills) : '—';
+      $('stDmg').textContent = sel.damage !== null ? fmtWan(sel.damage) : '—';
+      $('stPot').textContent = sel.potentialDamage !== null ? fmtWan(sel.potentialDamage) : '—';
+    }
+    $('timeOut').textContent = fmtClock(curT) + ' / ' + fmtClock(d.duration);
+  }
+
+  function exportScreenshot(){
+    try {
+      var a = document.createElement('a');
+      a.download = 'wowsp-' + (active ? active.data.mapSpaceKey : 'replay') + '-' + fmtClock(curT).replace(':','') + '.png';
+      a.href = $('tacCanvas').toDataURL('image/png');
+      a.click();
+      toast('已导出当前画面 PNG');
+    } catch (e) { toast('导出失败'); }
+  }
+
+  // ===== 3D Holographic Canvas Renderer =====
+  function draw(){
+    var canvas = $('tacCanvas');
+    if (!canvas) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(200, canvas.clientWidth), h = Math.max(200, canvas.clientHeight);
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+    }
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    if (!active) return;
+    var d = active.data, b = d.bounds;
+    var selEnt = d.entities.find(function(e){ return e.eid === selectedEid; });
+    if (optFollow && selEnt) {
+      var fst = sampleAt(selEnt, curT);
+      if (fst) { cam.targetX = fst.x; cam.targetZ = fst.z; }
     }
 
-    function draw() {
-      var canvas = $('tacCanvas');
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      var w = Math.max(200, canvas.clientWidth), h = Math.max(200, canvas.clientHeight);
-      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
-        canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
-      }
-      var ctx = canvas.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
+    var camera = buildCamera(w, h);
+    var proj = camera.project;
+    var half = (b.maxX - b.minX) / 2;
+    var cell = (b.maxX - b.minX) / 10;
 
-      if (!active) return;
-      var d = active.data, b = d.bounds;
-      var selEnt = d.entities.find(function(e){ return e.eid === selectedEid; });
-      if (optFollow && selEnt) {
-        var fst = sampleAt(selEnt, curT);
-        if (fst) { cam.targetX = fst.x; cam.targetZ = fst.z; }
-      }
+    // 1. Atmospheric ocean horizon glow in 3D mode
+    if (opt3D) {
+      var hg = ctx.createLinearGradient(0, 0, 0, h * 0.56);
+      hg.addColorStop(0, 'rgba(6, 12, 22, 0.96)');
+      hg.addColorStop(0.55, 'rgba(13, 39, 68, 0.44)');
+      hg.addColorStop(1, 'rgba(13, 39, 68, 0)');
+      ctx.fillStyle = hg;
+      ctx.fillRect(0, 0, w, h * 0.56);
+    }
 
-      var camera = buildCamera(w, h);
-      var proj = camera.project;
-      var half = (b.maxX - b.minX) / 2;
-      var cell = (b.maxX - b.minX) / 10;
-
-      // Subtle horizon glow in 3D mode (matches WoWSP ocean atmosphere)
-      if (opt3D) {
-        var hg = ctx.createLinearGradient(0, 0, 0, h * 0.55);
-        hg.addColorStop(0, 'rgba(6, 13, 23, 0.92)');
-        hg.addColorStop(0.55, 'rgba(14, 38, 66, 0.42)');
-        hg.addColorStop(1, 'rgba(14, 38, 66, 0.0)');
-        ctx.fillStyle = hg;
-        ctx.fillRect(0, 0, w, h * 0.55);
-      }
-
-      // Extended outer sea grid (fills viewport seamlessly like an infinite ocean)
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.06)';
+    // 2. Infinite outer sea grid + 10x10 battle arena
+    if (layers.grid) {
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.055)';
       ctx.lineWidth = 1;
       var extMin = -half * 2.2, extMax = half * 2.2;
-      for (var gx = Math.floor(extMin / cell) * cell; gx <= extMax; gx += cell) {
-        drawSeg3D(ctx, camera, gx, 0, extMin, gx, 0, extMax);
-      }
-      for (var gz = Math.floor(extMin / cell) * cell; gz <= extMax; gz += cell) {
-        drawSeg3D(ctx, camera, extMin, 0, gz, extMax, 0, gz);
-      }
+      for (var gx = Math.floor(extMin / cell) * cell; gx <= extMax; gx += cell) drawSeg3D(ctx, camera, gx, 0, extMin, gx, 0, extMax);
+      for (var gz = Math.floor(extMin / cell) * cell; gz <= extMax; gz += cell) drawSeg3D(ctx, camera, extMin, 0, gz, extMax, 0, gz);
 
-      // Main 10x10 battle arena grid
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
-      ctx.lineWidth = 1;
       for (var i = 0; i <= 10; i++) {
         var mx = b.minX + cell * i;
-        drawSeg3D(ctx, camera, mx, 0, b.minZ, mx, 0, b.maxZ);
         var mz = b.minZ + cell * i;
+        drawSeg3D(ctx, camera, mx, 0, b.minZ, mx, 0, b.maxZ);
         drawSeg3D(ctx, camera, b.minX, 0, mz, b.maxX, 0, mz);
       }
 
-      // Battle arena boundary
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.42)';
+      // Arena border
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
       ctx.lineWidth = 1.6;
       drawSeg3D(ctx, camera, b.minX, 0, b.minZ, b.maxX, 0, b.minZ);
       drawSeg3D(ctx, camera, b.maxX, 0, b.minZ, b.maxX, 0, b.maxZ);
       drawSeg3D(ctx, camera, b.maxX, 0, b.maxZ, b.minX, 0, b.maxZ);
       drawSeg3D(ctx, camera, b.minX, 0, b.maxZ, b.minX, 0, b.minZ);
 
-      // Grid labels (1-10 along north edge, A-J along west edge)
-      ctx.font = 'bold 10.5px ui-monospace, Menlo, monospace';
-      ctx.fillStyle = 'rgba(148, 197, 255, 0.48)';
+      // A-J / 1-10 coordinate labels
+      ctx.fillStyle = 'rgba(148, 197, 255, 0.55)';
+      ctx.font = '700 10px system-ui, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      for (var gi = 0; gi < 10; gi++) {
-        var lp1 = proj(b.minX + cell * (gi + 0.5), 0, b.maxZ + cell * 0.25);
-        if (lp1.visible && lp1.x > 0 && lp1.x < w && lp1.y > 0 && lp1.y < h) ctx.fillText(String(gi + 1), lp1.x, lp1.y);
-        var lp2 = proj(b.minX - cell * 0.25, 0, b.maxZ - cell * (gi + 0.5));
-        if (lp2.visible && lp2.x > 0 && lp2.x < w && lp2.y > 0 && lp2.y < h) ctx.fillText(String.fromCharCode(65 + gi), lp2.x, lp2.y);
+      for (var li = 0; li < 10; li++) {
+        var pCol = proj(b.minX + cell * (li + 0.5), 0, b.maxZ + cell * 0.25);
+        if (pCol.visible && pCol.x > 8 && pCol.x < w - 8 && pCol.y > 8 && pCol.y < h - 8) ctx.fillText(String(li + 1), pCol.x, pCol.y);
+        var pRow = proj(b.minX - cell * 0.25, 0, b.maxZ - cell * (li + 0.5));
+        if (pRow.visible && pRow.x > 8 && pRow.x < w - 8 && pRow.y > 8 && pRow.y < h - 8) ctx.fillText(String.fromCharCode(65 + li), pRow.x, pRow.y);
       }
+    }
 
-      // Dashed yellow firing-range & purple concealment rings (WoWSP signature)
-      if (optRing && selEnt) {
-        var ss = sampleAt(selEnt, curT);
-        if (ss) {
-          var ringCfgs = [
-            [Math.min(half * 0.42, 230), 'rgba(250,204,21,0.78)', [10, 7]],
-            [Math.min(half * 0.23, 130), 'rgba(167,139,250,0.80)', [7, 6]]
-          ];
-          ringCfgs.forEach(function(cfg) {
-            ctx.setLineDash(cfg[2]); ctx.strokeStyle = cfg[1]; ctx.lineWidth = 1.8;
-            var pts = [];
-            for (var a = 0; a <= 72; a++) {
-              var ang = (a / 72) * Math.PI * 2;
-              pts.push([ss.x + Math.cos(ang) * cfg[0], 0, ss.z + Math.sin(ang) * cfg[0]]);
+    // 3. Real 3D-extruded holographic islands from wows/data/maps.json
+    if (layers.islands) {
+      var polys = getMapPolys(d);
+      if (polys.length) {
+        // Depth-sort islands back-to-front by centroid distance to camera
+        var islandItems = polys.map(function(poly){
+          var cx = 0, cz = 0;
+          for (var k = 0; k < poly.length; k++) { cx += poly[k][0] * half; cz += poly[k][1] * half; }
+          cx /= poly.length; cz /= poly.length;
+          var cr = camera.raw(cx, 0, cz);
+          // Height hint based on vertex spread
+          var span = 0;
+          for (var m = 0; m < poly.length; m++) {
+            var dd = Math.hypot(poly[m][0] * half - cx, poly[m][1] * half - cz);
+            if (dd > span) span = dd;
+          }
+          var ridgeH = Math.max(7, Math.min(24, span * 0.24));
+          return { poly: poly, cx: cx, cz: cz, depth: cr.cz, ridgeH: ridgeH };
+        }).sort(function(a, b){ return b.depth - a.depth; });
+
+        for (var ii = 0; ii < islandItems.length; ii++) {
+          var item = islandItems[ii];
+          var pl = item.poly;
+          var basePts = [], topPts = [];
+          for (var vi = 0; vi < pl.length; vi++) {
+            var wx = pl[vi][0] * half, wz = pl[vi][1] * half;
+            basePts.push([wx, 0, wz]);
+            if (opt3D) {
+              // Taper top slightly inward for crisp 3D island ridge feel
+              topPts.push([item.cx + (wx - item.cx) * 0.72, item.ridgeH, item.cz + (wz - item.cz) * 0.72]);
             }
-            drawPolyLine3D(ctx, camera, pts);
-          });
-          ctx.setLineDash([]);
+          }
+          // Waterline footprint
+          ctx.fillStyle = 'rgba(10, 44, 68, 0.72)';
+          fillClippedPoly(ctx, camera, basePts);
+          if (opt3D) {
+            // Extruded holographic teal walls
+            ctx.fillStyle = 'rgba(20, 118, 158, 0.36)';
+            for (var wi = 0; wi < pl.length; wi++) {
+              var wn = (wi + 1) % pl.length;
+              fillClippedPoly(ctx, camera, [basePts[wi], basePts[wn], topPts[wn], topPts[wi]]);
+            }
+            // Top plateau
+            ctx.fillStyle = 'rgba(42, 168, 206, 0.34)';
+            fillClippedPoly(ctx, camera, topPts);
+            ctx.strokeStyle = 'rgba(110, 231, 255, 0.55)';
+            ctx.lineWidth = 1;
+            strokeClippedPoly(ctx, camera, topPts);
+          }
+          // Glowing cyan coastline
+          ctx.strokeStyle = 'rgba(56, 218, 255, 0.78)';
+          ctx.lineWidth = 1.25;
+          strokeClippedPoly(ctx, camera, basePts);
         }
       }
+    }
 
-      // Wake / Movement Trails
-      if (optTrail) {
-        d.entities.forEach(function(ent) {
-          if (ent.samples.length < 2) return;
-          ctx.strokeStyle = ent.eid === selectedEid ? 'rgba(56,189,248,0.82)'
-            : ent.isPlayer ? 'rgba(250,204,21,0.58)'
-            : ent.relation === 1 ? 'rgba(34,197,94,0.40)' : 'rgba(239,68,68,0.36)';
-          ctx.lineWidth = ent.eid === selectedEid ? 2.4 : 1.4;
-          var pts = [];
-          for (var k = 0; k < ent.samples.length; k++) {
-            var pt = ent.samples[k]; if (pt[0] > curT) break;
-            pts.push([pt[1], 0, pt[2]]);
-          }
-          if (pts.length >= 2) drawPolyLine3D(ctx, camera, pts);
-        });
-      }
-
-      // 3D Parabolic shell salvo arcs & target ripples
-      d.events.forEach(function(ev) {
-        var age = curT - ev.t;
-        if (age < 0 || age > 4.5) return;
-        var alpha = Math.max(0, 1 - age / 4.5);
-        var rr = 6 + age * 10;
-        ctx.strokeStyle = 'rgba(251,146,60,' + (alpha * 0.85).toFixed(2) + ')';
-        ctx.lineWidth = 1.6;
-        var rpts = [];
-        for (var ra = 0; ra <= 24; ra++) {
-          var rang = (ra / 24) * Math.PI * 2;
-          rpts.push([ev.x + Math.cos(rang) * rr, 0, ev.z + Math.sin(rang) * rr]);
+    // 4. Capture zones
+    if (d.zones && d.zones.length) {
+      d.zones.forEach(function(z){
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 4]);
+        for (var a = 0; a < 36; a++) {
+          var a0 = a / 36 * Math.PI * 2, a1 = (a + 1) / 36 * Math.PI * 2;
+          drawSeg3D(ctx, camera, z.x + Math.cos(a0)*z.r, 0.2, z.z + Math.sin(a0)*z.r, z.x + Math.cos(a1)*z.r, 0.2, z.z + Math.sin(a1)*z.r);
         }
-        drawPolyLine3D(ctx, camera, rpts);
-
-        var shooter = d.entities.find(function(e){ return e.eid === ev.eid; });
-        if (shooter && age < 2.4) {
-          var shPos = sampleAt(shooter, ev.t);
-          if (shPos) {
-            ctx.strokeStyle = 'rgba(253,186,116,' + Math.max(0.2, 1 - age / 2.4).toFixed(2) + ')';
-            ctx.lineWidth = 1.7;
-            var arcPts = [];
-            var dist2d = Math.hypot(ev.x - shPos.x, ev.z - shPos.z);
-            var apexH = Math.min(180, Math.max(35, dist2d * 0.25));
-            for (var s = 0; s <= 16; s++) {
-              var t = s / 16;
-              arcPts.push([
-                shPos.x + (ev.x - shPos.x) * t,
-                4 * apexH * t * (1 - t),
-                shPos.z + (ev.z - shPos.z) * t
-              ]);
-            }
-            drawPolyLine3D(ctx, camera, arcPts);
-          }
+        ctx.setLineDash([]);
+        var pz = proj(z.x, 4, z.z);
+        if (pz.visible) {
+          ctx.fillStyle = 'rgba(186,230,253,.8)';
+          ctx.font = '900 14px system-ui, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(z.label, pz.x, pz.y);
         }
       });
+    }
 
-      // Ships (projected 3D world-space hulls, sorted back-to-front by cz)
-      hitBoxes = [];
-      var labelDrawList = [];
-      var activeShips = [];
-      d.entities.forEach(function(ent) {
-        var st = sampleAt(ent, curT); if (!st) return;
-        var center = proj(st.x, 0, st.z);
-        if (!center.visible) return;
-        activeShips.push({ ent: ent, st: st, p: center });
-      });
-      activeShips.sort(function(a, b){ return b.p.cz - a.p.cz; });
-
-      activeShips.forEach(function(item) {
-        var ent = item.ent, st = item.st, p = item.p;
-        var isSel = ent.eid === selectedEid;
-        var color = ent.isPlayer ? '#facc15' : (ent.relation === 1 ? '#22c55e' : '#ef4444');
-        var edge = ent.isPlayer ? '#fef08a' : (ent.relation === 1 ? '#86efac' : '#fca5a5');
-
-        // Hull vertices in ship-local XZ coordinates (yaw=0 points +Z north)
-        var hullLen = (isSel || ent.isPlayer) ? 24 : 19;
-        var hullWid = hullLen * 0.34;
-        var sy = Math.sin(st.yaw), cy = Math.cos(st.yaw);
-        var localHull = [
-          [0, hullLen * 1.15],
-          [hullWid, hullLen * 0.25],
-          [hullWid * 0.82, -hullLen * 0.95],
-          [0, -hullLen * 0.72],
-          [-hullWid * 0.82, -hullLen * 0.95],
-          [-hullWid, hullLen * 0.25]
+    // 5. Range & concealment rings around selected ship
+    if (layers.rings && selEnt) {
+      var rst = sampleAt(selEnt, curT);
+      if (rst) {
+        var metaR = resolveShipMeta(selEnt.shipId);
+        var mainKm = (metaR && metaR.arty && metaR.arty.rng) ? metaR.arty.rng : 19.6;
+        var conKm = (metaR && metaR.detSea) ? metaR.detSea : 11.4;
+        var scaleM = 1 / 0.03 * 0.001; // 1 world unit ≈ 30 m
+        var mainR = mainKm * 33.3;
+        var conR = conKm * 33.3;
+        var rings = [
+          { r: mainR, col: 'rgba(250, 204, 21, 0.72)', dash: [10, 6], lbl: mainKm.toFixed(1) + ' km' },
+          { r: conR, col: 'rgba(167, 139, 250, 0.72)', dash: [6, 5], lbl: conKm.toFixed(1) + ' km' },
         ];
-        var screenHull = localHull.map(function(v){
-          // Rotate local (lx, lz) by heading yaw
-          var wx = st.x + v[0] * cy - v[1] * sy;
-          var wz = st.z + v[0] * sy + v[1] * cy;
-          return proj(wx, 0, wz);
-        });
-
-        // Selection ring on water plane
-        if (isSel) {
-          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
-          var selPts = [];
-          for (var sa = 0; sa <= 28; sa++) {
-            var sang = (sa / 28) * Math.PI * 2;
-            selPts.push([st.x + Math.cos(sang) * hullLen * 1.5, 0, st.z + Math.sin(sang) * hullLen * 1.5]);
+        rings.forEach(function(rg){
+          ctx.strokeStyle = rg.col; ctx.lineWidth = 1.5; ctx.setLineDash(rg.dash);
+          for (var s = 0; s < 64; s++) {
+            var a0 = s / 64 * Math.PI * 2, a1 = (s + 1) / 64 * Math.PI * 2;
+            drawSeg3D(ctx, camera, rst.x + Math.cos(a0)*rg.r, 0.4, rst.z + Math.sin(a0)*rg.r, rst.x + Math.cos(a1)*rg.r, 0.4, rst.z + Math.sin(a1)*rg.r);
           }
-          drawPolyLine3D(ctx, camera, selPts);
-        }
+          ctx.setLineDash([]);
+          var lp = proj(rst.x, 1, rst.z + rg.r);
+          if (lp.visible && lp.x > 10 && lp.x < w - 10 && lp.y > 10 && lp.y < h - 10) {
+            ctx.fillStyle = rg.col;
+            ctx.font = '700 10px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(rg.lbl, lp.x, lp.y - 6);
+          }
+        });
+      }
+    }
 
-        if (screenHull.every(function(sp){ return sp.visible; })) {
-          ctx.fillStyle = color; ctx.strokeStyle = '#07111e'; ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.moveTo(screenHull[0].x, screenHull[0].y);
-          for (var hi = 1; hi < screenHull.length; hi++) ctx.lineTo(screenHull[hi].x, screenHull[hi].y);
-          ctx.closePath(); ctx.fill(); ctx.stroke();
-        }
-
-        hitBoxes.push({ eid: ent.eid, x: p.x, y: p.y, r: Math.max(18, hullLen * p.s * 1.4) });
-        if (optLbl && (ent.isKnown || isSel)) {
-          var shipN = getShipName(ent);
-          var txt = ent.isPlayer ? ent.name : shipN;
-          ctx.font = 'bold 11px "MiSans", "Microsoft YaHei", sans-serif';
-          var tw = Math.max(66, ctx.measureText(txt).width + 14);
-          labelDrawList.push({
-            ent: ent, txt: txt, tw: tw,
-            ax: p.x, ay: p.y,
-            bx: p.x - tw / 2, by: p.y - 38,
-            color: color, edge: edge, isSel: isSel, cz: p.cz
-          });
+    // 6. Ship Wake Trails
+    if (layers.trails) {
+      d.entities.forEach(function(ent){
+        var col = ent.isPlayer ? 'rgba(250,204,21,.48)' : (ent.relation === 1 ? 'rgba(34,197,94,.32)' : 'rgba(239,68,68,.32)');
+        ctx.strokeStyle = col;
+        ctx.lineWidth = ent.isPlayer ? 2.1 : 1.3;
+        var s = ent.samples;
+        var prev = null;
+        for (var i = 0; i < s.length; i++) {
+          if (s[i][0] > curT) break;
+          if (curT - s[i][0] > 180) { prev = s[i]; continue; }
+          if (prev) drawSeg3D(ctx, camera, prev[1], 0.3, prev[2], s[i][1], 0.3, s[i][2]);
+          prev = s[i];
         }
       });
+    }
 
-      // Lightweight screen-space anti-overlap vertical nudge for nearby nameplates
-      labelDrawList.sort(function(a, b){ return a.by - b.by; });
-      for (var li = 0; li < labelDrawList.length; li++) {
-        for (var lj = 0; lj < li; lj++) {
-          var A = labelDrawList[li], B = labelDrawList[lj];
-          if (Math.abs((A.bx + A.tw / 2) - (B.bx + B.tw / 2)) < (A.tw + B.tw) * 0.48 && Math.abs(A.by - B.by) < 25) {
-            A.by = B.by - 25;
+    // 7. 3D Parabolic Shell Arcs & Impact Ripples
+    if (layers.shells && d.events.length) {
+      var entById = new Map();
+      d.entities.forEach(function(e){ entById.set(e.eid, e); });
+      for (var ei = 0; ei < d.events.length; ei++) {
+        var ev = d.events[ei];
+        var dt = curT - ev.t;
+        if (dt < 0 || dt > 12) continue;
+        var srcEnt = entById.get(ev.eid);
+        var srcSt = srcEnt ? sampleAt(srcEnt, ev.t) : null;
+        if (!srcSt) continue;
+        var u = Math.min(1, dt / 6);
+        var arcH = Math.min(60, Math.hypot(ev.x - srcSt.x, ev.z - srcSt.z) * 0.16);
+        var colS = srcEnt.relation === 2 ? 'rgba(248,113,113,' : 'rgba(253,224,71,';
+        if (dt <= 6) {
+          ctx.strokeStyle = colS + '0.68)';
+          ctx.lineWidth = 1.6;
+          var segs = 14;
+          var uStart = Math.max(0, u - 0.32);
+          for (var si = 0; si < segs; si++) {
+            var t0 = uStart + (u - uStart) * (si / segs);
+            var t1 = uStart + (u - uStart) * ((si + 1) / segs);
+            var x0 = srcSt.x + (ev.x - srcSt.x) * t0, z0 = srcSt.z + (ev.z - srcSt.z) * t0, y0 = 4 * arcH * t0 * (1 - t0);
+            var x1 = srcSt.x + (ev.x - srcSt.x) * t1, z1 = srcSt.z + (ev.z - srcSt.z) * t1, y1 = 4 * arcH * t1 * (1 - t1);
+            drawSeg3D(ctx, camera, x0, y0, z0, x1, y1, z1);
+          }
+          var head = proj(srcSt.x + (ev.x - srcSt.x) * u, 4 * arcH * u * (1 - u), srcSt.z + (ev.z - srcSt.z) * u);
+          if (head.visible) {
+            ctx.fillStyle = '#fff';
+            ctx.beginPath(); ctx.arc(head.x, head.y, 2.5, 0, Math.PI * 2); ctx.fill();
+          }
+        } else {
+          // Splash ripple
+          var rp = (dt - 6) / 6;
+          var rad = 6 + rp * 22;
+          ctx.strokeStyle = colS + (1 - rp).toFixed(2) + ')';
+          ctx.lineWidth = 1.4;
+          for (var ra = 0; ra < 18; ra++) {
+            var r0 = ra / 18 * Math.PI * 2, r1 = (ra + 1) / 18 * Math.PI * 2;
+            drawSeg3D(ctx, camera, ev.x + Math.cos(r0)*rad, 0.4, ev.z + Math.sin(r0)*rad, ev.x + Math.cos(r1)*rad, 0.4, ev.z + Math.sin(r1)*rad);
           }
         }
       }
+    }
 
-      // Draw leader lines & nameplates
-      labelDrawList.forEach(function(item) {
-        if (item.ax < -80 || item.ax > w + 80 || item.ay < -80 || item.ay > h + 80) return;
-        ctx.strokeStyle = item.isSel ? 'rgba(56,189,248,0.65)' : 'rgba(148,163,184,0.35)';
+    // 8. Ships sorted back-to-front by camera cz
+    hitBoxes = [];
+    var shipDraws = [];
+    d.entities.forEach(function(ent){
+      var st = sampleAt(ent, curT);
+      if (!st) return;
+      var c = camera.raw(st.x, 1, st.z);
+      if (c.cz <= camera.near) return;
+      var p = camera.screenFromCam(c.cx, c.cy, c.cz);
+      shipDraws.push({ ent: ent, st: st, p: p, cz: c.cz });
+    });
+    shipDraws.sort(function(a, b){ return b.cz - a.cz; });
+
+    var placedLabels = [];
+    shipDraws.forEach(function(sd){
+      var ent = sd.ent, st = sd.st, p = sd.p;
+      var meta = resolveShipMeta(ent.shipId);
+      var stype = meta ? meta.type : 'Battleship';
+      var len = stype === 'Battleship' ? 19 : (stype === 'AirCarrier' ? 21 : (stype === 'Destroyer' ? 11 : (stype === 'Submarine' ? 10 : 15)));
+      var wid = stype === 'Battleship' ? 5.2 : (stype === 'AirCarrier' ? 6.2 : (stype === 'Destroyer' ? 2.6 : (stype === 'Submarine' ? 2.4 : 3.8)));
+      var cosH = Math.cos(st.yaw), sinH = Math.sin(st.yaw);
+      function hullPt(lx, lz){
+        return [st.x + lx * cosH + lz * sinH, 1.8, st.z - lx * sinH + lz * cosH];
+      }
+      var poly = [
+        hullPt(0, len * 0.65),
+        hullPt(wid, len * 0.18),
+        hullPt(wid * 0.9, -len * 0.55),
+        hullPt(-wid * 0.9, -len * 0.55),
+        hullPt(-wid, len * 0.18),
+      ];
+      var isSel = ent.eid === selectedEid;
+      var fillCol = ent.isPlayer ? '#facc15' : (ent.relation === 1 ? '#22c55e' : '#ef4444');
+      if (isSel) {
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(12, len * p.s * 0.9), 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.fillStyle = fillCol;
+      fillClippedPoly(ctx, camera, poly);
+      ctx.strokeStyle = '#07101d';
+      ctx.lineWidth = 1;
+      strokeClippedPoly(ctx, camera, poly);
+
+      hitBoxes.push({ eid: ent.eid, x: p.x, y: p.y, r: Math.max(14, len * p.s * 0.9) });
+
+      if (layers.labels) {
+        var lblName = meta ? meta.name : ent.name;
+        ctx.font = '700 10.5px system-ui, sans-serif';
+        var tw = Math.max(66, Math.max(ctx.measureText(lblName).width, ctx.measureText(ent.name).width) + 22);
+        var th = 28;
+        var lx = p.x - tw * 0.5;
+        var ly = p.y - 42;
+        // Anti-overlap nudge
+        for (var oi = 0; oi < placedLabels.length; oi++) {
+          var o = placedLabels[oi];
+          if (Math.abs(lx - o.x) < tw * 0.85 && Math.abs(ly - o.y) < th + 2) {
+            ly = o.y - th - 3;
+          }
+        }
+        placedLabels.push({ x: lx, y: ly, w: tw, h: th });
+        // Leader line
+        ctx.strokeStyle = isSel ? 'rgba(56,189,248,.85)' : 'rgba(148,197,255,.35)';
         ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(item.ax, item.ay - 4); ctx.lineTo(item.bx + item.tw / 2, item.by + 22); ctx.stroke();
-
-        ctx.fillStyle = 'rgba(10, 19, 32, 0.86)';
-        ctx.strokeStyle = item.isSel ? '#38bdf8' : item.edge;
-        ctx.lineWidth = item.isSel ? 1.6 : 1;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y - 6); ctx.lineTo(p.x, ly + th); ctx.stroke();
+        // Glassmorphic nameplate
+        ctx.fillStyle = isSel ? 'rgba(10,36,58,.92)' : 'rgba(9,18,30,.86)';
+        ctx.strokeStyle = isSel ? '#38bdf8' : (ent.isPlayer ? 'rgba(250,204,21,.7)' : (ent.relation === 1 ? 'rgba(34,197,94,.55)' : 'rgba(239,68,68,.55)'));
+        ctx.lineWidth = isSel ? 1.4 : 1;
         ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(item.bx, item.by, item.tw, 22, 5); else ctx.rect(item.bx, item.by, item.tw, 22);
+        ctx.roundRect ? ctx.roundRect(lx, ly, tw, th, 5) : ctx.rect(lx, ly, tw, th);
         ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#f8fafc'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(item.txt, item.bx + item.tw / 2, item.by + 9);
-        ctx.fillStyle = item.color;
-        ctx.fillRect(item.bx + 4, item.by + 17, item.tw - 8, 2.5);
-      });
-
-      drawMinimap(d);
-    }
-
-    function openRosterModal() {
-      if (!active) return;
-      var d = active.data;
-      $('modalTitle').textContent = d.mapNameZh + ' · ' + d.battleTypeZh + '（' + d.entities.length + ' 参战实体）';
-      var allies = d.entities.filter(function(e){ return e.relation !== 2; });
-      var enemies = d.entities.filter(function(e){ return e.relation === 2; });
-      function renderCol(list, dotCls, title) {
-        return '<div class="team-col"><h3><span style="width:9px;height:9px;border-radius:50%;background:' + dotCls + ';display:inline-block"></span>' + title + ' (' + list.length + ')</h3>' +
-          list.map(function(e){
-            var m = e.shipId ? shipById.get(e.shipId) : null;
-            var sn = m ? ('T' + m.tier + ' ' + m.name) : ('出现 ' + fmtClock(e.firstT) + '–' + fmtClock(e.lastT));
-            var canQ = e.isKnown && e.name && !e.name.startsWith('IDS_OP_');
-            return '<div class="r-row" data-pick-eid="' + e.eid + '"><div class="r-main"><div class="r-name">' + esc(e.name) + (e.isPlayer ? ' ★' : '') + '</div><div class="r-sub">' + esc(sn) + ' · 航程 ' + e.dist.toFixed(0) + ' · 炮击 ' + (e.shotCount || 0) + '</div></div>' + (canQ ? '<a class="r-link" href="/wows/stats/?q=' + encodeURIComponent(e.name) + '">水表</a>' : '') + '</div>';
-          }).join('') + '</div>';
+        // HP mini bar
+        ctx.fillStyle = 'rgba(255,255,255,.12)';
+        ctx.fillRect(lx + 4, ly + th - 5, tw - 8, 2.5);
+        ctx.fillStyle = fillCol;
+        ctx.fillRect(lx + 4, ly + th - 5, tw - 8, 2.5);
+        // Texts
+        ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        ctx.fillStyle = '#f1f5f9';
+        ctx.font = '800 10px system-ui, sans-serif';
+        ctx.fillText(lblName, lx + 6, ly + 3);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 9px system-ui, sans-serif';
+        ctx.fillText(ent.name, lx + 6, ly + 13);
       }
-      $('modalBody').innerHTML = renderCol(allies, '#22c55e', '友军') + renderCol(enemies, '#ef4444', '敌军');
-      $('modalBody').querySelectorAll('[data-pick-eid]').forEach(function(r){
-        r.addEventListener('click', function(ev){
-          if (ev.target.closest('a')) return;
-          selectedEid = Number(r.getAttribute('data-pick-eid'));
-          $('rosterModal').classList.remove('open');
-          updateHud(); draw();
-        });
-      });
-      $('rosterModal').classList.add('open');
+    });
+
+    drawMinimap(d, camera);
+  }
+
+  // ===== Tactical Minimap with Real Islands, km Rings & Camera Frustum =====
+  function drawMinimap(d, camera){
+    var mc = $('miniCanvas');
+    if (!mc || !mc.clientWidth) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var sz = Math.floor(mc.clientWidth * dpr);
+    if (mc.width !== sz || mc.height !== sz) { mc.width = sz; mc.height = sz; }
+    var ctx = mc.getContext('2d');
+    var b = d.bounds, half = (b.maxX - b.minX) / 2;
+    var pad = 8 * dpr, ms = sz - pad * 2;
+    function px(x, z){ return [pad + (x - b.minX) / (b.maxX - b.minX) * ms, pad + (1 - (z - b.minZ) / (b.maxZ - b.minZ)) * ms]; }
+
+    ctx.fillStyle = '#071322';
+    ctx.fillRect(0, 0, sz, sz);
+
+    // 10x10 grid
+    ctx.strokeStyle = 'rgba(148,197,255,.14)';
+    ctx.lineWidth = Math.max(1, dpr * 0.65);
+    for (var i = 0; i <= 10; i++) {
+      var g = pad + ms / 10 * i;
+      ctx.beginPath(); ctx.moveTo(g, pad); ctx.lineTo(g, pad + ms); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pad, g); ctx.lineTo(pad + ms, g); ctx.stroke();
     }
 
-    function activateReplay(rp) {
-      active = rp; curT = 0; playing = false; $('playBtn').textContent = '▶';
-      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-      $('timeSlider').max = String(Math.ceil(rp.data.duration));
-      $('timeSlider').value = '0';
-      var focusEnt = rp.data.entities.find(function(e){ return e.isPlayer; }) || rp.data.entities[0] || null;
-      selectedEid = focusEnt ? focusEnt.eid : null;
-      focusCameraOnShip(focusEnt, rp.data.bounds, true);
-      $('emptyOverlay').style.display = 'none';
-      $('hudTop').style.display = 'flex';
-      $('camResetBtn').style.display = 'grid';
-      $('hudShip').classList.add('show');
-      $('hudCtrl').classList.add('show');
-      $('hudMinimap').classList.add('show');
-      renderSidebar(); updateHud(); draw();
-    }
-
-    async function importFiles(fileList) {
-      var files = Array.from(fileList || []).filter(function(f){ return /\.wowsreplay$/i.test(f.name); });
-      if (!files.length) { toast('未找到 .wowsreplay 文件'); return; }
-      toast('正在本地解密 ' + files.length + ' 个录像…');
-      var okCnt = 0, failMsg = '';
-      for (var i = 0; i < files.length; i++) {
-        try {
-          var buf = await files[i].arrayBuffer();
-          var data = await window.WowsReplayEngine.parseReplay(buf);
-          var rp = { id: Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 6), name: files[i].name, data: data };
-          replays.unshift(rp);
-          okCnt++;
-          if (i === 0 || !active) activateReplay(rp);
-        } catch (err) {
-          failMsg = (err && err.message) || '未知错误';
-          console.error('[WoWS Replay]', files[i].name, err);
+    // Real islands
+    var polys = getMapPolys(d);
+    if (polys.length) {
+      ctx.fillStyle = 'rgba(56, 152, 168, 0.52)';
+      ctx.strokeStyle = 'rgba(103, 232, 249, 0.58)';
+      ctx.lineWidth = Math.max(0.7, dpr * 0.6);
+      for (var ii = 0; ii < polys.length; ii++) {
+        var pl = polys[ii];
+        ctx.beginPath();
+        for (var vi = 0; vi < pl.length; vi++) {
+          var pt = px(pl[vi][0] * half, pl[vi][1] * half);
+          if (vi === 0) ctx.moveTo(pt[0], pt[1]); else ctx.lineTo(pt[0], pt[1]);
         }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
       }
-      renderSidebar();
-      if (okCnt) toast('成功导入 ' + okCnt + ' 个录像');
-      else toast('解析失败：' + failMsg);
     }
 
-    function stepLoop(ts) {
-      if (!playing || !active) return;
-      if (!lastTs) lastTs = ts;
-      curT += ((ts - lastTs) / 1000) * (Number($('speedSel').value) || 5);
-      lastTs = ts;
-      if (curT >= active.data.duration) { curT = active.data.duration; playing = false; $('playBtn').textContent = '▶'; }
-      $('timeSlider').value = String(curT);
-      updateHud(); draw();
-      if (playing) rafId = requestAnimationFrame(stepLoop);
+    // Range rings + km labels
+    var sel = d.entities.find(function(e){ return e.eid === selectedEid; });
+    if (sel && layers.rings) {
+      var ss = sampleAt(sel, curT);
+      if (ss) {
+        var sp = px(ss.x, ss.z);
+        var metaR = resolveShipMeta(sel.shipId);
+        var mainKm = (metaR && metaR.arty && metaR.arty.rng) ? metaR.arty.rng : 19.6;
+        var conKm = (metaR && metaR.detSea) ? metaR.detSea : 11.4;
+        var rMain = mainKm * 33.3 / (b.maxX - b.minX) * ms;
+        var rCon = conKm * 33.3 / (b.maxX - b.minX) * ms;
+        ctx.setLineDash([3 * dpr, 2 * dpr]);
+        ctx.strokeStyle = 'rgba(250,204,21,.75)'; ctx.lineWidth = 1.1 * dpr;
+        ctx.beginPath(); ctx.arc(sp[0], sp[1], rMain, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(167,139,250,.75)';
+        ctx.beginPath(); ctx.arc(sp[0], sp[1], rCon, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = '700 ' + (8 * dpr) + 'px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fde047';
+        ctx.fillText(mainKm.toFixed(1), sp[0], Math.max(pad + 8 * dpr, sp[1] - rMain - 2 * dpr));
+        ctx.fillStyle = '#c4b5fd';
+        ctx.fillText(conKm.toFixed(1), sp[0], Math.max(pad + 14 * dpr, sp[1] - rCon - 2 * dpr));
+      }
     }
 
-    // Events
-    $('sbToggleBtn').addEventListener('click', function(){ $('sidebar').classList.toggle('collapsed'); setTimeout(draw, 220); });
-    $('sbClearBtn').addEventListener('click', function(){ replays=[]; active=null; playing=false; $('emptyOverlay').style.display='flex'; $('hudTop').style.display='none'; $('camResetBtn').style.display='none'; $('hudShip').classList.remove('show'); $('hudCtrl').classList.remove('show'); $('hudMinimap').classList.remove('show'); renderSidebar(); draw(); });
-    $('sbList').addEventListener('click', function(e){ var el = e.target.closest('.rp-item[data-rpid]'); if (!el) return; var rp = replays.find(function(x){return x.id===el.dataset.rpid;}); if (rp) activateReplay(rp); });
-    $('topAddBtn').addEventListener('click', function(){ $('fileInput').click(); });
-    $('empAddBtn').addEventListener('click', function(){ $('fileInput').click(); });
-    $('topDirBtn').addEventListener('click', function(){ $('dirInput').click(); });
-    $('empDirBtn').addEventListener('click', function(){ $('dirInput').click(); });
-    $('fileInput').addEventListener('change', function(e){ importFiles(e.target.files); e.target.value=''; });
-    $('dirInput').addEventListener('change', function(e){ importFiles(e.target.files); e.target.value=''; });
+    // Camera view rectangle / center indicator
+    var cp = px(cam.targetX, cam.targetZ);
+    var boxR = Math.min(ms * 0.45, cam.dist * 0.28 / (b.maxX - b.minX) * ms);
+    ctx.strokeStyle = 'rgba(255,255,255,.42)';
+    ctx.lineWidth = 1 * dpr;
+    ctx.strokeRect(cp[0] - boxR, cp[1] - boxR * 0.65, boxR * 2, boxR * 1.3);
 
-    // Window drag & drop
-    var dragCnt = 0;
-    window.addEventListener('dragenter', function(e){ e.preventDefault(); dragCnt++; $('dragMask').classList.add('show'); });
-    window.addEventListener('dragleave', function(){ dragCnt = Math.max(0, dragCnt - 1); if (!dragCnt) $('dragMask').classList.remove('show'); });
-    window.addEventListener('dragover', function(e){ e.preventDefault(); });
-    window.addEventListener('drop', function(e){ e.preventDefault(); dragCnt = 0; $('dragMask').classList.remove('show'); if (e.dataTransfer && e.dataTransfer.files) importFiles(e.dataTransfer.files); });
-
-    // Playback & Overlays
-    $('playBtn').addEventListener('click', function(){
-      if (!active) return;
-      playing = !playing; $('playBtn').textContent = playing ? '⏸' : '▶';
-      if (playing) { if (curT >= active.data.duration) curT = 0; lastTs = 0; rafId = requestAnimationFrame(stepLoop); }
-      else if (rafId) cancelAnimationFrame(rafId);
+    // Ships
+    d.entities.forEach(function(ent){
+      var st = sampleAt(ent, curT); if (!st) return;
+      var pt = px(st.x, st.z);
+      ctx.fillStyle = ent.isPlayer ? '#facc15' : (ent.relation === 1 ? '#22c55e' : '#ef4444');
+      ctx.beginPath(); ctx.arc(pt[0], pt[1], (ent.eid === selectedEid ? 3.5 : 2.3) * dpr, 0, Math.PI * 2); ctx.fill();
     });
-    $('timeSlider').addEventListener('input', function(e){ curT = Number(e.target.value) || 0; updateHud(); draw(); });
-    $('tog3d').addEventListener('click', function(){ opt3D = !opt3D; $('tog3d').classList.toggle('on', opt3D); $('tog3d').textContent = opt3D ? '3D' : '2D'; draw(); });
-    $('togFollow').addEventListener('click', function(){ optFollow = !optFollow; $('togFollow').classList.toggle('on', optFollow); if (optFollow && active) { var se = active.data.entities.find(function(e){return e.eid===selectedEid;}); focusCameraOnShip(se, active.data.bounds, false); draw(); } });
-    $('togLbl').addEventListener('click', function(){ optLbl = !optLbl; $('togLbl').classList.toggle('on', optLbl); draw(); });
-    $('togRing').addEventListener('click', function(){ optRing = !optRing; $('togRing').classList.toggle('on', optRing); draw(); });
-    $('togTrail').addEventListener('click', function(){ optTrail = !optTrail; $('togTrail').classList.toggle('on', optTrail); draw(); });
-    $('camResetBtn').addEventListener('click', function(){ if (!active) return; var se = active.data.entities.find(function(e){return e.eid===selectedEid;}); focusCameraOnShip(se, active.data.bounds, true); draw(); });
-    $('openRosterBtn').addEventListener('click', openRosterModal);
-    $('closeModalBtn').addEventListener('click', function(){ $('rosterModal').classList.remove('open'); });
-    $('rosterModal').addEventListener('click', function(e){ if (e.target === $('rosterModal')) $('rosterModal').classList.remove('open'); });
+  }
 
-    // Left-drag pan, Right-drag (or Shift+drag) orbit yaw/pitch, Wheel zoom, Click select
-    var drag = null;
-    $('tacCanvas').addEventListener('contextmenu', function(e){ e.preventDefault(); });
-    $('tacCanvas').addEventListener('pointerdown', function(e){
-      var isOrbit = e.button === 2 || e.shiftKey;
-      drag = {
-        orbit: isOrbit,
-        x: e.clientX, y: e.clientY,
-        tx: cam.targetX, tz: cam.targetZ,
-        yaw: cam.yaw, pitch: cam.pitch,
-        moved: false
-      };
-      e.target.setPointerCapture(e.pointerId);
+  // ===== View: 我的水表 & 水表查询 =====
+  function wrClass(w){ return w>=60?'wr-hi':w>=54?'wr-good':w>=49?'wr-mid':'wr-low'; }
+
+  function renderMyStatsView(){
+    var host = $('myStatsContent');
+    if (!boundAccount || !boundAccount.id) {
+      host.innerHTML = '<div class="panel-card" style="text-align:center;padding:40px 20px">' +
+        '<h2>尚未绑定国服 360 账户</h2>' +
+        '<p class="panel-sub" style="margin:8px 0 18px">绑定后自动在此拉取随机战 / 联合作战 / 排位赛总览与反和谐单船战绩（仅保存本机）。</p>' +
+        '<button type="button" class="btn primary" id="goBindBtn">立即绑定国服昵称</button></div>';
+      $('goBindBtn').addEventListener('click', function(){ $('bindNickInput').value = ''; $('bindModal').classList.add('open'); });
+      return;
+    }
+    if (!myStatsData) {
+      host.innerHTML = '<div class="panel-card" style="text-align:center;color:var(--txt-3);padding:32px">正在拉取 <b>' + esc(boundAccount.name) + '</b> 的国服战绩…</div>';
+      fetch('/api/wows?action=stats&id=' + encodeURIComponent(boundAccount.id)).then(function(r){ return r.json(); }).then(function(d){
+        if (!d || !d.ok) { host.innerHTML = '<div class="panel-card" style="color:#fca5a5">' + esc((d&&d.message)||'查询失败') + '</div>'; return; }
+        myStatsData = d;
+        myStatsMode = d.overall.pvp ? 'pvp' : (d.overall.pve ? 'pve' : 'rank');
+        renderPlayerStats(host, myStatsData, myStatsMode, myStatsSort, 'my');
+      }).catch(function(){ host.innerHTML = '<div class="panel-card" style="color:#fca5a5">网络异常，请稍后重试</div>'; });
+      return;
+    }
+    renderPlayerStats(host, myStatsData, myStatsMode, myStatsSort, 'my');
+  }
+
+  function renderPlayerStats(host, d, mode, sortKey, prefix){
+    if (!d) return;
+    if (d.hidden) { host.innerHTML = '<div class="panel-card"><h2>' + esc(d.name) + '</h2><p class="panel-sub">该玩家已隐藏战绩。</p></div>'; return; }
+    var o = (d.overall && d.overall[mode]) || null;
+    var list = ((d.shipsByMode && d.shipsByMode[mode]) || []).slice().sort(function(a,b){ return (b[sortKey]||0) - (a[sortKey]||0); });
+    var tabs = ['pvp','pve','rank'].map(function(m){
+      var cnt = (d.overall && d.overall[m]) ? d.overall[m].battles : 0;
+      return '<button type="button" data-smode="' + m + '" class="' + (mode===m?'active':'') + '">' + MODE_LABEL[m] + ' · ' + cnt + '</button>';
+    }).join('');
+    var body = '';
+    if (!o) {
+      body = '<p class="panel-sub" style="margin-top:14px">该玩家在 ' + MODE_LABEL[mode] + ' 暂无战斗记录。</p>';
+    } else {
+      var rows = list.slice(0, 120).map(function(s){
+        var m = resolveShipMeta(s.shipId);
+        var sn = m ? ('T' + m.tier + ' ' + m.name) : ('舰船 ' + s.shipId);
+        var alias = (m && m.cnName) ? '<span class="alias">(' + esc(m.cnName) + ')</span>' : '';
+        return '<tr><td><b>' + esc(sn) + '</b>' + alias + '</td><td>' + esc(m?(TYPE_CN[m.type]||m.type):'-') + '</td><td>' + s.battles + '</td>' +
+          '<td class="' + wrClass(s.winRate) + '">' + s.winRate.toFixed(1) + '%</td>' +
+          '<td>' + s.avgDmg.toLocaleString() + '</td><td>' + s.kd.toFixed(2) + '</td><td>' + s.avgFrags.toFixed(2) + '</td><td>' + s.mainHitRate.toFixed(1) + '%</td><td>' + s.maxDmg.toLocaleString() + '</td></tr>';
+      }).join('');
+      body = '<div class="kpi-grid" style="margin-top:14px">' +
+        '<div class="kpi"><span>场次</span><b>' + o.battles.toLocaleString() + '</b></div>' +
+        '<div class="kpi"><span>胜率</span><b class="' + wrClass(o.winRate) + '">' + o.winRate.toFixed(2) + '%</b></div>' +
+        '<div class="kpi"><span>场均伤害</span><b class="cyan">' + o.avgDmg.toLocaleString() + '</b></div>' +
+        '<div class="kpi"><span>K/D</span><b>' + o.kd.toFixed(2) + '</b></div>' +
+        '<div class="kpi"><span>存活率</span><b>' + o.surviveRate.toFixed(1) + '%</b></div>' +
+        '<div class="kpi"><span>主炮命中率</span><b>' + o.mainHitRate.toFixed(1) + '%</b></div>' +
+        '<div class="kpi"><span>场均经验</span><b>' + o.avgExp.toLocaleString() + '</b></div>' +
+        '<div class="kpi"><span>最高伤害</span><b class="gold">' + o.maxDmg.toLocaleString() + '</b></div>' +
+      '</div>' +
+      '<div style="font-weight:800;margin:16px 0 8px">单船战绩 · ' + MODE_LABEL[mode] + '（共 ' + list.length + ' 艘，点击表头排序）</div>' +
+      '<div class="tbl-wrap"><table class="wt"><thead><tr><th>舰船（反和谐真名）</th><th>舰种</th><th data-ssort="battles">场次</th><th data-ssort="winRate">胜率</th><th data-ssort="avgDmg">场均</th><th data-ssort="kd">K/D</th><th data-ssort="avgFrags">场均击杀</th><th data-ssort="mainHitRate">命中率</th><th data-ssort="maxDmg">最高伤害</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    }
+    host.innerHTML = '<div class="panel-card"><div class="panel-head"><div><h2>' + esc(d.name) + ' <span class="panel-sub">ID: ' + esc(d.id) + '</span></h2></div><div class="sub-tabs">' + tabs + '</div></div>' + body + '</div>';
+    host.querySelectorAll('[data-smode]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var m = b.getAttribute('data-smode');
+        if (prefix === 'my') { myStatsMode = m; renderPlayerStats(host, myStatsData, myStatsMode, myStatsSort, 'my'); }
+        else { searchStatsMode = m; renderPlayerStats(host, searchStatsData, searchStatsMode, searchStatsSort, 'sr'); }
+      });
     });
-    $('tacCanvas').addEventListener('pointermove', function(e){
-      if (!drag || !active) return;
-      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      if (Math.hypot(dx, dy) > 4) drag.moved = true;
-      if (drag.orbit) {
-        cam.yaw = drag.yaw + dx * 0.007;
-        cam.pitch = Math.max(0.22, Math.min(1.45, drag.pitch + dy * 0.006));
-      } else {
-        var c = buildCamera($('tacCanvas').clientWidth || 800, $('tacCanvas').clientHeight || 600);
-        var panScale = cam.dist * 0.0014;
-        cam.targetX = drag.tx - dx * panScale * c.rightX + dy * panScale * c.fwdX;
-        cam.targetZ = drag.tz - dx * panScale * c.rightZ + dy * panScale * c.fwdZ;
-        optFollow = false;
-        $('togFollow').classList.remove('on');
+    host.querySelectorAll('[data-ssort]').forEach(function(th){
+      th.addEventListener('click', function(){
+        var sk = th.getAttribute('data-ssort');
+        if (prefix === 'my') { myStatsSort = sk; renderPlayerStats(host, myStatsData, myStatsMode, myStatsSort, 'my'); }
+        else { searchStatsSort = sk; renderPlayerStats(host, searchStatsData, searchStatsMode, searchStatsSort, 'sr'); }
+      });
+    });
+  }
+
+  $('statsSearchForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var q = $('statsSearchInput').value.trim();
+    if (q.length < 2) { toast('请输入至少 2 个字符'); return; }
+    $('statsSuggest').innerHTML = '<span class="panel-sub">正在搜索国服玩家…</span>';
+    fetch('/api/wows?action=search&q=' + encodeURIComponent(q)).then(function(r){ return r.json(); }).then(function(d){
+      if (!d || !d.ok) { $('statsSuggest').innerHTML = ''; toast((d&&d.message)||'搜索失败'); return; }
+      if (!d.players.length) { $('statsSuggest').innerHTML = '<span class="panel-sub">未找到匹配玩家</span>'; return; }
+      $('statsSuggest').innerHTML = d.players.slice(0, 12).map(function(p){
+        return '<button type="button" class="chip" data-pid="' + esc(p.id) + '" data-pname="' + esc(p.name) + '">' + esc(p.name) + (p.hidden?' (隐藏)':'') + '</button>';
+      }).join('');
+      if (d.players.length === 1) loadSearchPlayer(d.players[0].id, d.players[0].name);
+    }).catch(function(){ $('statsSuggest').innerHTML = ''; toast('网络异常'); });
+  });
+  $('statsSuggest').addEventListener('click', function(e){
+    var b = e.target.closest('[data-pid]');
+    if (b) loadSearchPlayer(b.getAttribute('data-pid'), b.getAttribute('data-pname'));
+  });
+  function loadSearchPlayer(id, name){
+    var out = $('statsSearchOutput');
+    out.innerHTML = '<div class="panel-card" style="text-align:center;color:var(--txt-3)">正在拉取 ' + esc(name) + ' 的战绩…</div>';
+    fetch('/api/wows?action=stats&id=' + encodeURIComponent(id)).then(function(r){ return r.json(); }).then(function(d){
+      if (!d || !d.ok) { out.innerHTML = '<div class="panel-card" style="color:#fca5a5">' + esc((d&&d.message)||'查询失败') + '</div>'; return; }
+      searchStatsData = d;
+      searchStatsMode = d.overall.pvp ? 'pvp' : (d.overall.pve ? 'pve' : 'rank');
+      renderPlayerStats(out, searchStatsData, searchStatsMode, searchStatsSort, 'sr');
+    }).catch(function(){ out.innerHTML = '<div class="panel-card" style="color:#fca5a5">网络异常</div>'; });
+  }
+
+  // ===== View: 舰艇查询 & 双船对比 =====
+  function renderShipBrowser(){
+    var q = ($('shipQ').value || '').trim().toLowerCase();
+    var nat = $('shipNation').value;
+    var tp = $('shipType').value;
+    var tier = $('shipTier').value;
+    var list = shipsArr.filter(function(s){
+      if (nat && s.nation !== nat) return false;
+      if (tp && s.type !== tp) return false;
+      if (tier && String(s.tier) !== tier) return false;
+      if (!q) return true;
+      return ((s.name||'') + ' ' + (s.cnName||'') + ' ' + (s.code||'')).toLowerCase().indexOf(q) !== -1;
+    }).sort(function(a,b){ return b.tier - a.tier || (b.hp||0) - (a.hp||0); });
+
+    // Comparison Box
+    var cmpBox = $('shipCompareBox');
+    if (cmpIds.length > 0) {
+      var cards = cmpIds.map(function(id){
+        var s = shipById.get(id);
+        if (!s) return '';
+        var a = s.arty || {};
+        return '<div class="panel-card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center"><b>T' + s.tier + ' ' + esc(s.name) + '</b><span class="badge mode">' + esc(NATION_CN[s.nation]||s.nation) + ' · ' + esc(TYPE_CN[s.type]||s.type) + '</span></div>' +
+          '<div class="hs-sil self" style="margin:10px 0">' + sideSilhouetteSvg(s.type) + '</div>' +
+          '<div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">' +
+          '<div class="kpi"><span>血量</span><b>' + fmtNum(s.hp) + '</b></div>' +
+          '<div class="kpi"><span>航速</span><b>' + (s.spd||'—') + ' kt</b></div>' +
+          '<div class="kpi"><span>隐蔽(海)</span><b>' + (s.detSea||'—') + ' km</b></div>' +
+          '<div class="kpi"><span>主炮口径</span><b>' + (a.cal||'—') + ' mm</b></div>' +
+          '<div class="kpi"><span>主炮射程</span><b>' + (a.rng||'—') + ' km</b></div>' +
+          '<div class="kpi"><span>装填时间</span><b>' + (a.rld||'—') + ' s</b></div>' +
+          '</div></div>';
+      }).join('');
+      cmpBox.innerHTML = '<div class="cmp-grid">' + cards + '</div>';
+    } else cmpBox.innerHTML = '';
+
+    $('shipGrid').innerHTML = list.slice(0, 72).map(function(s){
+      var picked = cmpIds.indexOf(Number(s.id)>>>0) !== -1;
+      var alias = s.cnName ? '<span class="alias">(' + esc(s.cnName) + ')</span>' : '';
+      return '<button type="button" class="ship-card' + (picked ? ' picked' : '') + '" data-cmp="' + s.id + '" style="text-align:left">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b style="font-size:13.5px">T' + s.tier + ' ' + esc(s.name) + '</b><span class="badge cn">' + esc(TYPE_CN[s.type]||s.type) + '</span></div>' +
+        '<div style="font-size:11px;color:var(--txt-3)">' + esc(NATION_CN[s.nation]||s.nation) + ' · ' + esc(s.code||'') + alias + '</div>' +
+        '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--txt-2);margin-top:4px">' +
+          '<span>HP ' + fmtNum(s.hp) + '</span><span>' + (s.arty&&s.arty.rng?('射程 '+s.arty.rng+'km'):'—') + '</span><span>' + (s.spd||'-') + 'kt</span>' +
+        '</div></button>';
+    }).join('');
+  }
+  ['shipQ','shipNation','shipType','shipTier'].forEach(function(id){ $(id).addEventListener('input', renderShipBrowser); $(id).addEventListener('change', renderShipBrowser); });
+  $('shipGrid').addEventListener('click', function(e){
+    var c = e.target.closest('[data-cmp]'); if (!c) return;
+    var id = Number(c.getAttribute('data-cmp')) >>> 0;
+    var idx = cmpIds.indexOf(id);
+    if (idx !== -1) cmpIds.splice(idx, 1);
+    else { if (cmpIds.length >= 2) cmpIds.shift(); cmpIds.push(id); }
+    renderShipBrowser();
+  });
+  $('clearCmpBtn').addEventListener('click', function(){ cmpIds = []; renderShipBrowser(); });
+
+  // ===== View: 战术分析 (AI 战报) =====
+  function renderAnalysis(){
+    var host = $('analysisContent');
+    if (!active) { host.innerHTML = '<div class="panel-card" style="text-align:center;padding:40px"><h2>暂无激活录像</h2><p class="panel-sub" style="margin:8px 0 16px">请先导入 .wowsreplay 或加载演示对局</p><button type="button" class="btn primary" id="anDemoBtn">▶ 加载演示对局</button></div>'; $('anDemoBtn').addEventListener('click', loadDemoReplay); return; }
+    var d = active.data, a = d.analysis || { insights: [], phases: [], series: [] };
+    var me = d.entities.find(function(e){ return e.isPlayer; });
+    var meta = me ? resolveShipMeta(me.shipId) : null;
+    host.innerHTML =
+      '<div class="panel-card">' +
+        '<div class="panel-head"><div><h2>AI 战术战报 · ' + esc(d.mapNameZh) + '</h2><div class="panel-sub">' + esc(d.battleTypeZh) + ' · ' + esc(d.dateTime||'') + ' · ' + esc(meta?('T'+meta.tier+' '+meta.name):resolveVehicleName(d.meta)) + '</div></div>' +
+        '<span class="badge ' + (a.outcome==='胜利'?'win':(a.outcome==='战败'?'loss':'mode')) + '" style="font-size:12px;padding:4px 10px">' + esc(a.outcome) + '</span></div>' +
+        '<p style="font-size:13.5px;color:var(--txt-1);padding:10px 12px;background:rgba(14,165,233,.1);border:1px solid rgba(56,189,248,.25);border-radius:8px;margin-bottom:14px">' + esc(a.summary||'') + '</p>' +
+        '<div class="kpi-grid">' +
+          '<div class="kpi"><span>伤害 / 队内排名</span><b class="cyan">' + (me&&me.damage!==null?fmtNum(me.damage):'—') + '</b></div>' +
+          '<div class="kpi"><span>击沉 / 命中</span><b class="gold">' + (me&&me.kills!==null?me.kills:'—') + ' / ' + (me&&me.hits!==null?me.hits:'—') + '</b></div>' +
+          '<div class="kpi"><span>潜在承伤</span><b class="purple">' + (me&&me.potentialDamage!==null?fmtWan(me.potentialDamage):'—') + '</b></div>' +
+          '<div class="kpi"><span>协助点亮</span><b class="green">' + (me&&me.spottingDamage!==null?fmtNum(me.spottingDamage):'—') + '</b></div>' +
+          '<div class="kpi"><span>平均交战距离</span><b>' + (a.avgEngKm!==null?(a.avgEngKm+' km'):'—') + '</b></div>' +
+          '<div class="kpi"><span>最近接战距离</span><b>' + (a.minEngKm!==null?(a.minEngKm+' km'):'—') + '</b></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="panel-card"><h3 style="font-size:14.5px;margin-bottom:10px">智能复盘建议</h3><div class="insight-list">' +
+        (a.insights||[]).map(function(t){ return '<div class="insight-item">' + esc(t) + '</div>'; }).join('') +
+      '</div></div>' +
+      '<div class="panel-card"><h3 style="font-size:14.5px;margin-bottom:10px">对局节奏与交战距离曲线</h3><div class="chart-box"><canvas id="anChart"></canvas></div>' +
+        '<div class="phase-grid" style="margin-top:12px">' + (a.phases||[]).map(function(ph){ return '<div class="phase-card"><b style="font-size:12.5px;color:var(--cyan)">' + esc(ph.name) + '</b><div style="font-size:18px;font-weight:900;margin:4px 0">' + ph.shots + ' <span style="font-size:11px;color:var(--txt-3)">事件</span></div><div style="font-size:11.5px;color:var(--txt-3)">' + esc(ph.note) + '</div></div>'; }).join('') + '</div></div>';
+
+    // Draw engagement curve chart
+    requestAnimationFrame(function(){
+      var cv = $('anChart'); if (!cv || !a.series || !a.series.length) return;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var w = cv.clientWidth || 600, h = cv.clientHeight || 220;
+      cv.width = w * dpr; cv.height = h * dpr;
+      var ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var padL = 42, padR = 16, padT = 18, padB = 26;
+      var pw = w - padL - padR, ph = h - padT - padB;
+      var maxD = Math.max(200, ...a.series.map(function(p){ return p.nearest || 0; }));
+      var maxT = Math.max(10, d.duration);
+      ctx.strokeStyle = 'rgba(148,163,184,.14)'; ctx.lineWidth = 1;
+      for (var i = 0; i <= 4; i++) {
+        var y = padT + ph * i / 4;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+        ctx.fillStyle = '#64748b'; ctx.font = '10px system-ui'; ctx.textAlign = 'right';
+        ctx.fillText(((maxD * (1 - i / 4)) * 0.03).toFixed(0) + 'km', padL - 6, y + 3);
       }
-      draw();
+      ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2; ctx.beginPath();
+      var started = false;
+      a.series.forEach(function(pt){
+        if (pt.nearest === null) return;
+        var x = padL + (pt.t / maxT) * pw;
+        var y = padT + (1 - pt.nearest / maxD) * ph;
+        if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.fillStyle = '#94a3b8'; ctx.font = '10px system-ui'; ctx.textAlign = 'center';
+      [0, 0.25, 0.5, 0.75, 1].forEach(function(f){ ctx.fillText(fmtClock(maxT * f), padL + pw * f, h - 8); });
     });
-    $('tacCanvas').addEventListener('pointerup', function(e){
-      if (drag && !drag.moved && active && !drag.orbit) {
-        var rect = e.target.getBoundingClientRect();
-        var mx = e.clientX - rect.left, my = e.clientY - rect.top;
-        var hit = null, best = 999;
-        hitBoxes.forEach(function(hb){ var dd = Math.hypot(mx - hb.x, my - hb.y); if (dd <= hb.r && dd < best) { best = dd; hit = hb; } });
-        if (hit) { selectedEid = hit.eid; updateHud(); draw(); }
-      }
-      drag = null;
-    });
-    $('tacCanvas').addEventListener('wheel', function(e){
+  }
+
+  // ===== View: 战后统计 =====
+  function renderScoreboard(){
+    var host = $('scoreboardContent');
+    if (!active) { host.innerHTML = '<div class="panel-card" style="text-align:center;padding:40px"><h2>暂无激活录像</h2><p class="panel-sub" style="margin:8px 0 16px">请先导入 .wowsreplay 或加载演示对局</p><button type="button" class="btn primary" id="sbDemoBtn2">▶ 加载演示对局</button></div>'; $('sbDemoBtn2').addEventListener('click', loadDemoReplay); return; }
+    var d = active.data, br = d.battleResults;
+    if (!br || !br.players || !br.players.length) {
+      host.innerHTML = '<div class="panel-card"><h2>基础舰船阵容 · ' + esc(d.mapNameZh) + '</h2><p class="panel-sub" style="margin:6px 0 12px">该录像未包含完整的 0x22 战后结算包（可能提前退出），以下展示走位追踪结果。</p>' +
+        '<div class="tbl-wrap"><table class="wt"><thead><tr><th>玩家</th><th>阵营</th><th>舰船（反和谐）</th><th>航程</th><th>记录点数</th></tr></thead><tbody>' +
+        d.entities.map(function(e){ var m = resolveShipMeta(e.shipId); return '<tr class="'+(e.isPlayer?'is-me':'')+'"><td><b>'+esc(e.name)+'</b></td><td>'+(e.isPlayer?'我方(自身)':(e.relation===1?'友军':'敌军'))+'</td><td>'+esc(m?('T'+m.tier+' '+m.name):'-')+'</td><td>'+e.dist.toFixed(0)+'</td><td>'+e.samples.length+'</td></tr>'; }).join('') +
+        '</tbody></table></div></div>';
+      return;
+    }
+    var myTeam = br.playerTeamId >= 0 ? br.playerTeamId : 0;
+    function teamTable(tid, title){
+      var rows = br.players.filter(function(p){ return p.teamId === tid; });
+      return '<div class="panel-card"><div class="panel-head"><h3 style="font-size:15px">' + title + (br.winnerTeamId===tid?' <span class="badge win">胜方</span>':' <span class="badge loss">败方</span>') + '</h3><span class="panel-sub">' + rows.length + ' 舰</span></div>' +
+        '<div class="tbl-wrap"><table class="wt"><thead><tr><th>玩家</th><th>舰船（反和谐）</th><th>伤害</th><th>击沉</th><th>主炮命中</th><th>潜在承伤</th><th>协助点亮</th><th>裸经验</th><th>状态</th></tr></thead><tbody>' +
+        rows.map(function(p){
+          var m = resolveShipMeta(p.shipId);
+          var clan = p.clanTag ? '<span style="color:var(--cyan);font-size:11px">[' + esc(p.clanTag) + ']</span> ' : '';
+          return '<tr class="' + (p.isPlayer ? 'is-me' : '') + '">' +
+            '<td>' + clan + '<b>' + esc(p.name) + '</b></td>' +
+            '<td><span style="display:inline-flex;align-items:center;gap:5px">' + classIconSvg(m?m.type:'Battleship','t-ico '+(tid===myTeam?'ally':'enemy')) + esc(m?('T'+m.tier+' '+m.name):('#'+p.shipId)) + '</span></td>' +
+            '<td style="color:var(--cyan);font-weight:800">' + fmtNum(p.damage) + '</td>' +
+            '<td style="color:var(--gold);font-weight:700">' + p.kills + '</td>' +
+            '<td>' + p.mainHits + (p.mainShots?'/'+p.mainShots:'') + '</td>' +
+            '<td>' + fmtWan(p.potentialDamage) + '</td>' +
+            '<td>' + fmtNum(p.spottingDamage) + '</td>' +
+            '<td style="font-weight:800">' + p.baseXP + '</td>' +
+            '<td>' + (p.survived?'<span class="badge win">存活</span>':'<span class="badge loss">沉没</span>') + '</td></tr>';
+        }).join('') + '</tbody></table></div></div>';
+    }
+    host.innerHTML = '<div class="panel-card"><div class="panel-head"><div><h2>战后统计 · ' + esc(d.mapNameZh) + '</h2><div class="panel-sub">' + esc(d.battleTypeZh) + ' · ' + esc(d.dateTime||'') + ' · 时长 ' + fmtClock(d.duration) + '</div></div>' +
+      (br.credits?'<div class="panel-sub">银币 <b style="color:var(--gold)">' + fmtNum(br.credits) + '</b> · 经验 <b style="color:var(--cyan)">' + fmtNum(br.xpEarned) + '</b></div>':'') +
+      '</div></div>' + teamTable(myTeam, '我方舰队') + teamTable(myTeam === 0 ? 1 : 0, '敌方舰队');
+  }
+
+  // ===== Playback Loop & Controls =====
+  function stepLoop(ts){
+    if (!playing || !active) return;
+    if (!lastTs) lastTs = ts;
+    var dt = Math.min(0.1, (ts - lastTs) / 1000); lastTs = ts;
+    curT += dt * speed;
+    if (curT >= active.data.duration) { curT = active.data.duration; playing = false; $('playBtn').textContent = '▶'; }
+    $('timeSlider').value = String(curT);
+    updateHud(); draw();
+    if (playing) rafId = requestAnimationFrame(stepLoop);
+  }
+
+  $('playBtn').addEventListener('click', function(){
+    if (!active) return;
+    playing = !playing; $('playBtn').textContent = playing ? '⏸' : '▶';
+    if (playing) { if (curT >= active.data.duration) curT = 0; lastTs = 0; rafId = requestAnimationFrame(stepLoop); }
+    else if (rafId) cancelAnimationFrame(rafId);
+  });
+  $('timeSlider').addEventListener('input', function(e){ curT = Number(e.target.value) || 0; updateHud(); draw(); });
+  $('speedSel').addEventListener('change', function(e){ speed = Number(e.target.value) || 2; });
+  $('tog3d').addEventListener('click', function(){
+    opt3D = !opt3D; $('tog3d').classList.toggle('on', opt3D); $('tog3d').textContent = opt3D ? '3D' : '2D';
+    setPresetBtn(opt3D ? 'presetIsoBtn' : 'presetTopBtn');
+    draw();
+  });
+  $('togFollow').addEventListener('click', function(){
+    optFollow = !optFollow; $('togFollow').classList.toggle('on', optFollow);
+    if (optFollow && active) { var se = active.data.entities.find(function(e){return e.eid===selectedEid;}); focusCameraOnShip(se, active.data.bounds, false); draw(); }
+  });
+  $('camResetBtn').addEventListener('click', function(){ if (!active) return; var se = active.data.entities.find(function(e){return e.eid===selectedEid;}); focusCameraOnShip(se, active.data.bounds, true); draw(); });
+  $('presetIsoBtn').addEventListener('click', function(){ opt3D = true; cam.pitch = 0.62; $('tog3d').classList.add('on'); $('tog3d').textContent = '3D'; setPresetBtn('presetIsoBtn'); draw(); });
+  $('presetLowBtn').addEventListener('click', function(){ opt3D = true; cam.pitch = 0.34; $('tog3d').classList.add('on'); $('tog3d').textContent = '3D'; setPresetBtn('presetLowBtn'); draw(); });
+  $('presetTopBtn').addEventListener('click', function(){ opt3D = false; $('tog3d').classList.remove('on'); $('tog3d').textContent = '2D'; setPresetBtn('presetTopBtn'); draw(); });
+  $('toggleListBtn').addEventListener('click', function(){ $('replayListCol').classList.toggle('collapsed'); setTimeout(draw, 200); });
+  $('layerBtn').addEventListener('click', function(){ $('layerPop').classList.toggle('open'); });
+  $('layerPop').addEventListener('click', function(e){
+    var b = e.target.closest('[data-layer]'); if (!b) return;
+    var k = b.getAttribute('data-layer'); layers[k] = !layers[k]; b.classList.toggle('on', layers[k]); draw();
+  });
+  $('teamStrip').addEventListener('click', function(e){
+    var s = e.target.closest('[data-pickeid]'); if (!s) return;
+    selectedEid = Number(s.getAttribute('data-pickeid'));
+    updateHud(); draw();
+  });
+
+  // Sidebar actions
+  $('sbFilterBtn').addEventListener('click', function(){ $('sbFilterBox').classList.toggle('open'); $('sbFilterBtn').classList.toggle('on'); });
+  $('sbSearch').addEventListener('input', renderSidebar);
+  $('sbModeFilter').addEventListener('change', renderSidebar);
+  $('sbAddBtn').addEventListener('click', function(){ $('fileInput').click(); });
+  $('sbFolderBtn').addEventListener('click', function(){ $('dirInput').click(); });
+  $('sbDemoBtn').addEventListener('click', loadDemoReplay);
+  $('emptyAddBtn').addEventListener('click', function(){ $('fileInput').click(); });
+  $('emptyDemoBtn').addEventListener('click', loadDemoReplay);
+  $('stageImportBtn').addEventListener('click', function(){ $('fileInput').click(); });
+  $('stageFolderBtn').addEventListener('click', function(){ $('dirInput').click(); });
+  $('stageDemoBtn').addEventListener('click', loadDemoReplay);
+  $('fileInput').addEventListener('change', function(e){ importFiles(e.target.files); e.target.value = ''; });
+  $('dirInput').addEventListener('change', function(e){ importFiles(e.target.files); e.target.value = ''; });
+  $('sbList').addEventListener('click', function(e){
+    var item = e.target.closest('.rp-item[data-rpid]'); if (!item) return;
+    var rp = replays.find(function(r){ return r.id === item.getAttribute('data-rpid'); });
+    if (rp) { selectReplay(rp); switchView('replay'); }
+  });
+
+  // Drag & drop anywhere on stage
+  ['dragenter','dragover'].forEach(function(ev){
+    $('mainStage').addEventListener(ev, function(e){ e.preventDefault(); $('dropVeil').classList.add('show'); });
+  });
+  ['dragleave','drop'].forEach(function(ev){
+    $('mainStage').addEventListener(ev, function(e){
       e.preventDefault();
-      cam.dist = Math.max(180, Math.min(3600, cam.dist * (e.deltaY < 0 ? 0.88 : 1.13)));
-      draw();
-    }, { passive: false });
+      if (ev === 'drop') { $('dropVeil').classList.remove('show'); if (e.dataTransfer && e.dataTransfer.files) importFiles(e.dataTransfer.files); }
+      else if (e.target === $('mainStage') || e.target === $('dropVeil')) $('dropVeil').classList.remove('show');
+    });
+  });
 
-    window.PYXCN_REPLAY_CAM_TEST = { buildCamera: buildCamera, drawSeg3D: drawSeg3D, setCam: function(c){ cam = Object.assign(cam, c); }, set3D: function(v){ opt3D = v; } };
+  // Left-drag pan, Right-drag (or Shift+drag) orbit yaw/pitch, Wheel zoom, Click select ship
+  var drag = null;
+  $('tacCanvas').addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  $('tacCanvas').addEventListener('pointerdown', function(e){
+    drag = { orbit: e.button === 2 || e.shiftKey, x: e.clientX, y: e.clientY, tx: cam.targetX, tz: cam.targetZ, yaw: cam.yaw, pitch: cam.pitch, moved: false };
+    e.target.setPointerCapture(e.pointerId);
+  });
+  $('tacCanvas').addEventListener('pointermove', function(e){
+    if (!drag || !active) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.hypot(dx, dy) > 4) drag.moved = true;
+    if (drag.orbit) {
+      cam.yaw = drag.yaw + dx * 0.007;
+      cam.pitch = Math.max(0.22, Math.min(1.45, drag.pitch + dy * 0.006));
+    } else {
+      var c = buildCamera($('tacCanvas').clientWidth || 800, $('tacCanvas').clientHeight || 600);
+      var panScale = cam.dist * 0.0014;
+      cam.targetX = drag.tx - dx * panScale * c.rightX + dy * panScale * c.fwdX;
+      cam.targetZ = drag.tz - dx * panScale * c.rightZ + dy * panScale * c.fwdZ;
+      optFollow = false; $('togFollow').classList.remove('on');
+    }
+    draw();
+  });
+  $('tacCanvas').addEventListener('pointerup', function(e){
+    if (drag && !drag.moved && active && !drag.orbit) {
+      var rect = e.target.getBoundingClientRect();
+      var mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      var hit = null, best = 999;
+      hitBoxes.forEach(function(hb){ var dd = Math.hypot(mx - hb.x, my - hb.y); if (dd <= hb.r && dd < best) { best = dd; hit = hb; } });
+      if (hit) { selectedEid = hit.eid; updateHud(); draw(); }
+    }
+    drag = null;
+  });
+  $('tacCanvas').addEventListener('wheel', function(e){
+    e.preventDefault();
+    cam.dist = Math.max(180, Math.min(3600, cam.dist * (e.deltaY < 0 ? 0.88 : 1.13)));
+    draw();
+  }, { passive: false });
 
-    window.addEventListener('resize', draw);
-    if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('/sw.js').catch(function(){}); }); }
-  })();
-  </script>
-  <script src="/cmdk.js?v=20261227h" defer></script>
+  // Click/drag minimap to pan camera
+  var miniDrag = false;
+  function panFromMinimap(e){
+    if (!active) return;
+    var r = $('miniCanvas').getBoundingClientRect();
+    var u = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    var v = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+    var b = active.data.bounds;
+    cam.targetX = b.minX + u * (b.maxX - b.minX);
+    cam.targetZ = b.maxZ - v * (b.maxZ - b.minZ);
+    optFollow = false; $('togFollow').classList.remove('on');
+    draw();
+  }
+  $('hudMini').addEventListener('pointerdown', function(e){ miniDrag = true; panFromMinimap(e); e.stopPropagation(); });
+  window.addEventListener('pointermove', function(e){ if (miniDrag) panFromMinimap(e); });
+  window.addEventListener('pointerup', function(){ miniDrag = false; });
+
+  // Keyboard shortcuts
+  window.addEventListener('keydown', function(e){
+    if (e.code === 'Space' && currentView === 'replay' && active && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')) {
+      e.preventDefault(); $('playBtn').click();
+    }
+  });
+
+  // Expose camera test harness
+  window.PYXCN_REPLAY_CAM_TEST = { buildCamera: buildCamera, drawSeg3D: drawSeg3D, setCam: function(c){ cam = Object.assign(cam, c); }, set3D: function(v){ opt3D = v; } };
+
+  window.addEventListener('resize', draw);
+  if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('/sw.js').catch(function(){}); }); }
+})();
+</script>
+<script src="/cmdk.js?v=20261227h" defer></script>
 </body>
 </html>
