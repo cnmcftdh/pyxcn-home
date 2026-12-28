@@ -421,6 +421,71 @@
       .cmp-grid{grid-template-columns:1fr}
       .search-bar input,.search-bar select,.sb-input{font-size:16px}
     }
+    /* Potato-Radar Parity Views: Roster, Deep Analysis & Career */
+    .pr-val{font-weight:900;font-variant-numeric:tabular-nums}
+    .r-tag{display:inline-flex;align-items:center;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:800;white-space:nowrap;border:1px solid transparent}
+    .r-tag.uni{background:rgba(192,132,252,.18);color:#d8b4fe;border-color:rgba(192,132,252,.35)}
+    .r-tag.good{background:rgba(56,189,248,.16);color:#7dd3fc;border-color:rgba(56,189,248,.3)}
+    .r-tag.core{background:rgba(250,204,21,.16);color:#fde047;border-color:rgba(250,204,21,.3)}
+    .r-tag.new{background:rgba(148,163,184,.16);color:#cbd5e1;border-color:rgba(148,163,184,.28)}
+    .r-tag.bad{background:rgba(239,68,68,.18);color:#fca5a5;border-color:rgba(239,68,68,.35)}
+    .r-tag.hid{background:rgba(100,116,139,.18);color:#94a3b8;border-color:rgba(100,116,139,.3)}
+    .roster-bar{display:flex;align-items:center;gap:12px;margin:10px 0 4px}
+    .roster-bar-side{font-size:13px;font-weight:900;font-variant-numeric:tabular-nums;min-width:96px}
+    .roster-bar-track{flex:1;height:10px;border-radius:999px;overflow:hidden;background:rgba(239,68,68,.42);display:flex}
+    .roster-bar-fill{height:100%;background:linear-gradient(90deg,#16a34a,#4ade80);transition:width .25s}
+    .roster-split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .roster-col{display:flex;flex-direction:column;gap:5px;min-width:0}
+    .roster-col-head{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:800;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.28);color:#86efac}
+    .roster-col-head.enemy{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.28);color:#fca5a5}
+    .roster-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:8px;background:var(--bg-2);border:1px solid var(--line);cursor:pointer;transition:.14s;text-align:left;width:100%}
+    .roster-row:hover{border-color:var(--line-hi);background:var(--bg-3)}
+    .roster-row.is-me{border-color:rgba(250,204,21,.55);background:rgba(250,204,21,.07)}
+    .roster-row.is-sunk{opacity:.66}
+    .rr-main{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+    .rr-top{display:flex;align-items:center;gap:6px;min-width:0;font-size:12.5px;font-weight:800;color:var(--txt-1)}
+    .rr-ship{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .rr-sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--txt-3);min-width:0}
+    .rr-name{color:var(--txt-2);font-weight:600;max-width:165px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .rr-stats{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:0 0 auto;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .rr-stats b{font-size:12.5px}
+    .verdict-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:11px 14px;border-radius:10px;background:rgba(14,165,233,.11);border:1px solid rgba(56,189,248,.3);margin-bottom:14px}
+    .verdict-tag{font-size:14px;font-weight:900;padding:3px 10px;border-radius:7px;background:rgba(34,211,238,.2);color:#67e8f9;white-space:nowrap}
+    .verdict-tag.cb{background:rgba(34,197,94,.22);color:#4ade80}
+    .verdict-tag.th{background:rgba(239,68,68,.22);color:#f87171}
+    .verdict-tag.car{background:rgba(250,204,21,.22);color:#fde047}
+    .tp-list{display:flex;flex-direction:column;gap:7px}
+    .tp-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:9px;background:var(--bg-2);border:1px solid var(--line);cursor:pointer;transition:.14s;width:100%;text-align:left}
+    .tp-item:hover{border-color:var(--cyan);background:rgba(14,165,233,.1)}
+    .tp-time{font-size:11.5px;font-weight:900;font-variant-numeric:tabular-nums;padding:2px 7px;border-radius:5px;background:rgba(14,165,233,.16);color:#67e8f9;flex:0 0 auto}
+    .tp-body{flex:1;min-width:0;font-size:12.5px;color:var(--txt-1)}
+    .tp-delta{font-size:12px;font-weight:900;font-variant-numeric:tabular-nums;flex:0 0 auto}
+    .tp-delta.pos{color:#4ade80}.tp-delta.neg{color:#f87171}
+    .hl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:10px}
+    .hl-card{padding:11px 13px;border-radius:10px;background:var(--bg-2);border:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+    .hl-lbl{font-size:11px;font-weight:700;color:var(--txt-3)}
+    .hl-val{font-size:17px;font-weight:900;color:var(--txt-1);font-variant-numeric:tabular-nums}
+    .hl-who{font-size:11.5px;color:var(--txt-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .ext-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .ext-list{display:flex;flex-direction:column;gap:6px}
+    .ext-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:8px;background:var(--bg-2);border:1px solid var(--line);font-size:12px}
+    .day-list{display:flex;flex-direction:column;gap:10px}
+    .day-card{padding:12px 14px;border-radius:10px;background:var(--bg-2);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+    .day-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .day-meta{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--txt-2);font-variant-numeric:tabular-nums}
+    .day-blocks{display:flex;flex-wrap:wrap;gap:5px}
+    .day-blk{min-width:34px;height:26px;padding:0 7px;border-radius:5px;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid transparent;transition:.12s}
+    .day-blk.w{background:rgba(34,197,94,.2);border-color:rgba(34,197,94,.42);color:#86efac}
+    .day-blk.l{background:rgba(239,68,68,.2);border-color:rgba(239,68,68,.42);color:#fca5a5}
+    .day-blk.u{background:rgba(148,163,184,.18);border-color:rgba(148,163,184,.35);color:#cbd5e1}
+    .day-blk:hover{transform:translateY(-1px);filter:brightness(1.12)}
+    body.theme-light .verdict-tag{color:#0369a1}
+    body.theme-light .roster-col-head{color:#15803d}
+    body.theme-light .roster-col-head.enemy{color:#b91c1c}
+    body.theme-light .day-blk.w{color:#15803d}
+    body.theme-light .day-blk.l{color:#b91c1c}
+    body.theme-light .tp-time{color:#0369a1}
+    @media (max-width:960px){.roster-split,.ext-grid{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -461,6 +526,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="14" rx="2"/><polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none"/></svg>
           <span>录像复盘</span>
         </button>
+        <button type="button" class="nav-item" data-view="roster">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>阵容水表</span>
+        </button>
         <button type="button" class="nav-item" data-view="analysis">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 3"/></svg>
           <span>战术分析</span>
@@ -468,6 +537,10 @@
         <button type="button" class="nav-item" data-view="scoreboard">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
           <span>战后统计</span>
+        </button>
+        <button type="button" class="nav-item" data-view="career">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+          <span>本地战绩</span>
         </button>
         <div class="nav-sep"></div>
         <a class="nav-item" href="/wows/stats/">
@@ -667,6 +740,11 @@
         </div>
       </section>
 
+      <!-- VIEW 1.5: 24人阵容水表对决 -->
+      <section class="view-panel" id="view-roster">
+        <div class="view-scroll"><div class="view-inner" id="rosterContent"></div></div>
+      </section>
+
       <!-- VIEW 2: 战术分析 (AI 战报) -->
       <section class="view-panel" id="view-analysis">
         <div class="view-scroll"><div class="view-inner" id="analysisContent"></div></div>
@@ -675,6 +753,11 @@
       <!-- VIEW 3: 战后统计 -->
       <section class="view-panel" id="view-scoreboard">
         <div class="view-scroll"><div class="view-inner" id="scoreboardContent"></div></div>
+      </section>
+
+      <!-- VIEW 4: 本地战绩 (Kokomi 按天风格) -->
+      <section class="view-panel" id="view-career">
+        <div class="view-scroll"><div class="view-inner" id="careerContent"></div></div>
       </section>
     </main>
   </div>
@@ -777,6 +860,72 @@
     shellsCatalog = d || null;
     if (active) draw();
   }).catch(function(){});
+
+  var expectedPrData = null; // { shipId: [avgDmg, avgFrags, winRatePct] }
+  var rosterFetchRunning = false;
+  var careerModeFilter = '';
+  var careerSortKey = 'battles';
+  var careerSortDir = -1;
+
+  fetch('../data/expected-pr.json?v=20261228d').then(function(r){ return r.json(); }).then(function(d){
+    expectedPrData = d || null;
+    if (currentView === 'roster') renderRoster();
+    if (currentView === 'analysis') renderAnalysis();
+    if (currentView === 'career') renderCareer();
+  }).catch(function(){});
+
+  // Official wows-numbers Personal Rating formula
+  function calcShipPR(shipId, dmg, frags, wrPct){
+    if (!expectedPrData || !shipId) return null;
+    var exp = expectedPrData[String(Number(shipId) >>> 0)];
+    if (!exp || !exp[0]) return null;
+    var rDmg = Math.max(0, Number(dmg || 0)) / exp[0];
+    var rFrags = exp[1] > 0 ? Math.max(0, Number(frags || 0)) / exp[1] : 0;
+    var rWins = exp[2] > 0 ? Math.max(0, Number(wrPct || 0)) / exp[2] : 0;
+    var nDmg = Math.max(0, (rDmg - 0.4) / 0.6);
+    var nFrags = Math.max(0, (rFrags - 0.1) / 0.9);
+    var nWins = Math.max(0, (rWins - 0.7) / 0.3);
+    return Math.round(700 * nDmg + 300 * nFrags + 150 * nWins);
+  }
+
+  function prTier(pr){
+    if (pr === null || pr === undefined || !Number.isFinite(pr)) return { label: '—', color: '#94a3b8' };
+    if (pr >= 2450) return { label: '超级大佬', color: '#a855f7' };
+    if (pr >= 2100) return { label: '大佬', color: '#c084fc' };
+    if (pr >= 1750) return { label: '优秀', color: '#06b6d4' };
+    if (pr >= 1550) return { label: '很好', color: '#22c55e' };
+    if (pr >= 1350) return { label: '良好', color: '#4ade80' };
+    if (pr >= 1100) return { label: '平均', color: '#facc15' };
+    if (pr >= 750) return { label: '低于平均', color: '#fb923c' };
+    return { label: '需改进', color: '#f87171' };
+  }
+
+  function parseReplayDateMs(str){
+    if (!str) return 0;
+    var m = String(str).match(/(\d{2})\.(\d{2})\.(\d{4})(?:\s+(\d{2}):(\d{2}):(\d{2}))?/);
+    if (!m) return 0;
+    return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0)).getTime();
+  }
+
+  function jumpToReplayTime(tSec, focusEid){
+    if (!active) return;
+    curT = Math.max(0, Math.min(active.data.duration, Number(tSec) || 0));
+    $('timeSlider').value = String(curT);
+    playing = false;
+    $('playBtn').textContent = '▶';
+    if (rafId) cancelAnimationFrame(rafId);
+    if (focusEid) {
+      var ent = active.data.entities.find(function(e){ return e.eid === focusEid; });
+      if (ent) {
+        selectedEid = ent.eid;
+        focusCameraOnShip(ent, active.data.bounds, false);
+        renderShipTooltip(ent.eid);
+      }
+    }
+    switchView('replay');
+    updateHud();
+    draw();
+  }
 
   function classifyShell(sh, ownerMeta){
     var code = (shellsCatalog && sh && sh.ammoId) ? shellsCatalog[String(sh.ammoId)] : '';
@@ -1356,10 +1505,14 @@
     $('replayListCol').classList.remove('mob-open');
     if (view === 'replay') {
       requestAnimationFrame(function(){ draw(); if (active) drawMinimap(active.data); });
+    } else if (view === 'roster') {
+      renderRoster();
     } else if (view === 'analysis') {
       renderAnalysis();
     } else if (view === 'scoreboard') {
       renderScoreboard();
+    } else if (view === 'career') {
+      renderCareer();
     }
   }
   $('navList').addEventListener('click', function(e){
@@ -2942,20 +3095,371 @@
     });
   }
 
-  // ===== View: 战术分析 (AI 战报) =====
+  // ===== View: 24人阵容水表对决 (potato-radar parity) =====
+  var CLASS_ORDER = { AirCarrier: 0, Battleship: 1, Cruiser: 2, Destroyer: 3, Submarine: 4, Auxiliary: 5 };
+
+  function fetchRosterStatsQueue(names, force){
+    if (rosterFetchRunning || (active && active.isDemo)) return;
+    var queue = [];
+    for (var i = 0; i < names.length; i++) {
+      var nm = names[i];
+      if (!nm || isLikelyBotName(nm)) continue;
+      if (!force && playerStatsCache.has(nm)) continue;
+      queue.push(nm);
+    }
+    if (!queue.length) return;
+    rosterFetchRunning = true;
+    var idx = 0, done = 0;
+    function pump(){
+      while (idx < queue.length && (idx - done) < 4) {
+        (function(nm){
+          playerStatsCache.set(nm, { state: 'loading' });
+          fetch('/api/wows?action=search&q=' + encodeURIComponent(nm))
+            .then(function(r){ return r.json(); })
+            .then(function(res){
+              if (!res || !res.ok || !Array.isArray(res.players) || !res.players.length) {
+                playerStatsCache.set(nm, { state: 'empty' }); return null;
+              }
+              var lower = nm.toLowerCase();
+              var hit = res.players.find(function(p){ return String(p.name || '').toLowerCase() === lower; }) || res.players[0];
+              if (hit.hidden) { playerStatsCache.set(nm, { state: 'hidden' }); return null; }
+              return fetch('/api/wows?action=stats&id=' + encodeURIComponent(hit.id)).then(function(r2){ return r2.json(); });
+            })
+            .then(function(st){
+              if (st) {
+                if (!st.ok || st.hidden) playerStatsCache.set(nm, { state: st.hidden ? 'hidden' : 'empty' });
+                else {
+                  var ov = (st.overall && (st.overall.pvp || st.overall.rank || st.overall.pve)) || null;
+                  playerStatsCache.set(nm, { state: 'ok', overall: ov });
+                }
+              }
+            })
+            .catch(function(){ playerStatsCache.set(nm, { state: 'empty' }); })
+            .finally(function(){
+              done++;
+              if (currentView === 'roster') renderRoster(true);
+              if (done >= queue.length) rosterFetchRunning = false;
+              else pump();
+            });
+        })(queue[idx++]);
+      }
+    }
+    pump();
+  }
+
+  function renderRoster(skipAutoFetch){
+    var host = $('rosterContent');
+    if (!host) return;
+    if (!active) {
+      host.innerHTML = '<div class="panel-card" style="text-align:center;padding:40px"><h2>暂无激活录像</h2><p class="panel-sub" style="margin:8px 0 16px">请先导入 .wowsreplay 或加载演示对局</p><button type="button" class="btn primary" id="rsDemoBtn">▶ 加载演示对局</button></div>';
+      $('rsDemoBtn').addEventListener('click', loadDemoReplay);
+      return;
+    }
+    var d = active.data;
+    var outcome = d.analysis && d.analysis.outcome;
+    function sortSide(list){
+      return list.slice().sort(function(a, b){
+        var ca = CLASS_ORDER[entityClassType(a)] ?? 9, cb = CLASS_ORDER[entityClassType(b)] ?? 9;
+        if (ca !== cb) return ca - cb;
+        var ma = resolveShipMeta(a.shipId), mb = resolveShipMeta(b.shipId);
+        return ((mb && mb.tier) || 0) - ((ma && ma.tier) || 0);
+      });
+    }
+    var allies = sortSide(d.entities.filter(function(e){ return e.relation !== 2; }));
+    var enemies = sortSide(d.entities.filter(function(e){ return e.relation === 2; }));
+    var allyTopDmg = Math.max(1, ...allies.map(function(e){ return e.damage || 0; }));
+    var enemyTopDmg = Math.max(1, ...enemies.map(function(e){ return e.damage || 0; }));
+
+    function sideSummary(list, isEnemy){
+      var wrSum = 0, wrN = 0, prSum = 0, prN = 0, hpSum = 0;
+      var clsCnt = {};
+      list.forEach(function(e){
+        var m = resolveShipMeta(e.shipId);
+        hpSum += (e.maxHP || (m && m.hp) || 0);
+        var ct = CLASS_CODE[entityClassType(e)] || 'AUX';
+        clsCnt[ct] = (clsCnt[ct] || 0) + 1;
+        var cached = playerStatsCache.get(e.name);
+        if (cached && cached.state === 'ok' && cached.overall && cached.overall.battles > 0) {
+          wrSum += Number(cached.overall.winRate || 0); wrN++;
+        }
+        var won = isEnemy ? (outcome === '战败') : (outcome === '胜利');
+        var pr = (e.damage !== null && e.shipId) ? calcShipPR(e.shipId, e.damage, e.kills || 0, won ? 100 : 0) : null;
+        if (pr !== null) { prSum += pr; prN++; }
+      });
+      return {
+        avgWr: wrN ? (wrSum / wrN) : null,
+        avgPr: prN ? Math.round(prSum / prN) : null,
+        wrN: wrN,
+        hpSum: hpSum,
+        clsStr: Object.keys(clsCnt).map(function(k){ return clsCnt[k] + k; }).join(' · '),
+      };
+    }
+    var aSum = sideSummary(allies, false), eSum = sideSummary(enemies, true);
+    var diffWr = (aSum.avgWr !== null && eSum.avgWr !== null) ? (aSum.avgWr - eSum.avgWr) : ((aSum.avgPr !== null && eSum.avgPr !== null) ? (aSum.avgPr - eSum.avgPr) / 140 : 0);
+    var barPct = Math.max(15, Math.min(85, 50 + diffWr * 4.5));
+    var mmLabel = diffWr >= 5 ? '天胡分房' : (diffWr >= 2 ? '分房优势' : (diffWr <= -5 ? '天崩分房' : (diffWr <= -2 ? '分房劣势' : '势均力敌')));
+    var mmCls = diffWr >= 2 ? 'win' : (diffWr <= -2 ? 'loss' : 'mode');
+
+    function rowHtml(ent, isEnemy, topDmg){
+      var m = resolveShipMeta(ent.shipId);
+      var stype = entityClassType(ent);
+      var variant = ent.isPlayer ? 'self' : (isEnemy ? 'enemy' : 'ally');
+      var shipName = m ? (tierRoman(m.tier) + ' ' + m.name) : (TYPE_CN[stype] || '未知');
+      var won = isEnemy ? (outcome === '战败') : (outcome === '胜利');
+      var bPr = (ent.damage !== null && ent.shipId) ? calcShipPR(ent.shipId, ent.damage, ent.kills || 0, won ? 100 : 0) : null;
+      var tierObj = prTier(bPr);
+      var cached = playerStatsCache.get(ent.name);
+      var tags = [];
+      if (ent.damage && ent.damage === topDmg && topDmg >= 40000) tags.push('<span class="r-tag core">核心</span>');
+      if (cached && cached.state === 'hidden') tags.push('<span class="r-tag hid">隐藏战绩</span>');
+      else if (cached && cached.state === 'ok' && cached.overall) {
+        var ov = cached.overall;
+        if (ov.battles > 0 && ov.battles < 100) tags.push('<span class="r-tag new">新手</span>');
+        if (ov.winRate >= 60) tags.push('<span class="r-tag uni">大佬</span>');
+        else if (ov.winRate >= 55) tags.push('<span class="r-tag good">高手</span>');
+      } else if (bPr !== null && bPr >= 2100) {
+        tags.push('<span class="r-tag uni">大佬</span>');
+      }
+      if (ent.deathT !== null && ent.deathT < 300 && (ent.baseXP || 0) < 500) tags.push('<span class="r-tag bad">早沉</span>');
+
+      var accTxt = '历史战绩加载中…';
+      if ((active && active.isDemo) || isLikelyBotName(ent.name)) accTxt = 'AI / 演示';
+      else if (!cached) accTxt = '待查水表';
+      else if (cached.state === 'hidden') accTxt = '已隐藏战绩';
+      else if (cached.state === 'empty') accTxt = '未查到公开战绩';
+      else if (cached.state === 'ok' && cached.overall && cached.overall.battles) {
+        var ov2 = cached.overall;
+        accTxt = fmtNum(ov2.battles) + '场 · ' + Number(ov2.winRate || 0).toFixed(1) + '% · ' + fmtWan(ov2.avgDmg || 0);
+      }
+
+      return '<button type="button" class="roster-row' + (ent.isPlayer ? ' is-me' : '') + (ent.survived === false ? ' is-sunk' : '') + '" data-jumpeid="' + ent.eid + '">' +
+        '<div class="rr-main">' +
+          '<div class="rr-top">' + classIconSvg(stype, 't-ico', variant) + '<span class="rr-ship">' + esc(shipName) + '</span>' + tags.join('') + '</div>' +
+          '<div class="rr-sub"><span class="rr-name">' + (ent.clanTag ? '[' + esc(ent.clanTag) + '] ' : '') + esc(ent.name) + '</span><span>' + esc(accTxt) + '</span></div>' +
+        '</div>' +
+        '<div class="rr-stats">' +
+          '<b class="pr-val" style="color:' + tierObj.color + '">' + (bPr !== null ? ('PR ' + fmtNum(bPr)) : '—') + '</b>' +
+          '<span style="color:var(--txt-2)">' + (ent.damage !== null ? fmtWan(ent.damage) : '—') + ' · ' + (ent.kills !== null ? ent.kills + '杀' : '—') + '</span>' +
+        '</div>' +
+      '</button>';
+    }
+
+    host.innerHTML =
+      '<div class="panel-card">' +
+        '<div class="panel-head">' +
+          '<div><h2>24 人中线水表对决 · ' + esc(d.mapNameZh) + '</h2>' +
+          '<div class="panel-sub">' + esc(d.battleTypeZh) + ' · ' + esc(d.dateTime || '') + ' · 基准：expected-pr.json（1,004 艘）· 点击任意玩家跳到 3D 复盘</div></div>' +
+          '<div style="display:flex;gap:8px;align-items:center">' +
+            '<span class="badge ' + mmCls + '" style="font-size:12px;padding:4px 10px">' + mmLabel + '</span>' +
+            '<button type="button" class="btn sm" id="rsRefreshBtn">' + (rosterFetchRunning ? '查询中…' : '↻ 刷新全员水表') + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="roster-bar">' +
+          '<div class="roster-bar-side" style="color:#4ade80">友军 ' + (aSum.avgWr !== null ? aSum.avgWr.toFixed(1) + '%' : (aSum.avgPr !== null ? 'PR ' + aSum.avgPr : '—')) + '</div>' +
+          '<div class="roster-bar-track"><div class="roster-bar-fill" style="width:' + barPct.toFixed(1) + '%"></div></div>' +
+          '<div class="roster-bar-side" style="color:#f87171;text-align:right">' + (eSum.avgWr !== null ? eSum.avgWr.toFixed(1) + '%' : (eSum.avgPr !== null ? 'PR ' + eSum.avgPr : '—')) + ' 敌军</div>' +
+        '</div>' +
+        '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--txt-3)">' +
+          '<span>' + esc(aSum.clsStr) + ' · 总血量 ' + fmtWan(aSum.hpSum) + (aSum.wrN ? ' · 已查 ' + aSum.wrN + '人' : '') + '</span>' +
+          '<span>' + (eSum.wrN ? '已查 ' + eSum.wrN + '人 · ' : '') + '总血量 ' + fmtWan(eSum.hpSum) + ' · ' + esc(eSum.clsStr) + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="roster-split">' +
+        '<div class="roster-col"><div class="roster-col-head"><span>友军阵容 (' + allies.length + ')</span><span>本场 PR / 伤害</span></div>' + allies.map(function(e){ return rowHtml(e, false, allyTopDmg); }).join('') + '</div>' +
+        '<div class="roster-col"><div class="roster-col-head enemy"><span>敌军阵容 (' + enemies.length + ')</span><span>本场 PR / 伤害</span></div>' + enemies.map(function(e){ return rowHtml(e, true, enemyTopDmg); }).join('') + '</div>' +
+      '</div>';
+
+    host.querySelectorAll('[data-jumpeid]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        jumpToReplayTime(Math.max(curT, 0), Number(btn.getAttribute('data-jumpeid')));
+      });
+    });
+    var refBtn = $('rsRefreshBtn');
+    if (refBtn) refBtn.addEventListener('click', function(){
+      fetchRosterStatsQueue(d.entities.map(function(e){ return e.name; }), true);
+      renderRoster(true);
+    });
+    if (!skipAutoFetch) fetchRosterStatsQueue(d.entities.map(function(e){ return e.name; }), false);
+  }
+
+  // ===== Win Probability & Turning Points Engine (transparent heuristic, potato-radar parity) =====
+  var CLASS_WT = { AirCarrier: 1.35, Destroyer: 1.25, Battleship: 1.15, Cruiser: 1.0, Submarine: 0.9, Auxiliary: 0.6 };
+
+  function computeWinProbTimeline(d){
+    var dur = Math.max(15, Math.round(d.duration || 600));
+    var step = Math.max(10, Math.round(dur / 48));
+    var pts = [];
+    for (var t = 0; t <= dur; t += step) {
+      var aW = 0, eW = 0, aHp = 0, eHp = 0, aCap = 0, eCap = 0;
+      for (var i = 0; i < d.entities.length; i++) {
+        var e = d.entities[i];
+        var m = resolveShipMeta(e.shipId);
+        var maxHp = e.maxHP || (m && m.hp) || 35000;
+        var w = CLASS_WT[entityClassType(e)] || 1;
+        if (isEntitySunkAt(e, t, dur)) continue;
+        var hp = Math.max(0, sampleHpAt(e, t, maxHp));
+        if (e.relation === 2) { eW += w; eHp += hp; }
+        else { aW += w; aHp += hp; }
+      }
+      var zs = d.zones || [];
+      for (var zi = 0; zi < zs.length; zi++) {
+        var ow = zoneOwnerAt(zs[zi], t);
+        if (ow === 1) aCap++;
+        else if (ow === 2) eCap++;
+      }
+      var sc = computeTeamScoresAt(d, t);
+      var shipDiff = (aW - eW) / Math.max(1, aW + eW) * 2.8;
+      var hpDiff = (aHp - eHp) / Math.max(1, aHp + eHp) * 1.4;
+      var capDiff = zs.length ? ((aCap - eCap) / zs.length * 1.25) : 0;
+      var scoreDiff = (sc.ally - sc.enemy) / 600 * 1.6;
+      var logit = shipDiff + hpDiff + capDiff + scoreDiff;
+      var prob = 100 / (1 + Math.exp(-logit));
+      prob = Math.max(5, Math.min(95, prob));
+      pts.push({ t: t, prob: Math.round(prob * 10) / 10 });
+    }
+    if (pts.length && pts[pts.length - 1].t < dur) pts.push({ t: dur, prob: pts[pts.length - 1].prob });
+    return pts;
+  }
+
+  function probAtFromTimeline(tl, t){
+    if (!tl || !tl.length) return 50;
+    for (var i = 0; i < tl.length; i++) {
+      if (tl[i].t >= t) return tl[i].prob;
+    }
+    return tl[tl.length - 1].prob;
+  }
+
+  function detectTurningPoints(d, tl){
+    var events = [];
+    // 1. Ship deaths (especially First Blood + major sinks)
+    var deaths = d.entities.filter(function(e){ return e.deathT !== null && e.deathT !== undefined; }).sort(function(a, b){ return a.deathT - b.deathT; });
+    deaths.forEach(function(e, idx){
+      var m = resolveShipMeta(e.shipId);
+      var sn = m ? (tierRoman(m.tier) + ' ' + m.name) : e.name;
+      var before = probAtFromTimeline(tl, Math.max(0, e.deathT - 12));
+      var after = probAtFromTimeline(tl, Math.min(d.duration, e.deathT + 12));
+      var delta = Math.round(after - before);
+      var isFB = idx === 0;
+      events.push({
+        t: e.deathT,
+        eid: e.eid,
+        kind: isFB ? 'fb' : 'sink',
+        text: (isFB ? '🩸 一血 · ' : '💥 击沉 · ') + (e.relation === 2 ? '敌方 ' : '友方 ') + sn + '（' + e.name + '）',
+        delta: delta,
+        prio: isFB ? 10 : Math.abs(delta),
+      });
+    });
+    // 2. Capture point flips
+    (d.zones || []).forEach(function(z){
+      var tr = z.ownerTrack || [];
+      for (var i = 1; i < tr.length; i++) {
+        if (tr[i][0] <= 5 || tr[i][1] === 0) continue;
+        var before = probAtFromTimeline(tl, Math.max(0, tr[i][0] - 12));
+        var after = probAtFromTimeline(tl, Math.min(d.duration, tr[i][0] + 12));
+        var delta = Math.round(after - before);
+        events.push({
+          t: tr[i][0],
+          eid: 0,
+          kind: 'cap',
+          text: '🚩 占点 · ' + (tr[i][1] === 1 ? '我方拿下 ' : '敌方夺走 ') + z.label + ' 点',
+          delta: delta,
+          prio: 6 + Math.abs(delta) * 0.5,
+        });
+      }
+    });
+    // 3. Massive burst hits (HP drop >= 25% maxHP within 3.5s)
+    var bestBurst = null;
+    d.entities.forEach(function(e){
+      var hs = e.hpSamples || [];
+      var maxHp = e.maxHP || 0;
+      if (!maxHp || hs.length < 2) return;
+      for (var i = 1; i < hs.length; i++) {
+        var j = i - 1;
+        while (j > 0 && hs[i][0] - hs[j - 1][0] <= 3.5) j--;
+        var drop = hs[j][1] - hs[i][1];
+        if (drop >= maxHp * 0.25) {
+          var pct = Math.round(drop / maxHp * 100);
+          var m = resolveShipMeta(e.shipId);
+          var sn = m ? (tierRoman(m.tier) + ' ' + m.name) : e.name;
+          var item = { t: hs[i][0], eid: e.eid, drop: drop, pct: pct, sn: sn, name: e.name, isEnemy: e.relation === 2 };
+          if (!bestBurst || drop > bestBurst.drop) bestBurst = item;
+          if (drop >= maxHp * 0.40) {
+            events.push({
+              t: hs[i][0],
+              eid: e.eid,
+              kind: 'burst',
+              text: '⚡ 重创爆发 · ' + (e.relation === 2 ? '敌方 ' : '友方 ') + sn + ' 瞬间掉血 -' + fmtNum(drop) + ' (' + pct + '%)',
+              delta: Math.round(probAtFromTimeline(tl, Math.min(d.duration, hs[i][0] + 10)) - probAtFromTimeline(tl, Math.max(0, hs[i][0] - 10))),
+              prio: 9 + (e.relation === 2 ? 2 : 0),
+            });
+          }
+        }
+      }
+    });
+    // Deduplicate burst + sink within 4s on same ship, keep top 10 sorted by time
+    events.sort(function(a, b){ return b.prio - a.prio; });
+    var picked = [];
+    for (var k = 0; k < events.length && picked.length < 10; k++) {
+      var ev = events[k];
+      if (ev.kind === 'burst' && picked.some(function(p){ return p.eid === ev.eid && Math.abs(p.t - ev.t) < 4; })) continue;
+      picked.push(ev);
+    }
+    picked.sort(function(a, b){ return a.t - b.t; });
+    return { list: picked, bestBurst: bestBurst };
+  }
+
+  function classifyMatchVerdict(outcome, tl, me, dmgRank, playerPR){
+    var minP = tl.length ? Math.min(...tl.map(function(p){ return p.prob; })) : 50;
+    var maxP = tl.length ? Math.max(...tl.map(function(p){ return p.prob; })) : 50;
+    if (outcome === '胜利' && minP <= 32) return { tag: '绝境翻盘', cls: 'cb', reason: '局中最低胜率一度跌至 ' + Math.round(minP) + '%，最终完成逆风翻盘。' };
+    if (outcome === '战败' && maxP >= 68) return { tag: '优势翻车', cls: 'th', reason: '局中最高胜率一度达到 ' + Math.round(maxP) + '%，未能守住优势遗憾落败。' };
+    if (outcome === '胜利' && dmgRank === 1 && (playerPR === null || playerPR >= 1750)) return { tag: '带飞局', cls: 'car', reason: '队内伤害第 1 且发挥远超船只期望，稳稳带队拿下胜利。' };
+    if (me && (me.damage || 0) >= 160000) return { tag: outcome === '战败' ? '尽力制裁局' : '吃肉局', cls: outcome === '战败' ? 'th' : 'cb', reason: '个人打出 ' + fmtNum(me.damage) + ' 超高伤害，火力输出拉满。' };
+    if (outcome === '战败' && dmgRank === 1 && (playerPR === null || playerPR >= 1500)) return { tag: '制裁局', cls: 'th', reason: '个人表现位居本队第 1，但整体局面难以挽回。' };
+    if (outcome === '胜利' && minP >= 55) return { tag: '顺风碾压', cls: 'cb', reason: '开局至终场持续压制对手，全程未给翻盘机会。' };
+    return { tag: outcome === '胜利' ? '拉锯取胜' : (outcome === '战败' ? '惜败收场' : '常规对局'), cls: '', reason: '双方节奏交替咬紧，关键节点交火决定了最终走向。' };
+  }
+
+  // ===== View: 战术分析 (potato-radar 深度复盘版) =====
   function renderAnalysis(){
     var host = $('analysisContent');
     if (!active) { host.innerHTML = '<div class="panel-card" style="text-align:center;padding:40px"><h2>暂无激活录像</h2><p class="panel-sub" style="margin:8px 0 16px">请先导入 .wowsreplay 或加载演示对局</p><button type="button" class="btn primary" id="anDemoBtn">▶ 加载演示对局</button></div>'; $('anDemoBtn').addEventListener('click', loadDemoReplay); return; }
     var d = active.data, a = d.analysis || { insights: [], phases: [], series: [] };
     var me = d.entities.find(function(e){ return e.isPlayer; });
     var meta = me ? resolveShipMeta(me.shipId) : null;
+    var tl = computeWinProbTimeline(d);
+    var tpRes = detectTurningPoints(d, tl);
+    var myPR = (me && me.damage !== null && me.shipId) ? calcShipPR(me.shipId, me.damage, me.kills || 0, a.outcome === '胜利' ? 100 : 0) : null;
+    var myTier = prTier(myPR);
+    var alliesByDmg = d.entities.filter(function(e){ return e.relation !== 2; }).sort(function(x, y){ return (y.damage || 0) - (x.damage || 0); });
+    var dmgRank = me ? (alliesByDmg.indexOf(me) + 1) : 0;
+    var verdict = classifyMatchVerdict(a.outcome, tl, me, dmgRank, myPR);
+
+    // Highlights
+    var maxPotEnt = d.entities.slice().sort(function(x, y){ return (y.potentialDamage || 0) - (x.potentialDamage || 0); })[0];
+    var maxSpotEnt = d.entities.slice().sort(function(x, y){ return (y.spottingDamage || 0) - (x.spottingDamage || 0); })[0];
+    var capFlips = tpRes.list.filter(function(ev){ return ev.kind === 'cap'; }).length;
+
+    // Overperformers & Underperformers
+    var scored = d.entities.filter(function(e){ return e.damage !== null && e.baseXP !== null; }).map(function(e){
+      var m = resolveShipMeta(e.shipId);
+      var won = e.relation === 2 ? (a.outcome === '战败') : (a.outcome === '胜利');
+      var pr = calcShipPR(e.shipId, e.damage, e.kills || 0, won ? 100 : 0);
+      var exp = expectedPrData && e.shipId ? expectedPrData[String(e.shipId >>> 0)] : null;
+      var ratio = (exp && exp[0]) ? (e.damage / exp[0]) : 0;
+      return { ent: e, m: m, pr: pr, ratio: ratio };
+    });
+    var overTop = scored.slice().sort(function(x, y){ return (y.pr ?? -1) - (x.pr ?? -1); }).slice(0, 3);
+    var underTop = scored.slice().sort(function(x, y){ return (x.ent.baseXP || 0) - (y.ent.baseXP || 0); }).slice(0, 3);
+
     host.innerHTML =
       '<div class="panel-card">' +
-        '<div class="panel-head"><div><h2>AI 战术战报 · ' + esc(d.mapNameZh) + '</h2><div class="panel-sub">' + esc(d.battleTypeZh) + ' · ' + esc(d.dateTime||'') + ' · ' + esc(meta?('T'+meta.tier+' '+meta.name):resolveVehicleName(d.meta)) + '</div></div>' +
+        '<div class="panel-head"><div><h2>深度复盘战报 · ' + esc(d.mapNameZh) + '</h2><div class="panel-sub">' + esc(d.battleTypeZh) + ' · ' + esc(d.dateTime||'') + ' · ' + esc(meta?('T'+meta.tier+' '+meta.name):resolveVehicleName(d.meta)) + '</div></div>' +
         '<span class="badge ' + (a.outcome==='胜利'?'win':(a.outcome==='战败'?'loss':'mode')) + '" style="font-size:12px;padding:4px 10px">' + esc(a.outcome) + '</span></div>' +
-        '<p style="font-size:13.5px;color:var(--txt-1);padding:10px 12px;background:rgba(14,165,233,.1);border:1px solid rgba(56,189,248,.25);border-radius:8px;margin-bottom:14px">' + esc(a.summary||'') + '</p>' +
+        '<div class="verdict-banner"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="verdict-tag ' + verdict.cls + '">' + esc(verdict.tag) + '</span><span style="font-size:13px;color:var(--txt-1)">' + esc(verdict.reason) + '</span></div>' +
+        (myPR !== null ? '<span style="font-size:13px;font-weight:900;color:' + myTier.color + '">本场 PR ' + fmtNum(myPR) + ' · ' + myTier.label + '</span>' : '') + '</div>' +
         '<div class="kpi-grid">' +
-          '<div class="kpi"><span>伤害 / 队内排名</span><b class="cyan">' + (me&&me.damage!==null?fmtNum(me.damage):'—') + '</b></div>' +
+          '<div class="kpi"><span>伤害 / 队内排名</span><b class="cyan">' + (me&&me.damage!==null?fmtNum(me.damage):'—') + (dmgRank ? ' <small style="font-size:12px;color:var(--txt-3)">#'+dmgRank+'</small>' : '') + '</b></div>' +
           '<div class="kpi"><span>击沉 / 命中</span><b class="gold">' + (me&&me.kills!==null?me.kills:'—') + ' / ' + (me&&me.hits!==null?me.hits:'—') + '</b></div>' +
           '<div class="kpi"><span>潜在承伤</span><b class="purple">' + (me&&me.potentialDamage!==null?fmtWan(me.potentialDamage):'—') + '</b></div>' +
           '<div class="kpi"><span>协助点亮</span><b class="green">' + (me&&me.spottingDamage!==null?fmtNum(me.spottingDamage):'—') + '</b></div>' +
@@ -2963,14 +3467,88 @@
           '<div class="kpi"><span>最近接战距离</span><b>' + (a.minEngKm!==null?(a.minEngKm+' km'):'—') + '</b></div>' +
         '</div>' +
       '</div>' +
-      '<div class="panel-card"><h3 style="font-size:14.5px;margin-bottom:10px">智能复盘建议</h3><div class="insight-list">' +
-        (a.insights||[]).map(function(t){ return '<div class="insight-item">' + esc(t) + '</div>'; }).join('') +
+      '<div class="panel-card"><h3 style="font-size:14.5px;margin-bottom:6px">实时胜率走势与关键拐点</h3><div class="panel-sub" style="margin-bottom:10px">基于存活舰种权重、血量池比例、占领点控制与点数差透明推演（虚线为 50%）；点击下方拐点直达 3D 复盘对应时刻</div><div class="chart-box"><canvas id="anWinChart"></canvas></div>' +
+        (tpRes.list.length ? '<div class="tp-list" style="margin-top:12px">' + tpRes.list.map(function(ev){
+          var dCls = ev.delta >= 0 ? 'pos' : 'neg';
+          var dTxt = ev.delta !== 0 ? ((ev.delta > 0 ? '+' : '') + ev.delta + '%') : '';
+          return '<button type="button" class="tp-item" data-jtime="' + ev.t + '" data-jeid="' + (ev.eid || 0) + '"><span class="tp-time">' + fmtClock(ev.t) + '</span><span class="tp-body">' + esc(ev.text) + '</span>' + (dTxt ? '<span class="tp-delta ' + dCls + '">' + dTxt + '</span>' : '') + '<span style="font-size:11px;color:var(--cyan);font-weight:700">跳转 →</span></button>';
+        }).join('') + '</div>' : '<div class="panel-sub" style="margin-top:10px">本局未检测到显著拐点事件</div>') +
+      '</div>' +
+      '<div class="panel-card"><h3 style="font-size:14.5px;margin-bottom:10px">精彩瞬间</h3><div class="hl-grid">' +
+        '<div class="hl-card"><span class="hl-lbl">⚡ 最高单轮爆发</span><b class="hl-val" style="color:#facc15">' + (tpRes.bestBurst ? ('-' + fmtNum(tpRes.bestBurst.drop) + ' (' + tpRes.bestBurst.pct + '%)') : '—') + '</b><span class="hl-who">' + (tpRes.bestBurst ? (fmtClock(tpRes.bestBurst.t) + ' · ' + esc(tpRes.bestBurst.sn) + '（' + esc(tpRes.bestBurst.name) + '）') : '无明显爆发') + '</span></div>' +
+        '<div class="hl-card"><span class="hl-lbl">🛡 挨打王（最高潜伤）</span><b class="hl-val" style="color:#c084fc">' + (maxPotEnt && maxPotEnt.potentialDamage ? fmtWan(maxPotEnt.potentialDamage) : '—') + '</b><span class="hl-who">' + (maxPotEnt ? esc((resolveShipMeta(maxPotEnt.shipId)||{}).name || maxPotEnt.name) + ' · ' + esc(maxPotEnt.name) : '—') + '</span></div>' +
+        '<div class="hl-card"><span class="hl-lbl">👁 侦察尖兵（最高点亮）</span><b class="hl-val" style="color:#4ade80">' + (maxSpotEnt && maxSpotEnt.spottingDamage ? fmtNum(maxSpotEnt.spottingDamage) : '—') + '</b><span class="hl-who">' + (maxSpotEnt ? esc((resolveShipMeta(maxSpotEnt.shipId)||{}).name || maxSpotEnt.name) + ' · ' + esc(maxSpotEnt.name) : '—') + '</span></div>' +
+        '<div class="hl-card"><span class="hl-lbl">🚩 占点易主次数</span><b class="hl-val" style="color:#38bdf8">' + capFlips + ' 次</b><span class="hl-who">共 ' + ((d.zones && d.zones.length) || 0) + ' 个占领点</span></div>' +
       '</div></div>' +
-      '<div class="panel-card"><h3 style="font-size:14.5px;margin-bottom:10px">对局节奏与交战距离曲线</h3><div class="chart-box"><canvas id="anChart"></canvas></div>' +
+      '<div class="ext-grid">' +
+        '<div class="panel-card"><h3 style="font-size:14px;margin-bottom:8px;color:#4ade80">★ 超常发挥 Top 3</h3><div class="ext-list">' +
+          overTop.map(function(o){
+            var tr = prTier(o.pr);
+            return '<div class="ext-row"><span><b>' + esc(o.m ? o.m.name : o.ent.name) + '</b> <span style="color:var(--txt-3)">' + esc(o.ent.name) + '</span></span><span style="font-variant-numeric:tabular-nums"><b style="color:' + tr.color + '">' + (o.pr !== null ? 'PR ' + fmtNum(o.pr) : fmtWan(o.ent.damage)) + '</b> · ' + fmtWan(o.ent.damage) + '</span></div>';
+          }).join('') +
+        '</div></div>' +
+        '<div class="panel-card"><h3 style="font-size:14px;margin-bottom:8px;color:#f87171">⚠ 低迷 / 早沉榜 Top 3</h3><div class="ext-list">' +
+          underTop.map(function(o){
+            var deadTag = (o.ent.deathT !== null && o.ent.deathT < 360) ? (' · ' + fmtClock(o.ent.deathT) + '沉') : '';
+            return '<div class="ext-row"><span><b>' + esc(o.m ? o.m.name : o.ent.name) + '</b> <span style="color:var(--txt-3)">' + esc(o.ent.name) + '</span></span><span style="color:var(--txt-2);font-variant-numeric:tabular-nums">裸经验 ' + fmtNum(o.ent.baseXP) + deadTag + '</span></div>';
+          }).join('') +
+        '</div></div>' +
+      '</div>' +
+      '<div class="panel-card"><h3 style="font-size:14.5px;margin-bottom:10px">交战距离曲线</h3><div class="chart-box"><canvas id="anChart"></canvas></div>' +
         '<div class="phase-grid" style="margin-top:12px">' + (a.phases||[]).map(function(ph){ return '<div class="phase-card"><b style="font-size:12.5px;color:var(--cyan)">' + esc(ph.name) + '</b><div style="font-size:18px;font-weight:900;margin:4px 0">' + ph.shots + ' <span style="font-size:11px;color:var(--txt-3)">事件</span></div><div style="font-size:11.5px;color:var(--txt-3)">' + esc(ph.note) + '</div></div>'; }).join('') + '</div></div>';
 
-    // Draw engagement curve chart
+    host.querySelectorAll('[data-jtime]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        jumpToReplayTime(Number(btn.getAttribute('data-jtime')) || 0, Number(btn.getAttribute('data-jeid')) || 0);
+      });
+    });
+
+    // Draw win probability curve + turning point dots
     requestAnimationFrame(function(){
+      var wcv = $('anWinChart');
+      if (wcv && tl.length) {
+        var dprW = Math.min(window.devicePixelRatio || 1, 2);
+        var ww = wcv.clientWidth || 600, wh = wcv.clientHeight || 220;
+        wcv.width = ww * dprW; wcv.height = wh * dprW;
+        var wctx = wcv.getContext('2d'); wctx.setTransform(dprW, 0, 0, dprW, 0, 0);
+        var pL = 40, pR = 16, pT = 18, pB = 26;
+        var pwW = ww - pL - pR, phW = wh - pT - pB;
+        var maxTW = Math.max(10, d.duration);
+        wctx.strokeStyle = 'rgba(148,163,184,.14)'; wctx.lineWidth = 1;
+        [0, 25, 50, 75, 100].forEach(function(pct){
+          var y = pT + phW * (1 - pct / 100);
+          wctx.beginPath();
+          if (pct === 50) wctx.setLineDash([5, 4]); else wctx.setLineDash([]);
+          wctx.strokeStyle = pct === 50 ? 'rgba(250,204,21,.45)' : 'rgba(148,163,184,.14)';
+          wctx.moveTo(pL, y); wctx.lineTo(ww - pR, y); wctx.stroke();
+          wctx.fillStyle = '#64748b'; wctx.font = '10px system-ui'; wctx.textAlign = 'right';
+          wctx.fillText(pct + '%', pL - 6, y + 3);
+        });
+        wctx.setLineDash([]);
+        wctx.beginPath();
+        tl.forEach(function(pt, i){
+          var x = pL + (pt.t / maxTW) * pwW;
+          var y = pT + (1 - pt.prob / 100) * phW;
+          if (i === 0) wctx.moveTo(x, y); else wctx.lineTo(x, y);
+        });
+        wctx.strokeStyle = '#38bdf8'; wctx.lineWidth = 2.3; wctx.stroke();
+        wctx.lineTo(pL + (tl[tl.length - 1].t / maxTW) * pwW, pT + phW);
+        wctx.lineTo(pL, pT + phW); wctx.closePath();
+        var grd = wctx.createLinearGradient(0, pT, 0, pT + phW);
+        grd.addColorStop(0, 'rgba(56,189,248,.28)');
+        grd.addColorStop(1, 'rgba(56,189,248,.02)');
+        wctx.fillStyle = grd; wctx.fill();
+        // Turning-point dots
+        tpRes.list.forEach(function(ev){
+          var px = pL + (ev.t / maxTW) * pwW;
+          var py = pT + (1 - probAtFromTimeline(tl, ev.t) / 100) * phW;
+          wctx.fillStyle = ev.kind === 'cap' ? '#facc15' : (ev.delta >= 0 ? '#4ade80' : '#f87171');
+          wctx.beginPath(); wctx.arc(px, py, 3.8, 0, Math.PI * 2); wctx.fill();
+        });
+        wctx.fillStyle = '#94a3b8'; wctx.font = '10px system-ui'; wctx.textAlign = 'center';
+        [0, 0.25, 0.5, 0.75, 1].forEach(function(f){ wctx.fillText(fmtClock(maxTW * f), pL + pwW * f, wh - 8); });
+      }
+      // Draw engagement curve chart
       var cv = $('anChart'); if (!cv || !a.series || !a.series.length) return;
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       var w = cv.clientWidth || 600, h = cv.clientHeight || 220;
@@ -2998,6 +3576,134 @@
       ctx.stroke();
       ctx.fillStyle = '#94a3b8'; ctx.font = '10px system-ui'; ctx.textAlign = 'center';
       [0, 0.25, 0.5, 0.75, 1].forEach(function(f){ ctx.fillText(fmtClock(maxT * f), padL + pw * f, h - 8); });
+    });
+  }
+
+  // ===== View: 本地战绩 (Kokomi 按天统计风格) =====
+  function renderCareer(){
+    var host = $('careerContent');
+    if (!host) return;
+    var realRps = replays.filter(function(r){ return !r.isDemo && r.data; });
+    if (!realRps.length) {
+      host.innerHTML = '<div class="panel-card" style="text-align:center;padding:40px"><h2>暂无本地战绩</h2><p class="panel-sub" style="margin:8px 0 16px">导入本地 <code>.wowsreplay</code> 录像后（自动持久化在浏览器 IndexedDB），这里会自动生成 Kokomi 风格按天战绩、综合 PR 与长期画像。</p><button type="button" class="btn primary" id="crImportBtn">+ 导入录像文件</button></div>';
+      $('crImportBtn').addEventListener('click', function(){ $('fileInput').click(); });
+      return;
+    }
+    var filtered = realRps.filter(function(r){ return !careerModeFilter || r.data.battleTypeZh === careerModeFilter; });
+    var totalB = filtered.length, wins = 0, dmgSum = 0, xpSum = 0, killSum = 0, prWSum = 0, prWN = 0, comebacks = 0, throws = 0;
+    var byDay = new Map(), byShip = new Map(), byMap = new Map();
+    filtered.forEach(function(rp){
+      var d = rp.data;
+      var me = d.entities.find(function(e){ return e.isPlayer; });
+      if (!me) return;
+      var out = d.analysis && d.analysis.outcome;
+      var won = out === '胜利';
+      if (won) wins++;
+      var dmg = Number(me.damage || 0), xp = Number(me.baseXP || 0), kills = Number(me.kills || 0);
+      dmgSum += dmg; xpSum += xp; killSum += kills;
+      var pr = calcShipPR(me.shipId, dmg, kills, won ? 100 : 0);
+      if (pr !== null) { prWSum += pr; prWN++; }
+      // Comeback/throw check via winProb timeline
+      var tl = computeWinProbTimeline(d);
+      var minP = tl.length ? Math.min(...tl.map(function(p){ return p.prob; })) : 50;
+      var maxP = tl.length ? Math.max(...tl.map(function(p){ return p.prob; })) : 50;
+      if (won && minP <= 32) comebacks++;
+      if (out === '战败' && maxP >= 68) throws++;
+
+      var tsMs = parseReplayDateMs(d.dateTime);
+      var dk = d.dateTime ? String(d.dateTime).split(' ')[0] : '未知日期';
+      if (tsMs) {
+        var dtObj = new Date(tsMs);
+        dk = dtObj.getFullYear() + '-' + String(dtObj.getMonth() + 1).padStart(2, '0') + '-' + String(dtObj.getDate()).padStart(2, '0');
+      }
+      var dayRec = byDay.get(dk);
+      if (!dayRec) { dayRec = { key: dk, ms: tsMs, battles: 0, wins: 0, dmg: 0, xp: 0, items: [] }; byDay.set(dk, dayRec); }
+      dayRec.battles++; if (won) dayRec.wins++; dayRec.dmg += dmg; dayRec.xp += xp;
+      var m = resolveShipMeta(me.shipId);
+      var sName = m ? (tierRoman(m.tier) + ' ' + m.name) : resolveVehicleName(d.meta);
+      dayRec.items.push({ id: rp.id, ms: tsMs, won: out === '胜利' ? 'w' : (out === '战败' ? 'l' : 'u'), label: sName, map: d.mapNameZh, dmg: dmg });
+
+      var sk = String(me.shipId || sName);
+      var sRec = byShip.get(sk);
+      if (!sRec) { sRec = { shipId: me.shipId, name: sName, battles: 0, wins: 0, dmg: 0, kills: 0, xp: 0 }; byShip.set(sk, sRec); }
+      sRec.battles++; if (won) sRec.wins++; sRec.dmg += dmg; sRec.kills += kills; sRec.xp += xp;
+
+      var mk = d.mapNameZh || '未知地图';
+      var mRec = byMap.get(mk);
+      if (!mRec) { mRec = { name: mk, battles: 0, wins: 0 }; byMap.set(mk, mRec); }
+      mRec.battles++; if (won) mRec.wins++;
+    });
+
+    var avgPr = prWN ? Math.round(prWSum / prWN) : null;
+    var prT = prTier(avgPr);
+    var daysArr = Array.from(byDay.values()).sort(function(a, b){ return (b.ms || 0) - (a.ms || 0); });
+    var shipRows = Array.from(byShip.values()).map(function(s){
+      var wr = s.battles ? s.wins / s.battles * 100 : 0;
+      var avgD = s.battles ? s.dmg / s.battles : 0;
+      var avgK = s.battles ? s.kills / s.battles : 0;
+      var avgX = s.battles ? s.xp / s.battles : 0;
+      var pr = calcShipPR(s.shipId, avgD, avgK, wr);
+      return { name: s.name, battles: s.battles, wr: wr, avgD: avgD, avgK: avgK, avgX: avgX, pr: pr };
+    }).sort(function(a, b){
+      var va = a[careerSortKey] ?? -1, vb = b[careerSortKey] ?? -1;
+      return (vb - va) * (careerSortDir < 0 ? 1 : -1);
+    });
+    var mapsArr = Array.from(byMap.values()).filter(function(m){ return m.battles >= 1; }).sort(function(a, b){ return (b.wins / b.battles) - (a.wins / a.battles); });
+    var bestMap = mapsArr[0], worstMap = mapsArr[mapsArr.length - 1];
+    var bestShip = shipRows.slice().sort(function(a, b){ return (b.pr ?? -1) - (a.pr ?? -1); })[0];
+
+    var modes = [['', '全部'], ['随机战', '随机战'], ['排位赛', '排位赛'], ['行动', '行动']];
+    host.innerHTML =
+      '<div class="panel-card">' +
+        '<div class="panel-head"><div><h2>本地录像战绩汇总（Kokomi 风格）</h2><div class="panel-sub">基于浏览器 IndexedDB 已导入的 ' + realRps.length + ' 场录像实时统计（零上传）</div></div>' +
+        '<div class="sub-tabs" id="careerModeTabs">' + modes.map(function(md){ return '<button type="button" class="' + (careerModeFilter === md[0] ? 'active' : '') + '" data-cmode="' + md[0] + '">' + md[1] + '</button>'; }).join('') + '</div></div>' +
+        '<div class="kpi-grid">' +
+          '<div class="kpi"><span>总场次</span><b>' + totalB + '</b></div>' +
+          '<div class="kpi"><span>胜率</span><b class="' + (totalB && wins/totalB >= 0.55 ? 'green' : (totalB && wins/totalB < 0.46 ? 'red' : 'gold')) + '">' + (totalB ? (wins / totalB * 100).toFixed(1) + '%' : '—') + '</b></div>' +
+          '<div class="kpi"><span>综合 PR</span><b style="color:' + prT.color + '">' + (avgPr !== null ? fmtNum(avgPr) : '—') + '</b></div>' +
+          '<div class="kpi"><span>场均伤害</span><b class="cyan">' + (totalB ? fmtNum(dmgSum / totalB) : '—') + '</b></div>' +
+          '<div class="kpi"><span>场均裸经验</span><b>' + (totalB ? fmtNum(xpSum / totalB) : '—') + '</b></div>' +
+          '<div class="kpi"><span>翻盘 / 翻车</span><b><span style="color:#4ade80">' + comebacks + '</span> / <span style="color:#f87171">' + throws + '</span></b></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="panel-card"><h3 style="font-size:14.5px;margin-bottom:10px">长期画像</h3><div class="hl-grid">' +
+        '<div class="hl-card"><span class="hl-lbl">👑 最高 PR 战舰</span><b class="hl-val" style="color:#c084fc">' + (bestShip ? esc(bestShip.name) : '—') + '</b><span class="hl-who">' + (bestShip && bestShip.pr !== null ? ('PR ' + fmtNum(bestShip.pr) + ' · ' + bestShip.battles + ' 场') : '—') + '</span></div>' +
+        '<div class="hl-card"><span class="hl-lbl">🍀 福地图</span><b class="hl-val" style="color:#4ade80">' + (bestMap ? esc(bestMap.name) : '—') + '</b><span class="hl-who">' + (bestMap ? (Math.round(bestMap.wins / bestMap.battles * 100) + '% · ' + bestMap.battles + ' 场') : '—') + '</span></div>' +
+        '<div class="hl-card"><span class="hl-lbl">🌧 苦手图</span><b class="hl-val" style="color:#f87171">' + (worstMap ? esc(worstMap.name) : '—') + '</b><span class="hl-who">' + (worstMap ? (Math.round(worstMap.wins / worstMap.battles * 100) + '% · ' + worstMap.battles + ' 场') : '—') + '</span></div>' +
+      '</div></div>' +
+      '<div class="panel-card"><h3 style="font-size:14.5px;margin-bottom:10px">按天战绩明细（点击方块直达复盘）</h3><div class="day-list">' +
+        daysArr.map(function(dr){
+          dr.items.sort(function(a, b){ return (a.ms || 0) - (b.ms || 0); });
+          var dWr = dr.battles ? (dr.wins / dr.battles * 100).toFixed(0) : '0';
+          return '<div class="day-card"><div class="day-head"><b>' + esc(dr.key) + '</b><div class="day-meta"><span>' + dr.battles + ' 场</span><span>胜率 <b>' + dWr + '%</b></span><span>场均 <b>' + fmtNum(dr.dmg / dr.battles) + '</b></span><span>经验 <b>' + fmtNum(dr.xp / dr.battles) + '</b></span></div></div>' +
+            '<div class="day-blocks">' + dr.items.map(function(it){
+              return '<button type="button" class="day-blk ' + it.won + '" data-openrp="' + esc(it.id) + '" title="' + esc(it.label + ' · ' + it.map + ' · 伤害 ' + fmtNum(it.dmg)) + '">' + (it.won === 'w' ? '胜' : (it.won === 'l' ? '负' : '·')) + '</button>';
+            }).join('') + '</div></div>';
+        }).join('') +
+      '</div></div>' +
+      '<div class="panel-card"><h3 style="font-size:14.5px;margin-bottom:10px">单船战绩排行</h3><div class="tbl-wrap"><table class="wt"><thead><tr>' +
+        '<th>舰船</th><th data-csort="battles">场次</th><th data-csort="wr">胜率</th><th data-csort="pr">PR</th><th data-csort="avgD">场均伤害</th><th data-csort="avgK">场均击杀</th><th data-csort="avgX">场均裸经验</th>' +
+      '</tr></thead><tbody>' + shipRows.map(function(sr){
+        var tr = prTier(sr.pr);
+        return '<tr><td><b>' + esc(sr.name) + '</b></td><td>' + sr.battles + '</td><td>' + sr.wr.toFixed(1) + '%</td><td style="color:' + tr.color + ';font-weight:800">' + (sr.pr !== null ? fmtNum(sr.pr) : '—') + '</td><td>' + fmtNum(sr.avgD) + '</td><td>' + sr.avgK.toFixed(2) + '</td><td>' + fmtNum(sr.avgX) + '</td></tr>';
+      }).join('') + '</tbody></table></div></div>';
+
+    host.querySelectorAll('[data-cmode]').forEach(function(b){
+      b.addEventListener('click', function(){ careerModeFilter = b.getAttribute('data-cmode') || ''; renderCareer(); });
+    });
+    host.querySelectorAll('[data-openrp]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var rp = replays.find(function(x){ return x.id === b.getAttribute('data-openrp'); });
+        if (rp) { selectReplay(rp); switchView('replay'); }
+      });
+    });
+    host.querySelectorAll('[data-csort]').forEach(function(th){
+      th.addEventListener('click', function(){
+        var k = th.getAttribute('data-csort');
+        if (careerSortKey === k) careerSortDir = -careerSortDir;
+        else { careerSortKey = k; careerSortDir = -1; }
+        renderCareer();
+      });
     });
   }
 
