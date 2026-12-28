@@ -1335,6 +1335,7 @@
   var playing = false;
   var speed = 8;
   var lastTs = 0;
+  var lastHudTs = 0;
   var rafId = 0;
   var selectedEid = 0;
   var tooltipEid = 0;
@@ -1562,10 +1563,10 @@
     }
     var a = s[lo], b = s[hi];
     var dt = b[0] - a[0];
-    // Hide unspotted non-player ships immediately during spotting gaps (> 4s)
-    if (dt > 4.0 && !ent.isPlayer) {
-      if (t > a[0] + 1.2 && t < b[0] - 0.2) return null;
-      return t <= a[0] + 1.2
+    // Hide unspotted enemy ships immediately during spotting gaps (> 4s); allies & player stay smooth
+    if (dt > 4.0 && ent.relation === 2) {
+      if (t > a[0] + 0.15 && t < b[0] - 0.05) return null;
+      return t <= a[0] + 0.15
         ? { x: a[1], z: a[2], yaw: a[3], unspotted: false }
         : { x: b[1], z: b[2], yaw: b[3], unspotted: false };
     }
@@ -1739,6 +1740,7 @@
     $('miniLabel').textContent = d.mapNameZh;
     focusCameraOnShip(me, d.bounds, true);
     renderSidebar();
+    renderHudMeta(d);
     updateHud();
     draw();
     drawMinimap(d);
@@ -1918,9 +1920,8 @@
     $('opTaskBody').innerHTML = html;
   }
 
-  function updateHud(){
-    if (!active) return;
-    var d = active.data;
+  function renderHudMeta(d){
+    if (!d) return;
     var out = d.analysis && d.analysis.outcome;
     var outBadge = out === '胜利' ? '<span class="badge win">胜利</span>' : (out === '战败' ? '<span class="badge loss">战败</span>' : '');
     $('hudMeta').innerHTML =
@@ -1935,7 +1936,11 @@
     $('hudBrBtn').addEventListener('click', function(){ switchView('scoreboard'); });
     $('hudAiBtn').addEventListener('click', function(){ switchView('analysis'); });
     $('hudShotBtn').addEventListener('click', exportScreenshot);
+  }
 
+  function updateHud(){
+    if (!active) return;
+    var d = active.data;
     renderOpTasks(d);
     updateWeatherBadge(d);
 
@@ -2776,7 +2781,7 @@
       }
     });
 
-    var wView = updateWeatherBadge(d);
+    var wView = weatherStateAt(d && d.weather, curT);
     if (wView && wView.badness > 0.01) {
       var sa = Math.min(0.32, wView.badness * 0.28);
       var sg = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.18, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
@@ -3041,14 +3046,19 @@
     curT += dt * speed;
     if (curT >= active.data.duration) { curT = active.data.duration; playing = false; $('playBtn').textContent = '▶'; }
     $('timeSlider').value = String(curT);
-    updateHud(); draw();
+    $('timeOut').textContent = fmtClock(curT) + ' / ' + fmtClock(active.data.duration);
+    if (!lastHudTs || ts - lastHudTs >= 180 || !playing) {
+      lastHudTs = ts;
+      updateHud();
+    }
+    draw();
     if (playing) rafId = requestAnimationFrame(stepLoop);
   }
 
   $('playBtn').addEventListener('click', function(){
     if (!active) return;
     playing = !playing; $('playBtn').textContent = playing ? '⏸' : '▶';
-    if (playing) { if (curT >= active.data.duration) curT = 0; lastTs = 0; rafId = requestAnimationFrame(stepLoop); }
+    if (playing) { if (curT >= active.data.duration) curT = 0; lastTs = 0; lastHudTs = 0; rafId = requestAnimationFrame(stepLoop); }
     else if (rafId) cancelAnimationFrame(rafId);
   });
   $('timeSlider').addEventListener('input', function(e){ curT = Number(e.target.value) || 0; updateHud(); draw(); });
