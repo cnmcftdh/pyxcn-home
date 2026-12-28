@@ -553,6 +553,7 @@
             <button type="button" class="layer-chip on" data-layer="shells">☄ 炮线</button>
             <button type="button" class="layer-chip on" data-layer="torps">⟿ 鱼雷</button>
             <button type="button" class="layer-chip on" data-layer="smokes">☁ 烟雾</button>
+            <span style="width:100%;font-size:10.5px;color:var(--txt-3);padding-top:4px;border-top:1px solid var(--line)">炮线图例：<b style="color:#93c5fd">AP 蓝白</b> · <b style="color:#fb923c">HE 橙黄</b> · <b style="color:#fb7185">SAP 玫红</b> · 副炮细线</span>
           </div>
 
           <div class="hud-ctrl">
@@ -629,7 +630,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="../replay-engine.js?v=20261227q"></script>
+<script src="../replay-engine.js?v=20261227u"></script>
 <script>
 (function(){
   'use strict';
@@ -650,6 +651,7 @@
   var mapsData = {};
   var silData = null; // { p: string[], c: {code: idx}, n: {normName: idx} }
   var buildCatalog = null; // { m: {}, a: {}, s: {} }
+  var shellsCatalog = null; // { ammoId: "A457" | "H150" | "S381" }
   var shipsLoaded = false;
 
   fetch('../data/ships.json?v=20261226r').then(function(r){ return r.json(); }).then(function(arr){
@@ -673,6 +675,53 @@
     buildCatalog = d || null;
     if (tooltipEid) renderShipTooltip(tooltipEid);
   }).catch(function(){});
+
+  fetch('../data/shells-catalog.json?v=20261227u').then(function(r){ return r.json(); }).then(function(d){
+    shellsCatalog = d || null;
+    if (active) draw();
+  }).catch(function(){});
+
+  function classifyShell(sh, ownerMeta){
+    var code = (shellsCatalog && sh && sh.ammoId) ? shellsCatalog[String(sh.ammoId)] : '';
+    var ammo = code ? code.charAt(0) : 'H';
+    var cal = (code && code.length > 1) ? (parseInt(code.slice(1), 10) || 0) : 0;
+    var mainCal = (ownerMeta && ownerMeta.arty && ownerMeta.arty.cal) ? Number(ownerMeta.arty.cal) : 0;
+    var isSec = Boolean(cal > 0 && mainCal > 0 && cal < mainCal - 20);
+    return { ammo: ammo, cal: cal, isSec: isSec };
+  }
+
+  function pointInPoly2D(px, pz, poly, half){
+    var inside = false;
+    for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      var xi = poly[i][0] * half, zi = poly[i][1] * half;
+      var xj = poly[j][0] * half, zj = poly[j][1] * half;
+      if (((zi > pz) !== (zj > pz)) && (px < (xj - xi) * (pz - zi) / (zj - zi + 1e-12) + xi)) inside = !inside;
+    }
+    return inside;
+  }
+
+  function computeTorpHitT(tp, spdT, maxT, polys, half){
+    if (!polys || !polys.length || spdT <= 0) return maxT;
+    var vx = tp.dx * spdT, vz = tp.dz * spdT;
+    var bestT = maxT;
+    for (var pi = 0; pi < polys.length; pi++) {
+      var poly = polys[pi];
+      if (!poly || poly.length < 3) continue;
+      if (pointInPoly2D(tp.x, tp.z, poly, half)) return 0;
+      for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        var ax = poly[j][0] * half, az = poly[j][1] * half;
+        var bx = poly[i][0] * half, bz = poly[i][1] * half;
+        var sx = bx - ax, sz = bz - az;
+        var denom = vx * sz - vz * sx;
+        if (Math.abs(denom) < 1e-9) continue;
+        var rx = ax - tp.x, rz = az - tp.z;
+        var t = (rx * sz - rz * sx) / denom;
+        var u = (rx * vz - rz * vx) / denom;
+        if (t >= 0 && t < bestT && u >= 0 && u <= 1) bestT = t;
+      }
+    }
+    return bestT;
+  }
 
   // ===== Ship Class Icons (exact langyo/wowsp ship_class_glyphs.py 20x11 geometry) =====
   var TIER_ROMAN = ['','I','II','III','IV','V','VI','VII','VIII','IX','X','★'];
@@ -1768,52 +1817,59 @@
       });
     }
 
-    // 7. Real 3D Ballistic Cannon Lines (d.shells from 0x08 receiveArtilleryShots) & Torpedoes
+    // 7. Real 3D Ballistic Cannon Lines (AP/HE/SAP + main/secondary thickness) & Island-Clipped Torpedoes
     var entById = new Map();
     d.entities.forEach(function(e){ entById.set(e.eid, e); });
     if (layers.shells && d.shells && d.shells.length) {
       for (var shi = 0; shi < d.shells.length; shi++) {
         var sh = d.shells[shi];
         var dt = curT - sh.t;
-        if (dt < 0 || dt > sh.dur + 2.8) continue;
+        if (dt < 0 || dt > sh.dur + 2.4) continue;
         var own = entById.get(sh.ownerId);
-        var isEn = own ? (own.relation === 2) : false;
-        var colLine = isEn ? 'rgba(255,118,92,' : 'rgba(255,214,102,';
+        var sc = classifyShell(sh, own ? resolveShipMeta(own.shipId) : null);
+        var colLine = sc.ammo === 'A' ? 'rgba(147,197,253,' : (sc.ammo === 'S' ? 'rgba(244,63,94,' : 'rgba(251,146,60,');
+        var headCol = sc.ammo === 'A' ? '#eff6ff' : (sc.ammo === 'S' ? '#fda4af' : '#fef08a');
+        var arcW = sc.isSec ? 0.55 : 1.0;
+        var arcA = sc.isSec ? '0.13)' : '0.25)';
+        var streakW = sc.isSec ? 0.95 : 2.1;
+        var streakA = sc.isSec ? '0.65)' : '0.90)';
+        var headR = sc.isSec ? 1.3 : 2.4;
         var distS = Math.hypot(sh.tx - sh.x, sh.tz - sh.z);
-        var apex = Math.min(72, Math.max(12, distS * 0.16));
+        var apex = Math.min(72, Math.max(sc.isSec ? 8 : 12, distS * (sc.isSec ? 0.13 : 0.16)));
         if (dt <= sh.dur) {
-          var u = Math.max(0, Math.min(1, dt / Math.max(0.4, sh.dur)));
+          var u = Math.max(0, Math.min(1, dt / Math.max(0.25, sh.dur)));
           // Draw faint full planned arc + bright trailing cannon streak
-          ctx.strokeStyle = colLine + '0.26)';
-          ctx.lineWidth = 1;
-          var segF = 12;
+          ctx.strokeStyle = colLine + arcA;
+          ctx.lineWidth = arcW;
+          var segF = sc.isSec ? 8 : 12;
           for (var sf = 0; sf < segF; sf++) {
             var a0 = sf / segF, a1 = (sf + 1) / segF;
             drawSeg3D(ctx, camera,
               sh.x + (sh.tx - sh.x) * a0, sh.y + 4 * apex * a0 * (1 - a0), sh.z + (sh.tz - sh.z) * a0,
               sh.x + (sh.tx - sh.x) * a1, sh.y + 4 * apex * a1 * (1 - a1), sh.z + (sh.tz - sh.z) * a1);
           }
-          ctx.strokeStyle = colLine + '0.88)';
-          ctx.lineWidth = 1.9;
-          var uStart = Math.max(0, u - 0.36);
-          for (var si = 0; si < 8; si++) {
-            var t0 = uStart + (u - uStart) * (si / 8);
-            var t1 = uStart + (u - uStart) * ((si + 1) / 8);
+          ctx.strokeStyle = colLine + streakA;
+          ctx.lineWidth = streakW;
+          var uStart = Math.max(0, u - (sc.isSec ? 0.28 : 0.36));
+          var segS = sc.isSec ? 5 : 8;
+          for (var si = 0; si < segS; si++) {
+            var t0 = uStart + (u - uStart) * (si / segS);
+            var t1 = uStart + (u - uStart) * ((si + 1) / segS);
             drawSeg3D(ctx, camera,
               sh.x + (sh.tx - sh.x) * t0, sh.y + 4 * apex * t0 * (1 - t0), sh.z + (sh.tz - sh.z) * t0,
               sh.x + (sh.tx - sh.x) * t1, sh.y + 4 * apex * t1 * (1 - t1), sh.z + (sh.tz - sh.z) * t1);
           }
           var head = proj(sh.x + (sh.tx - sh.x) * u, sh.y + 4 * apex * u * (1 - u), sh.z + (sh.tz - sh.z) * u);
           if (head.visible) {
-            ctx.fillStyle = isEn ? '#fecaca' : '#fef9c3';
-            ctx.beginPath(); ctx.arc(head.x, head.y, 2.3, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = headCol;
+            ctx.beginPath(); ctx.arc(head.x, head.y, headR, 0, Math.PI * 2); ctx.fill();
           }
         } else {
           // Splash ripple at impact
-          var rp = (dt - sh.dur) / 2.8;
-          var rad = 4 + rp * 18;
-          ctx.strokeStyle = colLine + ((1 - rp) * 0.75).toFixed(2) + ')';
-          ctx.lineWidth = 1.3;
+          var rp = (dt - sh.dur) / 2.4;
+          var rad = (sc.isSec ? 2 : 4) + rp * (sc.isSec ? 9 : 18);
+          ctx.strokeStyle = colLine + ((1 - rp) * (sc.isSec ? 0.45 : 0.75)).toFixed(2) + ')';
+          ctx.lineWidth = sc.isSec ? 0.8 : 1.3;
           for (var ra = 0; ra < 14; ra++) {
             var r0 = ra / 14 * Math.PI * 2, r1 = (ra + 1) / 14 * Math.PI * 2;
             drawSeg3D(ctx, camera, sh.tx + Math.cos(r0)*rad, 0.4, sh.tz + Math.sin(r0)*rad, sh.tx + Math.cos(r1)*rad, 0.4, sh.tz + Math.sin(r1)*rad);
@@ -1822,22 +1878,44 @@
       }
     }
     if (layers.torps && d.torpedoes && d.torpedoes.length) {
+      var torpPolys = getMapPolys(d);
+      var maxTorpT = 75;
       for (var tpi = 0; tpi < d.torpedoes.length; tpi++) {
         var tp = d.torpedoes[tpi];
         var tdt = curT - tp.t;
-        if (tdt < 0 || tdt > 55) continue;
+        if (tdt < 0) continue;
+        var spdT = tp.spd || 4.5;
+        if (tp._hitHalf !== half || tp._hitPolyN !== torpPolys.length) {
+          tp._hitT = computeTorpHitT(tp, spdT, maxTorpT, torpPolys, half);
+          tp._hitHalf = half;
+          tp._hitPolyN = torpPolys.length;
+        }
+        var hitT = tp._hitT;
+        if (tdt > hitT + 1.8) continue;
         var ownT = entById.get(tp.ownerId);
         var isEnT = ownT ? (ownT.relation === 2) : false;
-        var spdT = 11.5;
-        var txN = tp.x + tp.dx * spdT * tdt, tzN = tp.z + tp.dz * spdT * tdt;
-        var tail = Math.min(28, spdT * tdt);
-        ctx.strokeStyle = isEnT ? 'rgba(255,95,86,0.75)' : 'rgba(56,220,255,0.75)';
-        ctx.lineWidth = 2;
-        drawSeg3D(ctx, camera, txN - tp.dx * tail, 0.5, tzN - tp.dz * tail, txN, 0.5, tzN);
-        var pTp = proj(txN, 0.6, tzN);
-        if (pTp.visible) {
-          ctx.fillStyle = isEnT ? '#fca5a5' : '#a5f3fc';
-          ctx.beginPath(); ctx.arc(pTp.x, pTp.y, 2.2, 0, Math.PI * 2); ctx.fill();
+        if (tdt <= hitT) {
+          var txN = tp.x + tp.dx * spdT * tdt, tzN = tp.z + tp.dz * spdT * tdt;
+          var tail = Math.min(26, spdT * tdt);
+          ctx.strokeStyle = isEnT ? 'rgba(255,95,86,0.75)' : 'rgba(56,220,255,0.75)';
+          ctx.lineWidth = 2;
+          drawSeg3D(ctx, camera, txN - tp.dx * tail, 0.5, tzN - tp.dz * tail, txN, 0.5, tzN);
+          var pTp = proj(txN, 0.6, tzN);
+          if (pTp.visible) {
+            ctx.fillStyle = isEnT ? '#fca5a5' : '#a5f3fc';
+            ctx.beginPath(); ctx.arc(pTp.x, pTp.y, 2.2, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (hitT < maxTorpT) {
+          // Stopped at island — draw fading impact ripple
+          var irp = (tdt - hitT) / 1.8;
+          var ix = tp.x + tp.dx * spdT * hitT, iz = tp.z + tp.dz * spdT * hitT;
+          var irad = 3 + irp * 11;
+          ctx.strokeStyle = (isEnT ? 'rgba(255,95,86,' : 'rgba(56,220,255,') + ((1 - irp) * 0.72).toFixed(2) + ')';
+          ctx.lineWidth = 1.2;
+          for (var ira = 0; ira < 12; ira++) {
+            var ia0 = ira / 12 * Math.PI * 2, ia1 = (ira + 1) / 12 * Math.PI * 2;
+            drawSeg3D(ctx, camera, ix + Math.cos(ia0)*irad, 0.45, iz + Math.sin(ia0)*irad, ix + Math.cos(ia1)*irad, 0.45, iz + Math.sin(ia1)*irad);
+          }
         }
       }
     }
@@ -2921,7 +2999,7 @@
   });
 
   // Expose camera test harness
-  window.PYXCN_REPLAY_CAM_TEST = { buildCamera: buildCamera, drawSeg3D: drawSeg3D, draw: draw, loadDemoReplay: loadDemoReplay, setCam: function(c){ cam = Object.assign(cam, c); }, set3D: function(v){ opt3D = v; }, computeShipDimensions: computeShipDimensions, parseArtySlots: parseArtySlots, openShipTooltip: renderShipTooltip, closeShipTooltip: closeShipTooltip, isEntitySunkAt: isEntitySunkAt, sampleHpAt: sampleHpAt, hideDropVeil: hideDropVeil };
+  window.PYXCN_REPLAY_CAM_TEST = { buildCamera: buildCamera, drawSeg3D: drawSeg3D, draw: draw, loadDemoReplay: loadDemoReplay, setCam: function(c){ cam = Object.assign(cam, c); }, set3D: function(v){ opt3D = v; }, computeShipDimensions: computeShipDimensions, parseArtySlots: parseArtySlots, openShipTooltip: renderShipTooltip, closeShipTooltip: closeShipTooltip, isEntitySunkAt: isEntitySunkAt, sampleHpAt: sampleHpAt, hideDropVeil: hideDropVeil, computeTorpHitT: computeTorpHitT, classifyShell: classifyShell };
 
   // Restore saved imported replays from IndexedDB on page load
   if (typeof indexedDB !== 'undefined' && window.WowsReplayEngine) {

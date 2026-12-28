@@ -622,6 +622,7 @@
     var end = base + al;
     for (var pi = 0; pi < packs; pi++) {
       if (off + 13 > end) return [];
+      var ammoId = dv.getUint32(off, true);
       var ownerId = dv.getInt32(off + 4, true);
       var salvoId = dv.getInt32(off + 8, true);
       var shots = bytes[off + 12];
@@ -644,13 +645,15 @@
         if (Math.abs(x) > 1500 || Math.abs(z) > 1500 || Math.abs(tx) > 1500 || Math.abs(tz) > 1500) continue;
         var dist = Math.hypot(tx - x, tz - z);
         if (dist < 4) continue;
-        var dur = (Number.isFinite(tLeft) && tLeft > 0.3 && tLeft < 28)
-          ? tLeft
-          : Math.max(1.2, Math.min(22, dist / Math.max(speed || 25, 18)));
+        // WoWS BigWorld projectile tLeft runs at 2.61x real clock time (verified Vermont->Brisbane 509.4+14.59/2.61=515.0s)
+        var dur = (Number.isFinite(tLeft) && tLeft > 0.3 && tLeft < 75)
+          ? (tLeft / 2.61)
+          : Math.max(0.6, Math.min(18, dist / Math.max((speed || 700) / 11.5, 20)));
         out.push({
           t: Math.round(time * 10) / 10,
           ownerId: ownerId,
           salvoId: salvoId,
+          ammoId: ammoId >>> 0,
           x: Math.round(x * 10) / 10,
           y: Math.round(Math.max(0, y) * 10) / 10,
           z: Math.round(z * 10) / 10,
@@ -694,6 +697,7 @@
             z: Math.round(z * 10) / 10,
             dx: Math.round((dx / dl) * 1000) / 1000,
             dz: Math.round((dz / dl) * 1000) / 1000,
+            spd: Math.round(Math.max(1.5, Math.min(12, dl)) * 100) / 100,
           });
         }
         // Minimal safe advance for variable trailing nullable maneuver/acoustic dicts
