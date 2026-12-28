@@ -14,6 +14,7 @@ window.PYXCN_DATA = {
     'tool-google-search': false,           // 谷歌测速搜 (/search/)
     'sixiu-material-analysis-29': false,   // 思想政治复习 (/public/politics/)
     'periodic-table': true,                // 元素周期表 (/periodic/)
+    'tool-casio-calc': true,               // 卡西欧科学计算器 (/casio/)
     'zone-wows': true,                     // WoWS 专区 (/wows/)
     'zone-mc': true,                       // Minecraft 专区 (/mc/)
     'tool-drop': true,                     // Drop 快传 (/drop/)
@@ -35,6 +36,7 @@ window.PYXCN_DATA = {
     { label: '云记事本', href: '/note/', cls: 'is-note', entryId: 'cloud-note' },
     { label: '实用百宝箱', href: '/tools/', entryId: 'tools-hub' },
     { label: '理工计算', href: '/calc/', entryId: 'calc-lab' },
+    { label: '科学计算器', href: '/casio/', entryId: 'tool-casio-calc' },
     { label: '谷歌测速搜', href: '/search/', entryId: 'tool-google-search' },
     { label: '2048 小游戏', href: '/play/', entryId: 'game-2048' },
     { label: '2FA 验证码', href: '/2fa/', entryId: 'tool-2fa-totp' },
@@ -230,6 +232,20 @@ window.PYXCN_DATA = {
   ],
 
   posts: [
+    {
+      id: 'tool-casio-calc',
+      title: 'CASIO fx-991CW 旗舰科学计算器',
+      category: 'math',
+      pinned: false,
+      date: '2026-12-29',
+      views: 0,
+      likes: 0,
+      summary: '高仿卡西欧 fx-991CW / ClassWiz 旗舰科学计算器：自然书写显示、S⇔D 精确分数/根号/π、微积分定积分与求导、复数、进制位运算、矩阵与向量、方程/不等式求解、7 种回归拟合、概率分布与 47 项物理常数。',
+      thumbStyle: { label: '991CW', sub: 'CASIO', color: '#2563eb', bgTint: '#EFF6FF', icon: 'layers' },
+      tags: ['数学', '科学计算器', '卡西欧', 'fx-991CW', '微积分', '矩阵'],
+      url: '/casio/',
+      markdown: '',
+    },
     {
       id: 'calc-lab',
       title: '理工科计算与实验数据实验室 — 矩阵/RREF · 积分求根 · 不确定度回归',
