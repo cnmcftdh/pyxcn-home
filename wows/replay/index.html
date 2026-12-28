@@ -260,8 +260,8 @@
     .cam-btn{width:32px;height:32px;border-radius:8px;background:var(--glass);border:1px solid var(--line);color:var(--txt-2);display:grid;place-items:center;font-size:11px;font-weight:800;backdrop-filter:blur(10px);transition:.14s;box-shadow:var(--shadow)}
     .cam-btn:hover,.cam-btn.on{border-color:var(--cyan);color:var(--cyan);background:rgba(14,165,233,.18)}
 
-    /* Bottom-left Selected Ship HUD: exact two-plaque layout (silhouette IS the 3-zone HP bar) */
-    .hud-ship{position:absolute;left:12px;bottom:14px;z-index:16;display:flex;align-items:flex-end;gap:10px;max-width:560px;pointer-events:auto}
+    /* Bottom-left Selected Ship HUD: always stacked cleanly above .hud-ctrl (never overlaps at any width) */
+    .hud-ship{position:absolute;left:12px;bottom:68px;z-index:16;display:flex;align-items:flex-end;gap:10px;max-width:calc(100% - 230px);pointer-events:auto}
     .hs-left{width:236px;min-width:210px;display:flex;flex-direction:column;gap:4px;padding:9px 12px 8px;border-radius:12px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:var(--shadow)}
     .hs-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
     .hs-name{font-size:13.5px;font-weight:800;color:var(--txt-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
@@ -276,10 +276,9 @@
     .hs-stat svg{width:14px;height:14px;color:var(--txt-2)}
     .hs-stat span{font-size:10px;color:var(--txt-3);white-space:nowrap}
     .hs-stat b{font-size:12.5px;font-weight:800;color:var(--txt-1);font-variant-numeric:tabular-nums;white-space:nowrap}
-    @media (max-width:1640px){.hud-ship{bottom:62px}.hud-ctrl{max-width:calc(100% - 236px)}}
 
     /* Bottom-center Floating Playback Pill */
-    .hud-ctrl{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:17;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:var(--shadow);max-width:calc(100% - 460px);min-width:340px}
+    .hud-ctrl{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:17;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:var(--shadow);max-width:calc(100% - 240px);min-width:340px}
     .ctrl-ic{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;color:var(--txt-2);font-size:11.5px;font-weight:800;border:1px solid transparent;transition:.14s;flex:0 0 auto}
     .ctrl-ic:hover{background:rgba(255,255,255,.07);color:var(--txt-1)}
     .ctrl-ic.on{background:rgba(14,165,233,.2);border-color:rgba(56,189,248,.4);color:#67e8f9}
@@ -700,7 +699,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="../replay-engine.js?v=20261227x"></script>
+<script src="../replay-engine.js?v=20261227y"></script>
 <script>
 (function(){
   'use strict';
@@ -1005,6 +1004,69 @@
     return {
       ally: Math.max(0, Math.min(1000, Math.round(ally))),
       enemy: Math.max(0, Math.min(1000, Math.round(enemy))),
+    };
+  }
+
+  function sampleLiveStatsAt(ent, t, duration) {
+    if (!ent || t <= 0.5) return { hits: 0, kills: 0, dmg: 0, pot: 0 };
+    var dur = Math.max(1, duration || 9999);
+    // Kill count from attributed enemy/ally deathT timestamps
+    var kills = 0;
+    if (ent.killTimes && ent.killTimes.length) {
+      for (var ki = 0; ki < ent.killTimes.length; ki++) {
+        if (ent.killTimes[ki] <= t) kills++;
+      }
+    } else if (ent.kills > 0 && t >= dur - 2) {
+      kills = ent.kills;
+    }
+    // Player entity has exact real-time receiveDamageStat snapshots
+    if (ent.statsTrack && ent.statsTrack.length) {
+      var st = ent.statsTrack;
+      var hits = 0, dmg = 0, pot = 0;
+      for (var i = 0; i < st.length; i++) {
+        if (st[i][0] <= t) { hits = st[i][1]; dmg = st[i][2]; pot = st[i][3]; }
+        else break;
+      }
+      if (t >= dur - 1.5) {
+        if (ent.hits > hits) hits = ent.hits;
+        if (ent.damage > dmg) dmg = ent.damage;
+        if (ent.potentialDamage > pot) pot = ent.potentialDamage;
+      }
+      return { hits: hits, kills: kills, dmg: dmg, pot: pot };
+    }
+    // Other ships: scale dynamically by recorded salvo/hit event timeline
+    var hTimes = ent.hitTimes || [];
+    var dmgFrac = 0;
+    if (hTimes.length) {
+      var passed = 0;
+      for (var hi = 0; hi < hTimes.length; hi++) {
+        if (hTimes[hi] <= t) passed++;
+        else break;
+      }
+      dmgFrac = passed / hTimes.length;
+    } else {
+      var spanStart = Math.max(0, ent.firstT || 0);
+      var spanEnd = Math.max(spanStart + 1, ent.deathT || ent.lastT || dur);
+      dmgFrac = Math.max(0, Math.min(1, (t - spanStart) / (spanEnd - spanStart)));
+    }
+    if (t >= dur - 1.5) dmgFrac = 1;
+    // Potential damage tracks HP-loss progression / combat window
+    var maxHp = ent.maxHP || 0;
+    var curHp = sampleHpAt(ent, t, maxHp);
+    var endHp = ent.survived === false ? 0 : (ent.remainingHP != null ? ent.remainingHP : maxHp);
+    var totalLost = Math.max(0, maxHp - endHp);
+    var potFrac = 0;
+    if (totalLost > 0 && maxHp > 0) {
+      potFrac = Math.max(0, Math.min(1, (maxHp - curHp) / totalLost));
+    } else {
+      potFrac = dmgFrac;
+    }
+    if (t >= dur - 1.5) potFrac = 1;
+    return {
+      hits: ent.hits != null ? Math.round(ent.hits * dmgFrac) : (ent.hitTimes ? Math.round(dmgFrac * ent.hitTimes.length) : 0),
+      kills: kills,
+      dmg: ent.damage != null ? Math.round(ent.damage * dmgFrac) : null,
+      pot: ent.potentialDamage != null ? Math.round(ent.potentialDamage * potFrac) : null,
     };
   }
 
@@ -1476,7 +1538,7 @@
   var RP_DB_NAME = 'pyxcn_wows_replays_v1';
   var RP_STORE = 'replays';
   var RP_MAX_SAVED = 40;
-  var RP_SCHEMA_VER = 3;
+  var RP_SCHEMA_VER = 4;
   var LAST_RP_KEY = 'pyxcn_wowsp_last_rpid';
   var rpDbPromise = null;
 
@@ -1872,10 +1934,11 @@
       hpEl.textContent = isDead ? '已击沉' : (maxHp ? (curHp.toLocaleString() + ' / ' + maxHp.toLocaleString()) : (sel.isPlayer ? '旗舰' : (isEnemy ? '敌军' : '友军')));
       $('hsSil').innerHTML = sideSilhouetteSvg(resolveSilhouettePath(sel, meta), hpPct, repPct, isEnemy, isDead);
 
-      $('stHits').textContent = sel.hits !== null ? String(sel.hits) : String(sel.shotCount || 0);
-      $('stKills').textContent = sel.kills !== null ? String(sel.kills) : '—';
-      $('stDmg').textContent = sel.damage !== null ? fmtWan(sel.damage) : '—';
-      $('stPot').textContent = sel.potentialDamage !== null ? fmtWan(sel.potentialDamage) : '—';
+      var liveSt = sampleLiveStatsAt(sel, curT, d.duration);
+      $('stHits').textContent = String(liveSt.hits);
+      $('stKills').textContent = String(liveSt.kills);
+      $('stDmg').textContent = liveSt.dmg !== null ? fmtWan(liveSt.dmg) : '—';
+      $('stPot').textContent = liveSt.pot !== null ? fmtWan(liveSt.pot) : '—';
     }
     $('timeOut').textContent = fmtClock(curT) + ' / ' + fmtClock(d.duration);
   }
@@ -3060,6 +3123,11 @@
     }
     var posEl = $('stLivePos');
     if (posEl) posEl.textContent = gridCellAt(ent, active.data, curT);
+    var liveTip = sampleLiveStatsAt(ent, curT, active.data.duration);
+    var dEl = $('stLiveDmg'), pEl = $('stLivePot'), kEl = $('stLiveKills');
+    if (dEl) dEl.textContent = liveTip.dmg !== null ? fmtNum(liveTip.dmg) : '—';
+    if (pEl) pEl.textContent = liveTip.pot !== null ? fmtNum(liveTip.pot) : '—';
+    if (kEl) kEl.textContent = String(liveTip.kills);
   }
 
   function closeShipTooltip(){
@@ -3159,6 +3227,7 @@
       specHtml = '<div class="st-stats-msg">暂无该舰船详细参数</div>';
     }
 
+        var liveInit = sampleLiveStatsAt(ent, curT, active.data.duration);
     box.innerHTML =
       '<div class="st-head">' +
         '<div>' +
@@ -3181,9 +3250,9 @@
         '<div class="st-sec-title">当前状态</div>' +
         '<div class="st-hp-head"><span>剩余血量</span><b id="stLiveHp">' + (isDead ? '已击沉' : (maxHp ? curHp.toLocaleString() + ' / ' + maxHp.toLocaleString() : '—')) + '</b></div>' +
         '<div class="st-hp-bar"><i id="stLiveHpBar" style="width:' + hpPct.toFixed(1) + '%;background:' + hpCol + '"></i></div>' +
-        '<div class="st-row"><span>伤害</span><b>' + (ent.damage !== null ? fmtNum(ent.damage) : '—') + '</b></div>' +
-        '<div class="st-row"><span>承伤</span><b>' + (ent.potentialDamage !== null ? fmtNum(ent.potentialDamage) : '—') + '</b></div>' +
-        '<div class="st-row"><span>击杀</span><b>' + (ent.kills !== null ? String(ent.kills) : '0') + '</b></div>' +
+        '<div class="st-row"><span>伤害</span><b id="stLiveDmg">' + (liveInit.dmg !== null ? fmtNum(liveInit.dmg) : '—') + '</b></div>' +
+        '<div class="st-row"><span>承伤</span><b id="stLivePot">' + (liveInit.pot !== null ? fmtNum(liveInit.pot) : '—') + '</b></div>' +
+        '<div class="st-row"><span>击杀</span><b id="stLiveKills">' + String(liveInit.kills) + '</b></div>' +
         '<div class="st-row"><span>位置</span><b id="stLivePos">' + esc(gridCellAt(ent, active.data, curT)) + '</b></div>' +
       '</div>' +
       '<div class="st-sec">' +

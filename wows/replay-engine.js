@@ -775,6 +775,109 @@
     return out;
   }
 
+  function decodeDamageStat(bytes, dv, base, al) {
+    if (al < 2) return null;
+    var plen = bytes[base];
+    if (plen < 2 || 1 + plen > al) return null;
+    var start = base + 1;
+    var end = start + plen;
+    if (bytes[start] !== 0x80) return null; // Not Pickle
+    var off = start;
+    var stack = [];
+    var marks = [];
+    while (off < end) {
+      var op = bytes[off++];
+      if (op === 0x80) {
+        if (off >= end) return null;
+        off++; // proto version
+      } else if (op === 0x7d) {
+        stack.push(new Map());
+      } else if (op === 0x5d) {
+        stack.push([]);
+      } else if (op === 0x28) {
+        marks.push(stack.length);
+      } else if (op === 0x71) {
+        if (off >= end) return null;
+        off++; // BINPUT u8
+      } else if (op === 0x72) {
+        if (off + 4 > end) return null;
+        off += 4; // LONG_BINPUT u32
+      } else if (op === 0x4b) {
+        if (off >= end) return null;
+        stack.push(bytes[off++]);
+      } else if (op === 0x4d) {
+        if (off + 2 > end) return null;
+        stack.push(dv.getUint16(off, true));
+        off += 2;
+      } else if (op === 0x4a) {
+        if (off + 4 > end) return null;
+        stack.push(dv.getInt32(off, true));
+        off += 4;
+      } else if (op === 0x8a) {
+        if (off >= end) return null;
+        var ln = bytes[off++];
+        if (off + ln > end) return null;
+        var val = 0;
+        for (var bi = 0; bi < ln && bi < 6; bi++) val += bytes[off + bi] * Math.pow(256, bi);
+        if (ln > 0 && (bytes[off + ln - 1] & 0x80)) val -= Math.pow(256, ln);
+        stack.push(val);
+        off += ln;
+      } else if (op === 0x47) {
+        if (off + 8 > end) return null;
+        stack.push(dv.getFloat64(off, false)); // BIG-ENDIAN IEEE 754 float64
+        off += 8;
+      } else if (op === 0x85) {
+        if (stack.length < 1) return null;
+        stack.push([stack.pop()]);
+      } else if (op === 0x86) {
+        if (stack.length < 2) return null;
+        var b2 = stack.pop(), a2 = stack.pop();
+        stack.push([a2, b2]);
+      } else if (op === 0x87) {
+        if (stack.length < 3) return null;
+        var c3 = stack.pop(), b3 = stack.pop(), a3 = stack.pop();
+        stack.push([a3, b3, c3]);
+      } else if (op === 0x74) {
+        if (!marks.length) return null;
+        stack.push(stack.splice(marks.pop()));
+      } else if (op === 0x65) {
+        if (!marks.length) return null;
+        var items = stack.splice(marks.pop());
+        var list = stack[stack.length - 1];
+        if (Array.isArray(list)) for (var li = 0; li < items.length; li++) list.push(items[li]);
+      } else if (op === 0x61) {
+        if (stack.length < 2) return null;
+        var item = stack.pop();
+        var arr = stack[stack.length - 1];
+        if (Array.isArray(arr)) arr.push(item);
+      } else if (op === 0x73) {
+        if (stack.length < 3) return null;
+        var vS = stack.pop(), kS = stack.pop(), dS = stack[stack.length - 1];
+        if (dS instanceof Map) dS.set(kS, vS);
+      } else if (op === 0x75) {
+        if (!marks.length) return null;
+        var kv = stack.splice(marks.pop());
+        var dM = stack[stack.length - 1];
+        if (dM instanceof Map) {
+          for (var mi = 0; mi + 1 < kv.length; mi += 2) dM.set(kv[mi], kv[mi + 1]);
+        }
+      } else if (op === 0x2e) {
+        break; // STOP
+      } else {
+        return null;
+      }
+    }
+    var top = stack[stack.length - 1];
+    if (!(top instanceof Map)) return null;
+    var entries = [];
+    top.forEach(function (v, k) {
+      if (Array.isArray(k) && k.length >= 2 && Array.isArray(v) && v.length >= 2) {
+        entries.push({ weapon: Number(k[0]) || 0, category: Number(k[1]) || 0, count: Number(v[0]) || 0, total: Number(v[1]) || 0 });
+      }
+    });
+    return entries;
+  }
+
   function isGlobalWeatherParam(id) {
     return ((id & 0xFFFF) === 0xC7B0) && (((id >>> 16) & 0xF) === 4) && ((id >>> 24) >= 0xFD);
   }
@@ -957,6 +1060,7 @@
     var artMid = is1510Plus ? 127 : 126;
     var torpMid = is1510Plus ? 128 : 127;
     var shotKillMid = is1510Plus ? 131 : 130;
+    var damageStatMid = is1510Plus ? 164 : 163;
     var hasShotKillBallistics = (ver.major > 12) || (ver.major === 12 && ver.minor >= 7);
 
     var vehByShipId = new Map();
@@ -1028,6 +1132,8 @@
     var shells = [];
     var torpedoes = [];
     var shotKillsByKey = new Map();
+    var damageStatMap = new Map(); // "weapon:category" -> [count, total]
+    var playerStatsTrack = []; // [t, hits, dmg, pot]
     var weatherTransitions = [];
     var weatherNotifications = [];
     var smokes = [];
@@ -1254,6 +1360,28 @@
           } else if (mid === torpMid && torpedoes.length < 2400) {
             var tpArr = decodeTorpedoPack(decomp, dv, base + 12, al, clk);
             for (var tpi = 0; tpi < tpArr.length; tpi++) torpedoes.push(tpArr[tpi]);
+          } else if (mid === damageStatMid) {
+            var dsArr = decodeDamageStat(decomp, dv, base + 12, al);
+            if (dsArr && dsArr.length) {
+              for (var dsi = 0; dsi < dsArr.length; dsi++) {
+                var ds = dsArr[dsi];
+                damageStatMap.set(ds.weapon + ':' + ds.category, [ds.count, ds.total]);
+              }
+              var dsHits = 0, dsDmg = 0, dsPot = 0;
+              damageStatMap.forEach(function (val, key) {
+                var parts = key.split(':');
+                var wpn = Number(parts[0]);
+                var cat = Number(parts[1]);
+                if (cat === 0) {
+                  dsDmg += val[1];
+                  dsHits += val[0];
+                } else if (cat === 3 && (wpn === 1 || wpn === 2)) {
+                  // Potential damage: weapon 1 (shells) + weapon 2 (torps/bombs); weapon 12 is spotting
+                  dsPot += val[1];
+                }
+              });
+              playerStatsTrack.push([Math.round(clk * 10) / 10, Math.round(dsHits), Math.round(dsDmg), Math.round(dsPot)]);
+            }
           } else if (mid === shotKillMid) {
             var skArr = decodeShotKills(decomp, dv, base + 12, al, clk, hasShotKillBallistics);
             for (var ski = 0; ski < skArr.length; ski++) {
@@ -1400,6 +1528,55 @@
 
     var entities = [];
     var durFinal = Math.max(maxClock, 1);
+    // Collect per-entity hit event timestamps (from shotKill-joined shells/torpedoes or salvo arrivals)
+    var hitTimesByEid = new Map();
+    for (var hsi = 0; hsi < shells.length; hsi++) {
+      var hsh = shells[hsi];
+      var arrH = hitTimesByEid.get(hsh.ownerId);
+      if (!arrH) { arrH = []; hitTimesByEid.set(hsh.ownerId, arrH); }
+      arrH.push(Math.round((hsh.t + (hsh.dur || 0)) * 10) / 10);
+    }
+    for (var hti = 0; hti < torpedoes.length; hti++) {
+      var htp = torpedoes[hti];
+      if (htp.killT !== undefined && htp.hitType > 0) {
+        var arrT = hitTimesByEid.get(htp.ownerId);
+        if (!arrT) { arrT = []; hitTimesByEid.set(htp.ownerId, arrT); }
+        arrT.push(htp.killT);
+      }
+    }
+    hitTimesByEid.forEach(function (arr, eidH) {
+      arr.sort(function (a, b) { return a - b; });
+      if (arr.length > 200) {
+        var stride = arr.length / 200;
+        var slim = [];
+        for (var si = 0; si < 200; si++) slim.push(arr[Math.floor(si * stride)]);
+        hitTimesByEid.set(eidH, slim);
+      }
+    });
+
+    // Determine each entity's deathT first so we can attribute approximate killTimes
+    var enemyDeaths = [];
+    var allyDeaths = [];
+    tracks.forEach(function (tr, eidD) {
+      var infoD = entityInfo.get(eidD);
+      if (!infoD) return;
+      var brD = brByName.get(infoD.rawName || infoD.name) || null;
+      var hpSD = hpTracks.get(eidD) || [];
+      var dT = null;
+      for (var hiD = 0; hiD < hpSD.length; hiD++) {
+        if (hpSD[hiD][1] <= 0) { dT = hpSD[hiD][0]; break; }
+      }
+      if (dT === null && brD && brD.survived === false && tr[tr.length - 1][0] < durFinal - 2) {
+        dT = tr[tr.length - 1][0];
+      }
+      if (dT !== null) {
+        if (infoD.relation === 2) enemyDeaths.push(dT);
+        else allyDeaths.push(dT);
+      }
+    });
+    enemyDeaths.sort(function (a, b) { return a - b; });
+    allyDeaths.sort(function (a, b) { return a - b; });
+
     tracks.forEach(function (tr, eid) {
       if (tr.length < 1) return;
       var info = entityInfo.get(eid) || {
@@ -1425,6 +1602,25 @@
       if (deathT === null && br && br.survived === false && tr[tr.length - 1][0] < durFinal - 2) {
         deathT = tr[tr.length - 1][0];
       }
+      var hTimes = hitTimesByEid.get(eid) || [];
+      var kCount = br ? (br.kills || 0) : 0;
+      var kTimes = [];
+      if (kCount > 0) {
+        var pool = (info.relation === 2 ? allyDeaths : enemyDeaths).slice();
+        if (hTimes.length && pool.length) {
+          pool.sort(function (da, db) {
+            var bestA = Infinity, bestB = Infinity;
+            for (var ai = 0; ai < hTimes.length; ai++) {
+              var d1 = Math.abs(hTimes[ai] - da); if (d1 < bestA) bestA = d1;
+              var d2 = Math.abs(hTimes[ai] - db); if (d2 < bestB) bestB = d2;
+            }
+            return bestA - bestB;
+          });
+          kTimes = pool.slice(0, kCount).sort(function (a, b) { return a - b; });
+        } else if (pool.length) {
+          kTimes = pool.slice(0, kCount);
+        }
+      }
       entities.push({
         eid: eid,
         name: info.name,
@@ -1440,6 +1636,9 @@
         samples: tr,
         hpSamples: hpS,
         regenSamples: regenTracks.get(eid) || [],
+        statsTrack: info.isPlayer ? playerStatsTrack : null,
+        hitTimes: hTimes,
+        killTimes: kTimes,
         build: buildByEid.get(eid) || null,
         dist: Math.round(dist * 10) / 10,
         shotCount: shotCountByEid.get(eid) || 0,
