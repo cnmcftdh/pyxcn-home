@@ -242,6 +242,20 @@
 
     /* Operations Task Panel */
     .op-panel{position:absolute;top:58px;left:54px;z-index:16;width:276px;max-width:calc(100% - 76px);border-radius:10px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:var(--shadow);overflow:hidden;font-size:11.5px}
+    /* Top-right Weather / Cyclone Badge (matching langyo/wowsp HoloWeatherBadge) */
+    .weather-badge{position:absolute;top:12px;right:12px;z-index:16;display:flex;align-items:center;gap:9px;padding:8px 13px;border-radius:12px;background:var(--glass);border:1px solid rgba(251,191,36,.38);backdrop-filter:blur(14px);box-shadow:var(--shadow);pointer-events:none;max-width:250px}
+    .weather-badge.is-shifting,.weather-badge.is-active{border-color:rgba(56,189,248,.48);background:linear-gradient(135deg,rgba(12,26,46,.92),rgba(20,44,72,.88))}
+    .weather-badge.is-clearing{border-color:rgba(148,163,184,.32)}
+    .wb-ico{font-size:17px;line-height:1;flex:0 0 auto}
+    .wb-body{display:flex;flex-direction:column;gap:2px;min-width:0}
+    .wb-title{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#fef3c7;white-space:nowrap}
+    .weather-badge.is-shifting .wb-title,.weather-badge.is-active .wb-title{color:#bae6fd}
+    .weather-badge.is-clearing .wb-title{color:#cbd5e1}
+    .wb-phase{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:999px;background:rgba(251,191,36,.18);color:#fde68a}
+    .weather-badge.is-shifting .wb-phase,.weather-badge.is-active .wb-phase{background:rgba(56,189,248,.2);color:#7dd3fc}
+    .weather-badge.is-clearing .wb-phase{background:rgba(148,163,184,.16);color:#cbd5e1}
+    .wb-meta{font-size:11px;color:#cbd5e1;font-variant-numeric:tabular-nums;white-space:nowrap}
+    @media (max-width:720px){.weather-badge{top:74px;right:8px;padding:6px 9px;gap:6px}}
     .op-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;cursor:pointer;border-bottom:1px solid var(--line);user-select:none}
     .op-head b{font-size:12.5px;font-weight:800;color:var(--txt-1);display:flex;align-items:center;gap:6px}
     .op-head .op-sub{color:var(--txt-3);font-weight:600;font-size:11.5px}
@@ -498,6 +512,7 @@
         <!-- Floating HUD (shown when active replay loaded) -->
         <div id="replayHud" style="display:none">
           <div class="hud-team-strip" id="teamStrip"></div>
+          <div class="weather-badge" id="weatherBadge" style="display:none"></div>
           <div class="ts-hover-pill" id="tsHoverPill"></div>
           <div class="ship-tooltip" id="shipTooltip"></div>
           <div class="op-panel" id="opTaskPanel" style="display:none">
@@ -630,7 +645,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="../replay-engine.js?v=20261227u"></script>
+<script src="../replay-engine.js?v=20261227v"></script>
 <script>
 (function(){
   'use strict';
@@ -648,6 +663,7 @@
 
   var shipsArr = [];
   var shipById = new Map();
+  var shipsExtra = {};
   var mapsData = {};
   var silData = null; // { p: string[], c: {code: idx}, n: {normName: idx} }
   var buildCatalog = null; // { m: {}, a: {}, s: {} }
@@ -659,6 +675,12 @@
     arr.forEach(function(s){ shipById.set(Number(s.id)>>>0, s); });
     shipsLoaded = true;
     if (active) { renderSidebar(); updateHud(); draw(); renderScoreboard(); }
+  }).catch(function(){});
+
+  fetch('../data/ships-extra.json?v=20261227v').then(function(r){ return r.json(); }).then(function(d){
+    shipsExtra = d || {};
+    if (tooltipEid) renderShipTooltip(tooltipEid);
+    if (active) draw();
   }).catch(function(){});
 
   fetch('../data/maps.json?v=20261227k').then(function(r){ return r.json(); }).then(function(d){
@@ -721,6 +743,133 @@
       }
     }
     return bestT;
+  }
+
+  // ===== Global Weather / Cyclone Timeline (ported from langyo/wowsp weather.ts) =====
+  var WEATHER_PARAMS = {
+    4293183408: { kind: 'calm', visUnits: 2000, bad: 0 },
+    4292134832: { kind: 'calm', visUnits: 2000, bad: 0 },
+    4291086256: { kind: 'calm', visUnits: 2000, bad: 0 },
+    4290037680: { kind: 'calm', visUnits: 2000, bad: 0 },
+    4288989104: { kind: 'calm', visUnits: 2000, bad: 0 },
+    4286891952: { kind: 'calm', visUnits: 2000, bad: 0 },
+    4285843376: { kind: 'calm', visUnits: 2000, bad: 0 },
+    4282697648: { kind: 'calm', visUnits: 2000, bad: 0 },
+    4271163312: { kind: 'calm', visUnits: 2000, bad: 0 },
+    4266969008: { kind: 'calm', visUnits: 2000, bad: 0 },
+    4261726128: { kind: 'calm', visUnits: 2000, bad: 0 },
+    4277454768: { kind: 'storm', visUnits: 587, bad: 0 },
+    4287940528: { kind: 'cyclone', visUnits: 266.6664, bad: 1 },
+    4283746224: { kind: 'cyclone', visUnits: 266.6664, bad: 1 },
+    4284794800: { kind: 'snowstorm', visUnits: 266.6664, bad: 1 },
+    4269066160: { kind: 'storm', visUnits: 399.9996, bad: 1 },
+    4268017584: { kind: 'storm', visUnits: 399.9996, bad: 1 },
+    4275357616: { kind: 'storm', visUnits: 570, bad: 1 },
+    4265920432: { kind: 'cvc', visUnits: 1333.332, bad: 1 },
+    4264871856: { kind: 'cvc', visUnits: 466.6662, bad: 1 },
+    4263823280: { kind: 'cvc', visUnits: 433.3329, bad: 1 },
+    4262774704: { kind: 'cvc', visUnits: 1333.332, bad: 1 },
+  };
+  var WEATHER_KIND_CN = { cyclone: '气旋', storm: '暴风雨', snowstorm: '暴风雪', cvc: '特殊天气', calm: '晴朗', other: '特殊天气' };
+  var WEATHER_PHASE_CN = { incoming: '即将来临', shifting: '正在形成', active: '进行中', clearing: '正在消散' };
+
+  function weatherParamInfo(id) {
+    return WEATHER_PARAMS[id] || { kind: 'other', visUnits: null, bad: 0 };
+  }
+
+  function weatherStateAt(weather, t) {
+    if (!weather) return null;
+    var trs = weather.transitions || [];
+    var nts = weather.notifications || [];
+    var act = null;
+    for (var i = 0; i < trs.length; i++) {
+      var tr = trs[i];
+      if (tr.startTime <= t && tr.fromParam !== tr.toParam) act = tr;
+    }
+    if (act) {
+      var span = Math.max(1, act.endTime - act.startTime);
+      var p = Math.min(1, Math.max(0, (t - act.startTime) / span));
+      var from = weatherParamInfo(act.fromParam);
+      var to = weatherParamInfo(act.toParam);
+      var visUnits = (from.visUnits != null && to.visUnits != null) ? (from.visUnits + (to.visUnits - from.visUnits) * p) : null;
+      var clearing = to.kind === 'calm';
+      if (!clearing || p < 1) {
+        return {
+          phase: clearing ? 'clearing' : (p < 1 ? 'shifting' : 'active'),
+          kind: to.kind,
+          fromKind: from.kind,
+          visUnits: visUnits,
+          badness: from.bad + (to.bad - from.bad) * p,
+          etaSeconds: null,
+          targetVisUnits: to.visUnits,
+          restrictive: to.visUnits != null && to.visUnits < 1500,
+        };
+      }
+    }
+    for (var j = 0; j < nts.length; j++) {
+      var n = nts[j];
+      if (n.atTime > t) {
+        var toN = weatherParamInfo(n.param);
+        if (toN.kind === 'calm') continue;
+        return {
+          phase: 'incoming',
+          kind: toN.kind,
+          fromKind: 'calm',
+          visUnits: null,
+          badness: 0,
+          etaSeconds: n.atTime - t,
+          targetVisUnits: toN.visUnits,
+          restrictive: toN.visUnits != null && toN.visUnits < 1500,
+        };
+      }
+    }
+    return null;
+  }
+
+  function updateWeatherBadge(d) {
+    var el = $('weatherBadge');
+    if (!el) return;
+    var v = weatherStateAt(d && d.weather, curT);
+    if (!v || (v.phase !== 'incoming' && !v.restrictive && v.kind === 'calm')) {
+      el.style.display = 'none';
+      return v;
+    }
+    if (v.phase === 'incoming' && !v.restrictive && v.kind === 'calm') {
+      el.style.display = 'none';
+      return v;
+    }
+    var namedKind = v.phase === 'clearing' ? v.fromKind : v.kind;
+    if (namedKind === 'calm') { el.style.display = 'none'; return v; }
+    var title = WEATHER_KIND_CN[namedKind] || '特殊天气';
+    var phaseLbl = WEATHER_PHASE_CN[v.phase] || '';
+    var ico = namedKind === 'cyclone' ? '⛈' : (namedKind === 'snowstorm' ? '❄' : '🌧');
+    var meta = '';
+    if (v.phase === 'incoming' && v.etaSeconds != null) {
+      meta = fmtClock(v.etaSeconds) + ' 后来临';
+      if (v.restrictive && v.targetVisUnits != null) {
+        meta += ' · 能见度 ' + ((v.targetVisUnits * 30) / 1000).toFixed(1).replace(/\.0$/, '') + ' km';
+      }
+    } else if (v.visUnits != null) {
+      meta = '能见度 ' + ((v.visUnits * 30) / 1000).toFixed(1).replace(/\.0$/, '') + ' km';
+    }
+    el.className = 'weather-badge is-' + v.phase;
+    el.innerHTML =
+      '<span class="wb-ico">' + ico + '</span>' +
+      '<div class="wb-body">' +
+        '<div class="wb-title">' + esc(title) + '<span class="wb-phase">' + esc(phaseLbl) + '</span></div>' +
+        (meta ? '<div class="wb-meta">' + esc(meta) + '</div>' : '') +
+      '</div>';
+    el.style.display = 'flex';
+    return v;
+  }
+
+  function resolveTorpRangeKm(ownEnt, ownMeta) {
+    var ex = (ownEnt && ownEnt.shipId) ? shipsExtra[String(ownEnt.shipId >>> 0)] : null;
+    var stype = ownMeta ? ownMeta.type : (ownEnt && ownEnt.shipClassHint) || '';
+    if (stype === 'AirCarrier') return 6.0;
+    if (ex && Number(ex.torp) > 0) return Number(ex.torp);
+    if (stype === 'Destroyer' || stype === 'Submarine') return 12.0;
+    return 10.0;
   }
 
   // ===== Ship Class Icons (exact langyo/wowsp ship_class_glyphs.py 20x11 geometry) =====
@@ -1508,6 +1657,7 @@
     $('hudShotBtn').addEventListener('click', exportScreenshot);
 
     renderOpTasks(d);
+    updateWeatherBadge(d);
 
     var allies = d.entities.filter(function(e){ return e.relation !== 2; });
     var enemies = d.entities.filter(function(e){ return e.relation === 2; });
@@ -1879,20 +2029,27 @@
     }
     if (layers.torps && d.torpedoes && d.torpedoes.length) {
       var torpPolys = getMapPolys(d);
-      var maxTorpT = 75;
       for (var tpi = 0; tpi < d.torpedoes.length; tpi++) {
         var tp = d.torpedoes[tpi];
         var tdt = curT - tp.t;
         if (tdt < 0) continue;
         var spdT = tp.spd || 4.5;
-        if (tp._hitHalf !== half || tp._hitPolyN !== torpPolys.length) {
-          tp._hitT = computeTorpHitT(tp, spdT, maxTorpT, torpPolys, half);
+        var ownT = entById.get(tp.ownerId);
+        var ownMetaT = ownT ? resolveShipMeta(ownT.shipId) : null;
+        var maxRangeKm = resolveTorpRangeKm(ownT, ownMetaT);
+        var maxRangeT = (maxRangeKm * 33.333) / Math.max(0.5, spdT);
+        var hasKill = (tp.killT !== undefined && tp.killT > tp.t);
+        var baseLimitT = hasKill ? Math.max(0.1, tp.killT - tp.t) : maxRangeT;
+        if (tp._hitHalf !== half || tp._hitPolyN !== torpPolys.length || tp._baseLim !== baseLimitT) {
+          tp._islandT = computeTorpHitT(tp, spdT, baseLimitT, torpPolys, half);
           tp._hitHalf = half;
           tp._hitPolyN = torpPolys.length;
+          tp._baseLim = baseLimitT;
         }
-        var hitT = tp._hitT;
-        if (tdt > hitT + 1.8) continue;
-        var ownT = entById.get(tp.ownerId);
+        var hitT = Math.min(baseLimitT, tp._islandT);
+        var hitIsland = (tp._islandT < baseLimitT - 0.05);
+        var stoppedByImpact = hitIsland || (hasKill && tp.hitType > 0);
+        if (tdt > hitT + (stoppedByImpact ? 1.8 : 0.05)) continue;
         var isEnT = ownT ? (ownT.relation === 2) : false;
         if (tdt <= hitT) {
           var txN = tp.x + tp.dx * spdT * tdt, tzN = tp.z + tp.dz * spdT * tdt;
@@ -1905,8 +2062,8 @@
             ctx.fillStyle = isEnT ? '#fca5a5' : '#a5f3fc';
             ctx.beginPath(); ctx.arc(pTp.x, pTp.y, 2.2, 0, Math.PI * 2); ctx.fill();
           }
-        } else if (hitT < maxTorpT) {
-          // Stopped at island — draw fading impact ripple
+        } else if (stoppedByImpact) {
+          // Stopped at island or ship hit — draw fading impact ripple (never on max-range fade-out)
           var irp = (tdt - hitT) / 1.8;
           var ix = tp.x + tp.dx * spdT * hitT, iz = tp.z + tp.dz * spdT * hitT;
           var irad = 3 + irp * 11;
@@ -2258,6 +2415,16 @@
         }
       }
     });
+
+    var wView = updateWeatherBadge(d);
+    if (wView && wView.badness > 0.01) {
+      var sa = Math.min(0.32, wView.badness * 0.28);
+      var sg = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.18, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
+      sg.addColorStop(0, 'rgba(6, 16, 30, ' + (sa * 0.45).toFixed(3) + ')');
+      sg.addColorStop(1, 'rgba(4, 10, 22, ' + (sa * 1.15).toFixed(3) + ')');
+      ctx.fillStyle = sg;
+      ctx.fillRect(0, 0, w, h);
+    }
 
     drawMinimap(d, camera);
   }
@@ -2748,30 +2915,49 @@
     }
 
     var specHtml = '';
-    if (meta) {
+    var exShip = ent.shipId ? (shipsExtra[String(ent.shipId >>> 0)] || null) : null;
+    if (meta || exShip) {
       specHtml += '<div class="st-group-lbl">存活性</div>';
-      specHtml += '<div class="st-row"><span>血量</span><b>' + fmtNum(meta.hp) + '</b></div>';
-      if (meta.arty) {
-        var cleanSlots = meta.arty.slots ? String(meta.arty.slots).replace(/\t+/g, ' + ') : '';
+      specHtml += '<div class="st-row"><span>血量</span><b>' + fmtNum((meta && meta.hp) || (exShip && exShip.hp) || maxHp) + '</b></div>';
+      var artyM = (meta && meta.arty) || (exShip && exShip.arty) || null;
+      if (artyM || (exShip && exShip.sec)) {
+        var cleanSlots = (artyM && artyM.slots) ? String(artyM.slots).replace(/\t+/g, ' + ') : '';
         specHtml += '<div class="st-group-lbl">主炮组</div>';
-        if (meta.arty.rng) specHtml += '<div class="st-row"><span>主炮射程</span><b>' + meta.arty.rng + ' km</b></div>';
-        if (meta.arty.rld) specHtml += '<div class="st-row"><span>装填时间</span><b>' + meta.arty.rld + ' s</b></div>';
-        if (meta.arty.cal) specHtml += '<div class="st-row"><span>口径 / 布局</span><b>' + meta.arty.cal + ' mm' + (cleanSlots ? ' · ' + esc(cleanSlots) : '') + '</b></div>';
+        if (artyM && artyM.rng) specHtml += '<div class="st-row"><span>主炮射程</span><b>' + artyM.rng + ' km</b></div>';
+        if (exShip && exShip.sec) specHtml += '<div class="st-row"><span>副炮射程</span><b>' + exShip.sec + ' km</b></div>';
+        if (artyM && artyM.rld) specHtml += '<div class="st-row"><span>装填时间</span><b>' + artyM.rld + ' s</b></div>';
+        if (artyM && artyM.cal) specHtml += '<div class="st-row"><span>口径 / 布局</span><b>' + artyM.cal + ' mm' + (cleanSlots ? ' · ' + esc(cleanSlots) : '') + '</b></div>';
       }
-      if (meta.torp) {
+      if ((exShip && exShip.aa) && (exShip.aa.near || exShip.aa.medium || exShip.aa.far)) {
+        specHtml += '<div class="st-group-lbl">防空</div>';
+        if (exShip.aa.near) specHtml += '<div class="st-row"><span>近程防空圈</span><b>' + exShip.aa.near.r + ' km · ' + exShip.aa.near.dps + '</b></div>';
+        if (exShip.aa.medium) specHtml += '<div class="st-row"><span>中程防空圈</span><b>' + exShip.aa.medium.r + ' km · ' + exShip.aa.medium.dps + '</b></div>';
+        if (exShip.aa.far) specHtml += '<div class="st-row"><span>远程防空圈</span><b>' + exShip.aa.far.r + ' km · ' + exShip.aa.far.dps + '</b></div>';
+      }
+      if (exShip && exShip.asw) {
+        specHtml += '<div class="st-group-lbl">反潜</div>';
+        specHtml += '<div class="st-row"><span>空袭距离</span><b>' + exShip.asw.r + ' km' + (exShip.asw.n ? ' · ' + exShip.asw.n + ' 波' : '') + '</b></div>';
+      }
+      if ((exShip && exShip.torp) || (meta && meta.torp)) {
         specHtml += '<div class="st-group-lbl">鱼雷</div>';
-        specHtml += '<div class="st-row"><span>鱼雷配置</span><b>' + esc(typeof meta.torp === 'object' ? (meta.torp.rng ? meta.torp.rng + ' km' : '已配备') : String(meta.torp)) + '</b></div>';
+        var torpTxt = (exShip && exShip.torp) ? (exShip.torp + ' km') : (typeof meta.torp === 'object' ? (meta.torp.rng ? meta.torp.rng + ' km' : '已配备') : String(meta.torp));
+        specHtml += '<div class="st-row"><span>鱼雷射程</span><b>' + esc(torpTxt) + '</b></div>';
       }
-      if (meta.spd || meta.rud || meta.turn) {
+      var spdV = (meta && meta.spd) || (exShip && exShip.spd);
+      var rudV = (meta && meta.rud) || (exShip && exShip.rud);
+      var turnV = (meta && meta.turn) || (exShip && exShip.turn);
+      if (spdV || rudV || turnV) {
         specHtml += '<div class="st-group-lbl">机动性</div>';
-        if (meta.spd) specHtml += '<div class="st-row"><span>最高航速</span><b>' + meta.spd + ' 节</b></div>';
-        if (meta.rud) specHtml += '<div class="st-row"><span>转舵时间</span><b>' + meta.rud + ' s</b></div>';
-        if (meta.turn) specHtml += '<div class="st-row"><span>回转半径</span><b>' + fmtNum(meta.turn) + ' m</b></div>';
+        if (spdV) specHtml += '<div class="st-row"><span>最高航速</span><b>' + spdV + ' 节</b></div>';
+        if (rudV) specHtml += '<div class="st-row"><span>转舵时间</span><b>' + rudV + ' s</b></div>';
+        if (turnV) specHtml += '<div class="st-row"><span>回转半径</span><b>' + fmtNum(turnV) + ' m</b></div>';
       }
-      if (meta.detSea || meta.detAir) {
+      var detS = (meta && meta.detSea) || (exShip && exShip.det);
+      var detA = (meta && meta.detAir) || (exShip && exShip.detAir);
+      if (detS || detA) {
         specHtml += '<div class="st-group-lbl">隐蔽性</div>';
-        if (meta.detSea) specHtml += '<div class="st-row"><span>对海被侦测</span><b>' + meta.detSea + ' km</b></div>';
-        if (meta.detAir) specHtml += '<div class="st-row"><span>对空被侦测</span><b>' + meta.detAir + ' km</b></div>';
+        if (detS) specHtml += '<div class="st-row"><span>对海被侦测</span><b>' + detS + ' km</b></div>';
+        if (detA) specHtml += '<div class="st-row"><span>对空被侦测</span><b>' + detA + ' km</b></div>';
       }
     } else {
       specHtml = '<div class="st-stats-msg">暂无该舰船详细参数</div>';

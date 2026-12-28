@@ -640,6 +640,7 @@
         var tx = dv.getFloat32(so + 20, true);
         var ty = dv.getFloat32(so + 24, true);
         var tz = dv.getFloat32(so + 28, true);
+        var shotId = dv.getUint16(so + 32, true);
         var tLeft = dv.getFloat32(so + 36, true);
         if (!Number.isFinite(x) || !Number.isFinite(z) || !Number.isFinite(tx) || !Number.isFinite(tz)) continue;
         if (Math.abs(x) > 1500 || Math.abs(z) > 1500 || Math.abs(tx) > 1500 || Math.abs(tz) > 1500) continue;
@@ -653,6 +654,7 @@
           t: Math.round(time * 10) / 10,
           ownerId: ownerId,
           salvoId: salvoId,
+          shotId: shotId,
           ammoId: ammoId >>> 0,
           x: Math.round(x * 10) / 10,
           y: Math.round(Math.max(0, y) * 10) / 10,
@@ -668,31 +670,48 @@
     return out;
   }
 
+  function skipNullableDict(bytes, state, end, bodyLen) {
+    if (state.off >= end) return false;
+    var flag = bytes[state.off++];
+    var skip = (flag === 0) ? 0 : (flag === 1 ? bodyLen : bodyLen - 1);
+    if (state.off + skip > end) return false;
+    state.off += skip;
+    return true;
+  }
+
   function decodeTorpedoPack(bytes, dv, base, al, time) {
     var out = [];
     if (al < 47) return out;
     var packs = bytes[base];
     if (packs < 1 || packs > 12) return out;
-    var off = base + 1;
+    var state = { off: base + 1 };
     var end = base + al;
     for (var pi = 0; pi < packs; pi++) {
-      if (off + 17 > end) return [];
-      var ownerId = dv.getInt32(off + 4, true);
-      var cnt = bytes[off + 16];
-      off += 17;
-      if (cnt > 24 || off + cnt * 29 > end) return [];
+      if (state.off + 17 > end) break;
+      var paramsId = dv.getUint32(state.off, true);
+      var ownerId = dv.getInt32(state.off + 4, true);
+      var salvoId = dv.getInt32(state.off + 8, true);
+      var cnt = bytes[state.off + 16];
+      state.off += 17;
+      if (cnt > 32) break;
       for (var ti = 0; ti < cnt; ti++) {
-        var to = off;
+        var to = state.off;
         if (to + 29 > end) return out;
         var x = dv.getFloat32(to, true);
         var z = dv.getFloat32(to + 8, true);
         var dx = dv.getFloat32(to + 12, true);
         var dz = dv.getFloat32(to + 20, true);
+        var shotId = dv.getUint16(to + 24, true);
+        var armed = bytes[to + 26] !== 0;
         if (Number.isFinite(x) && Number.isFinite(z) && Math.abs(x) < 1500 && Math.abs(z) < 1500) {
           var dl = Math.hypot(dx, dz) || 1;
           out.push({
             t: Math.round(time * 10) / 10,
             ownerId: ownerId,
+            paramsId: paramsId >>> 0,
+            salvoId: salvoId,
+            shotId: shotId,
+            armed: armed,
             x: Math.round(x * 10) / 10,
             z: Math.round(z * 10) / 10,
             dx: Math.round((dx / dl) * 1000) / 1000,
@@ -700,12 +719,89 @@
             spd: Math.round(Math.max(1.5, Math.min(12, dl)) * 100) / 100,
           });
         }
-        // Minimal safe advance for variable trailing nullable maneuver/acoustic dicts
-        off += 29;
-        if (packs > 1 || cnt > 1) return out;
+        state.off += 27;
+        // maneuverDump: 44 bytes, acousticDump: 31 bytes (verified from langyo/wowsp events.rs)
+        if (!skipNullableDict(bytes, state, end, 44)) return out;
+        if (!skipNullableDict(bytes, state, end, 31)) return out;
       }
     }
     return out;
+  }
+
+  function decodeShotKills(bytes, dv, base, al, time, hasBallistics) {
+    var out = [];
+    if (al < 7) return out;
+    var packs = bytes[base];
+    if (packs < 1 || packs > 64) return out;
+    var state = { off: base + 1 };
+    var end = base + al;
+    for (var pi = 0; pi < packs; pi++) {
+      if (state.off + 6 > end) break;
+      var ownerId = dv.getInt32(state.off, true);
+      var hitType = bytes[state.off + 4];
+      var kills = bytes[state.off + 5];
+      state.off += 6;
+      for (var ki = 0; ki < kills; ki++) {
+        var fixed = hasBallistics ? 15 : 14;
+        if (state.off + fixed > end) return out;
+        var x = dv.getFloat32(state.off, true);
+        var z = dv.getFloat32(state.off + 8, true);
+        var shotId = dv.getUint16(state.off + 12, true);
+        if (Number.isFinite(x) && Number.isFinite(z) && Math.abs(x) < 2000 && Math.abs(z) < 2000) {
+          out.push({
+            time: Math.round(time * 10) / 10,
+            ownerId: ownerId,
+            hitType: hitType,
+            shotId: shotId,
+            x: Math.round(x * 10) / 10,
+            z: Math.round(z * 10) / 10,
+          });
+        }
+        state.off += 14;
+        if (hasBallistics && !skipNullableDict(bytes, state, end, 29)) return out;
+      }
+    }
+    return out;
+  }
+
+  function isGlobalWeatherParam(id) {
+    return ((id & 0xFFFF) === 0xC7B0) && (((id >>> 16) & 0xF) === 4) && ((id >>> 24) >= 0xFD);
+  }
+
+  function parseWeatherNested(dv, start, end, clk) {
+    var MAX_SCHEDULE_S = 7200;
+    var nLen = end - start;
+    if (nLen >= 12) {
+      var o1 = end - 12;
+      var fromParam = dv.getUint32(o1, true);
+      var toParam = dv.getUint32(o1 + 4, true);
+      var startTime = dv.getUint16(o1 + 8, true);
+      var endTime = dv.getUint16(o1 + 10, true);
+      if (isGlobalWeatherParam(fromParam) && isGlobalWeatherParam(toParam) && startTime < endTime && endTime <= MAX_SCHEDULE_S) {
+        return {
+          kind: 'tr',
+          time: Math.round(clk * 10) / 10,
+          startTime: startTime,
+          endTime: endTime,
+          fromParam: fromParam >>> 0,
+          toParam: toParam >>> 0,
+        };
+      }
+    }
+    if (nLen >= 6) {
+      var o2 = end - 6;
+      var param = dv.getUint32(o2, true);
+      var atTime = dv.getUint16(o2 + 4, true);
+      if (isGlobalWeatherParam(param) && atTime <= MAX_SCHEDULE_S) {
+        return {
+          kind: 'nt',
+          time: Math.round(clk * 10) / 10,
+          atTime: atTime,
+          param: param >>> 0,
+        };
+      }
+    }
+    return null;
   }
 
   function indexOfBytes(haystack, needle) {
@@ -849,6 +945,8 @@
     var is1510Plus = (ver.major > 15) || (ver.major === 15 && ver.minor >= 10);
     var artMid = is1510Plus ? 127 : 126;
     var torpMid = is1510Plus ? 128 : 127;
+    var shotKillMid = is1510Plus ? 131 : 130;
+    var hasShotKillBallistics = (ver.major > 12) || (ver.major === 12 && ver.minor >= 7);
 
     var vehByShipId = new Map();
     var assignedVehIdx = new Set();
@@ -918,6 +1016,9 @@
     var lastRegen = new Map(); // eid -> last regenHp
     var shells = [];
     var torpedoes = [];
+    var shotKillsByKey = new Map();
+    var weatherTransitions = [];
+    var weatherNotifications = [];
     var smokes = [];
     var smokeByEid = new Map();
     var salvoSeen = new Set();
@@ -1080,9 +1181,42 @@
                 }
               }
             }
-          } else if (mid === torpMid && torpedoes.length < 800) {
+          } else if (mid === torpMid && torpedoes.length < 2400) {
             var tpArr = decodeTorpedoPack(decomp, dv, base + 12, al, clk);
             for (var tpi = 0; tpi < tpArr.length; tpi++) torpedoes.push(tpArr[tpi]);
+          } else if (mid === shotKillMid) {
+            var skArr = decodeShotKills(decomp, dv, base + 12, al, clk, hasShotKillBallistics);
+            for (var ski = 0; ski < skArr.length; ski++) {
+              var kEv = skArr[ski];
+              var kKey = kEv.ownerId + ':' + kEv.shotId;
+              var kList = shotKillsByKey.get(kKey);
+              if (!kList) { kList = []; shotKillsByKey.set(kKey, kList); }
+              kList.push(kEv);
+            }
+          }
+        }
+      } else if (ptype === 0x23 && sz >= 15) {
+        var nSize = dv.getUint32(base + 5, true);
+        var nStart = base + 9;
+        var nEnd = Math.min(base + sz, nStart + nSize);
+        if (nEnd > nStart) {
+          var wSig = parseWeatherNested(dv, nStart, nEnd, clk);
+          if (wSig) {
+            if (wSig.kind === 'tr') {
+              weatherTransitions.push({
+                time: wSig.time,
+                startTime: wSig.startTime,
+                endTime: wSig.endTime,
+                fromParam: wSig.fromParam,
+                toParam: wSig.toParam,
+              });
+            } else {
+              weatherNotifications.push({
+                time: wSig.time,
+                atTime: wSig.atTime,
+                param: wSig.param,
+              });
+            }
           }
         }
       } else if (ptype === 0x0A && sz >= 40) {
@@ -1137,6 +1271,45 @@
       }
       pos += 12 + sz;
     }
+
+    // Sort shotKills per (ownerId, shotId) and join onto torpedoes & shells
+    shotKillsByKey.forEach(function (list) {
+      list.sort(function (a, b) { return a.time - b.time; });
+    });
+    function findShotKill(ownerId, shotId, t0, t1) {
+      var list = shotKillsByKey.get(ownerId + ':' + shotId);
+      if (!list) return null;
+      for (var i = 0; i < list.length; i++) {
+        var k = list[i];
+        if (k.time > t0 && k.time <= t1) return k;
+      }
+      return null;
+    }
+    var torpKillJoined = 0;
+    for (var tiJoin = 0; tiJoin < torpedoes.length; tiJoin++) {
+      var tpJ = torpedoes[tiJoin];
+      var tk = findShotKill(tpJ.ownerId, tpJ.shotId, tpJ.t, tpJ.t + 240);
+      if (tk) {
+        tpJ.killT = tk.time;
+        tpJ.killX = tk.x;
+        tpJ.killZ = tk.z;
+        tpJ.hitType = tk.hitType;
+        torpKillJoined++;
+      }
+    }
+    var shellKillJoined = 0;
+    for (var siJoin = 0; siJoin < shells.length; siJoin++) {
+      var shJ = shells[siJoin];
+      var skHit = findShotKill(shJ.ownerId, shJ.shotId, shJ.t, shJ.t + shJ.dur + 1.5);
+      if (skHit) {
+        shJ.dur = Math.round(Math.max(0.15, skHit.time - shJ.t) * 10) / 10;
+        shJ.tx = skHit.x;
+        shJ.tz = skHit.z;
+        shellKillJoined++;
+      }
+    }
+    weatherTransitions.sort(function (a, b) { return a.time - b.time; });
+    weatherNotifications.sort(function (a, b) { return a.time - b.time; });
 
     var battleResults = parseBattleResultsJson(battleResultsRaw, meta);
     var operation = parseOperationTasks(battleResultsRaw, meta);
@@ -1236,6 +1409,8 @@
       zones: zones,
       shells: shells,
       torpedoes: torpedoes,
+      shotKillsJoined: { torpedoes: torpKillJoined, shells: shellKillJoined },
+      weather: { transitions: weatherTransitions, notifications: weatherNotifications },
       smokes: smokes,
       events: events.slice(0, 600),
       vehicles: vehicles,
@@ -1263,6 +1438,7 @@
         zones: [],
         shells: [],
         torpedoes: [],
+        weather: { transitions: [], notifications: [] },
         smokes: [],
         events: [],
         vehicles: hdr.meta.vehicles || [],
