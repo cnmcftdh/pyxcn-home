@@ -275,7 +275,8 @@
     .hs-stat + .hs-stat{border-left:1px solid rgba(148,163,184,.16)}
     .hs-stat svg{width:14px;height:14px;color:var(--txt-2)}
     .hs-stat span{font-size:10px;color:var(--txt-3);white-space:nowrap}
-    .hs-stat b{font-size:12.5px;font-weight:800;color:var(--txt-1);font-variant-numeric:tabular-nums}
+    .hs-stat b{font-size:12.5px;font-weight:800;color:var(--txt-1);font-variant-numeric:tabular-nums;white-space:nowrap}
+    @media (max-width:1640px){.hud-ship{bottom:62px}.hud-ctrl{max-width:calc(100% - 236px)}}
 
     /* Bottom-center Floating Playback Pill */
     .hud-ctrl{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:17;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:var(--shadow);max-width:calc(100% - 460px);min-width:340px}
@@ -699,7 +700,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="../replay-engine.js?v=20261227w"></script>
+<script src="../replay-engine.js?v=20261227x"></script>
 <script>
 (function(){
   'use strict';
@@ -1475,7 +1476,7 @@
   var RP_DB_NAME = 'pyxcn_wows_replays_v1';
   var RP_STORE = 'replays';
   var RP_MAX_SAVED = 40;
-  var RP_SCHEMA_VER = 2;
+  var RP_SCHEMA_VER = 3;
   var LAST_RP_KEY = 'pyxcn_wowsp_last_rpid';
   var rpDbPromise = null;
 

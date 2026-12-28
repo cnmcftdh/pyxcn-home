@@ -339,19 +339,30 @@
       if (!Array.isArray(row) || row.length < 25) continue;
       var pname = String(row[1] || '');
       var isBot = pname.indexOf('IDS_') === 0;
-      var totalDmg = Number(row[426]) || 0;
-      var potDmg = Number(row[416]) || 0;
-      var spotDmg = Number(row[417]) || 0;
+      // Locate victim-interactions dict (405 on 15.8, 417 on 15.11) for version-invariant offsets
+      var dictIdx = -1;
+      for (var di = 370; di < Math.min(row.length, 460); di++) {
+        if (row[di] && typeof row[di] === 'object' && !Array.isArray(row[di])) {
+          dictIdx = di;
+          break;
+        }
+      }
+      if (dictIdx < 0) dictIdx = 405;
+      var totalDmg = Number(row[dictIdx + 21]) || 0;
+      var potDmg = Number(row[dictIdx + 11]) || 0;
+      var spotDmg = Number(row[dictIdx + 12]) || 0;
+      var baseXP = Number(row[dictIdx - 2]) || 0;
+      var battleXP = Number(row[dictIdx - 1]) || 0;
       var mainShots = Number(row[35]) || 0;
-      var mainHits = Number(row[66]) || Number(row[420]) || 0;
+      var rawMainHits = row.length >= 540 ? (Number(row[68]) || 0) : (Number(row[66]) || 0);
+      var mainHits = (rawMainHits > 0 && rawMainHits < 10000) ? rawMainHits : 0;
       var secShots = Number(row[43]) || 0;
-      var secHits = Number(row[74]) || 0;
+      var rawSecHits = row.length >= 540 ? (Number(row[76]) || Number(row[74]) || 0) : (Number(row[74]) || 0);
+      var secHits = (rawSecHits > 0 && rawSecHits < 10000) ? rawSecHits : 0;
       var kills = Number(row[32]) || 0;
       var maxHP = Number(row[15]) || 0;
       var remHP = Number(row[20]) || 0;
       var survived = Boolean(row[21]);
-      var baseXP = Number(row[403]) || 0;
-      var battleXP = Number(row[404]) || 0;
       var teamId = Number(row[6]) || 0;
       var shipId = (Number(row[7]) || 0) >>> 0;
       var pObj = {
