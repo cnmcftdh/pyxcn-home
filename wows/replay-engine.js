@@ -1025,6 +1025,7 @@
     var events = []; // Salvo timeline events
     var zones = [];
     var zoneSeen = new Set();
+    var zoneByEid = new Map();
     var minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
     var maxClock = 0;
     var posPackets = 0;
@@ -1110,12 +1111,52 @@
             smokes.push(sm);
             smokeByEid.set(eid5, sm);
           }
-        } else if (etype === 14 && !zoneSeen.has(eid5) && sz >= 32) {
+        } else if (etype === 14 && !zoneSeen.has(eid5) && sz >= 38) {
           zoneSeen.add(eid5);
-          var zx = dv.getFloat32(base + 12, true);
-          var zz = dv.getFloat32(base + 20, true);
-          if (Number.isFinite(zx) && Number.isFinite(zz) && Math.abs(zx) < 1200 && Math.abs(zz) < 1200 && (Math.abs(zx) > 1 || Math.abs(zz) > 1)) {
-            zones.push({ eid: eid5, label: String.fromCharCode(65 + (zones.length % 6)), x: Math.round(zx * 10) / 10, z: Math.round(zz * 10) / 10, r: 90 });
+          // InteractiveZone coords are at base+14 (x) and base+22 (z) (verified on 15.11 CN360)
+          var zx = dv.getFloat32(base + 14, true);
+          var zz = dv.getFloat32(base + 22, true);
+          if (Number.isFinite(zx) && Number.isFinite(zz) && Math.abs(zx) < 1200 && Math.abs(zz) < 1200) {
+            var cpIndex = -1;
+            var initTeam = -1;
+            var zr = 0;
+            // Real capture points carry prop 0x00 (teamId i8) + prop 0x05 (radius f32) + prop 0x0a (controlPoint block)
+            var zEnd = base + sz;
+            if (sz >= 100 && decomp[base + 43] === 0x00) {
+              var itCand = dv.getInt8(base + 44);
+              if (itCand === -1 || itCand === 0 || itCand === 1) initTeam = itCand;
+            }
+            for (var zro = 38; zro <= sz - 4; zro++) {
+              var zf = dv.getFloat32(base + zro, true);
+              if (Number.isFinite(zf) && zf >= 20 && zf <= 250 && Math.abs(zf - Math.round(zf)) < 0.01) {
+                zr = Math.round(zf);
+                break;
+              }
+            }
+            // Locate controlPoint component tag (0x0a 0x01 ... 0xff 0xff 0x01 0x00 <cpIndex>)
+            for (var cpo = 38; cpo + 12 <= sz; cpo++) {
+              if (decomp[base + cpo] === 0x0a && decomp[base + cpo + 1] === 0x01 &&
+                  decomp[base + cpo + 2] === 0xb0 && decomp[base + cpo + 3] === 0xc7 &&
+                  decomp[base + cpo + 10] === 0x01 && decomp[base + cpo + 11] === 0x00 &&
+                  cpo + 12 < sz) {
+                var idxCand = decomp[base + cpo + 12];
+                if (idxCand <= 10) cpIndex = idxCand;
+                break;
+              }
+            }
+            if (cpIndex >= 0 && zr > 0) {
+              var zObj = {
+                eid: eid5,
+                index: cpIndex,
+                label: String.fromCharCode(65 + (cpIndex % 26)),
+                x: Math.round(zx * 10) / 10,
+                z: Math.round(zz * 10) / 10,
+                r: zr,
+                owners: [[0, initTeam]],
+              };
+              zones.push(zObj);
+              zoneByEid.set(eid5, zObj);
+            }
           }
         }
       } else if (ptype === 0x04 && sz >= 4) {
@@ -1125,7 +1166,25 @@
       } else if (ptype === 0x07 && sz >= 12) {
         // Verified 15.8.1 real-time ship HP: property_index 28 (float32)
         var eid7 = dv.getUint32(base, true);
-        if (entityInfo.has(eid7)) {
+        if (zoneByEid.has(eid7)) {
+          var zTarget = zoneByEid.get(eid7);
+          var zOff7 = base + 4;
+          var zEnd7 = base + sz;
+          while (zOff7 + 8 <= zEnd7) {
+            var zpi7 = dv.getUint32(zOff7, true);
+            var zvs7 = dv.getUint32(zOff7 + 4, true);
+            if (zvs7 > 8 || zOff7 + 8 + zvs7 > zEnd7) break;
+            if (zpi7 === 0 && (zvs7 === 1 || zvs7 === 4)) {
+              var rawTeam = (zvs7 === 1) ? dv.getInt8(zOff7 + 8) : dv.getInt32(zOff7 + 8, true);
+              if (rawTeam === 0 || rawTeam === 1 || rawTeam === -1) {
+                var ztR = Math.round(clk * 10) / 10;
+                var prevZ = zTarget.owners.length ? zTarget.owners[zTarget.owners.length - 1][1] : null;
+                if (prevZ !== rawTeam) zTarget.owners.push([ztR, rawTeam]);
+              }
+            }
+            zOff7 += 8 + zvs7;
+          }
+        } else if (entityInfo.has(eid7)) {
           var off7 = base + 4;
           var end7 = base + sz;
           while (off7 + 8 <= end7) {
@@ -1329,6 +1388,7 @@
     }
 
     var entities = [];
+    var durFinal = Math.max(maxClock, 1);
     tracks.forEach(function (tr, eid) {
       if (tr.length < 1) return;
       var info = entityInfo.get(eid) || {
@@ -1346,6 +1406,14 @@
       for (var i = 1; i < tr.length; i++) {
         dist += Math.hypot(tr[i][1] - tr[i - 1][1], tr[i][2] - tr[i - 1][2]);
       }
+      var hpS = hpTracks.get(eid) || [];
+      var deathT = null;
+      for (var hi = 0; hi < hpS.length; hi++) {
+        if (hpS[hi][1] <= 0) { deathT = hpS[hi][0]; break; }
+      }
+      if (deathT === null && br && br.survived === false && tr[tr.length - 1][0] < durFinal - 2) {
+        deathT = tr[tr.length - 1][0];
+      }
       entities.push({
         eid: eid,
         name: info.name,
@@ -1357,8 +1425,9 @@
         isKnown: info.isKnown,
         firstT: tr[0][0],
         lastT: tr[tr.length - 1][0],
+        deathT: deathT,
         samples: tr,
-        hpSamples: hpTracks.get(eid) || [],
+        hpSamples: hpS,
         regenSamples: regenTracks.get(eid) || [],
         build: buildByEid.get(eid) || null,
         dist: Math.round(dist * 10) / 10,
@@ -1384,6 +1453,19 @@
       return b.samples.length - a.samples.length;
     });
 
+    var playerTeamId = (battleResults && battleResults.playerTeamId >= 0) ? battleResults.playerTeamId : 0;
+    zones.sort(function (a, b) { return (a.index || 0) - (b.index || 0); });
+    for (var zi = 0; zi < zones.length; zi++) {
+      var zc = zones[zi];
+      zc.ownerTrack = (zc.owners || []).map(function (pair) {
+        var tid = pair[1];
+        var rel = tid < 0 ? 0 : (tid === playerTeamId ? 1 : 2);
+        return [pair[0], rel];
+      });
+      zc.owner = zc.ownerTrack.length ? zc.ownerTrack[0][1] : 0;
+      delete zc.owners;
+    }
+
     var absMax = Math.max(
       Math.abs(Number.isFinite(minX) ? minX : 500),
       Math.abs(Number.isFinite(maxX) ? maxX : 500),
@@ -1392,7 +1474,6 @@
       500
     );
     var halfBound = Math.ceil(absMax / 100) * 100;
-    var durFinal = Math.max(maxClock, 1);
     var mapSpaceKey = extractMapSpaceKey(meta);
 
     return {

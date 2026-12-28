@@ -43,6 +43,59 @@
     ::-webkit-scrollbar-thumb{background:rgba(148,163,184,.24);border-radius:99px}
     ::-webkit-scrollbar-thumb:hover{background:rgba(148,163,184,.42)}
 
+    /* Light Sea-Chart Theme (matching wowsp light mode screenshot) */
+    body.theme-light{
+      --bg-0:#dfe8f0;
+      --bg-1:#eef3f8;
+      --bg-2:#e2eaf2;
+      --bg-3:#d6e1ec;
+      --glass:rgba(255,255,255,.90);
+      --glass-strong:rgba(255,255,255,.96);
+      --line:rgba(30,58,86,.16);
+      --line-hi:rgba(14,165,233,.48);
+      --txt-1:#0f172a;
+      --txt-2:#334155;
+      --txt-3:#64748b;
+      --shadow:0 10px 28px rgba(15,23,42,.14);
+      color-scheme:light;
+    }
+    body.theme-light .titlebar,body.theme-light .replay-list-col,body.theme-light .replay-topbar{background:#f4f7fa;border-color:rgba(30,58,86,.14)}
+    body.theme-light .main-stage{background:radial-gradient(ellipse at 50% 42%,#d5e3ee 0%,#bfd0df 68%,#aec3d4 100%)}
+    body.theme-light .nav-dock{background:rgba(226,234,242,.6)}
+    body.theme-light .dock-status{color:#15803d;background:rgba(34,197,94,.12);border-color:rgba(22,163,74,.28)}
+    body.theme-light .cn-pill{color:#15803d}
+    body.theme-light .ts-cap{border-color:rgba(30,41,59,.72);color:#0f172a;background:rgba(255,255,255,.78)}
+    body.theme-light .ts-cap.ally{border-color:#16a34a;color:#15803d;background:rgba(34,197,94,.14)}
+    body.theme-light .ts-cap.enemy{border-color:#dc2626;color:#b91c1c;background:rgba(239,68,68,.14)}
+    body.theme-light .ts-cnt.ally{color:#15803d}
+    body.theme-light .ts-cnt.enemy{color:#dc2626}
+    body.theme-light .ship-tooltip{background:rgba(255,255,255,.96);border-color:rgba(30,58,86,.18);box-shadow:0 16px 40px rgba(15,23,42,.18)}
+    body.theme-light .st-player,body.theme-light .st-row b,body.theme-light .st-hp-head b,body.theme-light .st-sub .st-tier{color:#0f172a}
+    body.theme-light .st-sub,body.theme-light .st-row span,body.theme-light .st-hp-head span,body.theme-light .st-sec-title{color:#475569}
+    body.theme-light .st-chip{background:#f1f5f9;border-color:#cbd5e1;color:#1e293b}
+    body.theme-light .st-chip.mod{background:#e0f2fe;border-color:#7dd3fc;color:#0369a1}
+    body.theme-light .st-chip.sig{background:#fef9c3;border-color:#fde047;color:#854d0e}
+    body.theme-light .weather-badge{background:rgba(255,252,240,.94);border-color:rgba(217,119,6,.36)}
+    body.theme-light .wb-title{color:#92400e}
+    body.theme-light .wb-phase{background:rgba(245,158,11,.18);color:#b45309}
+    body.theme-light .wb-meta{color:#475569}
+    body.theme-light .weather-badge.is-shifting,body.theme-light .weather-badge.is-active{background:rgba(240,249,255,.94);border-color:rgba(2,132,199,.38)}
+    body.theme-light .weather-badge.is-shifting .wb-title,body.theme-light .weather-badge.is-active .wb-title{color:#0c4a6e}
+    body.theme-light .weather-badge.is-shifting .wb-phase,body.theme-light .weather-badge.is-active .wb-phase{background:rgba(14,165,233,.16);color:#0369a1}
+    body.theme-light .hs-hp{color:#334155}
+    body.theme-light .time-out{color:#334155}
+    body.theme-light .hud-btn{color:#0369a1;background:rgba(14,165,233,.12);border-color:rgba(2,132,199,.3)}
+    body.theme-light .ts-hover-pill{background:rgba(255,255,255,.96);color:#0f172a;border-color:rgba(30,58,86,.2);box-shadow:0 6px 18px rgba(15,23,42,.15)}
+    body.theme-light .speed-sel{background:#fff;color:#0f172a}
+    body.theme-light .hud-mini{background:#d4e2ee;border-color:rgba(30,58,86,.28)}
+    body.theme-light .mini-label{color:#0f172a;text-shadow:0 1px 2px rgba(255,255,255,.8)}
+    body.theme-light .ctrl-play{background:rgba(14,165,233,.16);color:#0369a1;border-color:rgba(2,132,199,.42)}
+    body.theme-light .nav-item.active{background:rgba(14,165,233,.14);color:#0369a1;border-color:rgba(2,132,199,.28)}
+    body.theme-light .rp-item.active{background:linear-gradient(135deg,rgba(14,165,233,.14),rgba(255,255,255,.96));border-color:#0284c7}
+    body.theme-light .badge.cn{color:#15803d}
+    body.theme-light .badge.mode{color:#b45309}
+    body.theme-light .badge.win{color:#15803d}
+    body.theme-light .badge.loss{color:#b91c1c}
     /* App Shell */
     .app{display:flex;flex-direction:column;width:100%;height:100dvh;overflow:hidden}
     .titlebar{height:42px;flex:0 0 42px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#0b121e;border-bottom:1px solid var(--line);gap:10px;z-index:40}
@@ -384,6 +437,7 @@
     </div>
     <div class="tb-right">
       <button type="button" class="tb-btn mob-menu-btn" id="mobListBtn" title="录像列表">录像</button>
+      <button type="button" class="tb-btn" id="themeBtn" title="切换浅色/深色海图">☀ 浅色</button>
       <button type="button" class="tb-btn" id="helpBtn" title="操作说明">? 操作</button>
       <button type="button" class="tb-btn tb-icon" id="topFsBtn" title="全屏">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
@@ -645,7 +699,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="../replay-engine.js?v=20261227v"></script>
+<script src="../replay-engine.js?v=20261227w"></script>
 <script>
 (function(){
   'use strict';
@@ -660,6 +714,19 @@
 
   // ===== Ship & Map Databases =====
   var NATION_CN = { japan:'日本', usa:'美国', ussr:'苏联', germany:'德国', uk:'英国', france:'法国', italy:'意大利', pan_asia:'泛亚', europe:'欧洲', netherlands:'荷兰', spain:'西班牙', commonwealth:'英联邦', pan_america:'泛美' };
+  var NATION_FLAG = { japan:'🇯🇵', usa:'🇺🇸', ussr:'🇷🇺', germany:'🇩🇪', uk:'🇬🇧', france:'🇫🇷', italy:'🇮🇹', pan_asia:'🌏', europe:'🇪🇺', netherlands:'🇳🇱', spain:'🇪🇸', commonwealth:'🇬🇧', pan_america:'🌎' };
+  var THEME_KEY = 'pyxcn_wowsp_theme';
+  function isLightTheme(){ return document.body.classList.contains('theme-light'); }
+  function applyTheme(mode){
+    var light = mode === 'light';
+    document.body.classList.toggle('theme-light', light);
+    var btn = $('themeBtn');
+    if (btn) btn.textContent = light ? '☾ 深色' : '☀ 浅色';
+    try { localStorage.setItem(THEME_KEY, light ? 'light' : 'dark'); } catch (_) {}
+    if (active) draw();
+  }
+  try { if (localStorage.getItem(THEME_KEY) === 'light') applyTheme('light'); } catch (_) {}
+  if ($('themeBtn')) $('themeBtn').addEventListener('click', function(){ applyTheme(isLightTheme() ? 'dark' : 'light'); });
 
   var shipsArr = [];
   var shipById = new Map();
@@ -870,6 +937,93 @@
     if (ex && Number(ex.torp) > 0) return Number(ex.torp);
     if (stype === 'Destroyer' || stype === 'Submarine') return 12.0;
     return 10.0;
+  }
+
+  // ===== Live Capture Point Ownership & Team Score Simulation =====
+  var KILL_PTS = { Destroyer:[45,30], Cruiser:[50,35], Battleship:[60,45], AirCarrier:[65,45], Submarine:[45,30], Auxiliary:[30,30] };
+  function zoneOwnerAt(z, t) {
+    if (!z) return 0;
+    var tr = z.ownerTrack;
+    if (!tr || !tr.length) return z.owner || 0;
+    var owner = tr[0][1] || 0;
+    for (var i = 0; i < tr.length; i++) {
+      if (tr[i][0] <= t) owner = tr[i][1];
+      else break;
+    }
+    return owner;
+  }
+
+  function computeTeamScoresAt(d, t) {
+    var zs = (d && d.zones) || [];
+    var isTwoBase = (zs.length === 2);
+    var startPts = isTwoBase ? 300 : (zs.length >= 3 ? 200 : 300);
+    var ally = startPts, enemy = startPts;
+    var accrualPts = zs.length >= 4 ? 3 : 3;
+    var accrualEvery = zs.length >= 4 ? 5 : 4;
+    var capBonus = 40;
+    var tEnd = Math.max(0, t || 0);
+    // Score from capture zones (flip bonus + periodic accrual)
+    for (var zi = 0; zi < zs.length; zi++) {
+      var z = zs[zi];
+      var tr = (z.ownerTrack && z.ownerTrack.length) ? z.ownerTrack : [[0, z.owner || 0]];
+      var curOwner = tr[0][1] || 0;
+      var segStart = 0;
+      for (var ti = 0; ti < tr.length; ti++) {
+        var evT = tr[ti][0];
+        var nextOwner = tr[ti][1] || 0;
+        if (evT > tEnd) break;
+        if (evT > segStart) {
+          var ticks = Math.floor((evT - segStart) / accrualEvery);
+          if (curOwner === 1) ally += ticks * accrualPts;
+          else if (curOwner === 2) enemy += ticks * accrualPts;
+        }
+        if (nextOwner !== curOwner && nextOwner !== 0 && evT > 5) {
+          if (nextOwner === 1) ally += capBonus;
+          else if (nextOwner === 2) enemy += capBonus;
+        }
+        curOwner = nextOwner;
+        segStart = evT;
+      }
+      if (tEnd > segStart) {
+        var remTicks = Math.floor((tEnd - segStart) / accrualEvery);
+        if (curOwner === 1) ally += remTicks * accrualPts;
+        else if (curOwner === 2) enemy += remTicks * accrualPts;
+      }
+    }
+    // Score from ship sinkings
+    var ents = (d && d.entities) || [];
+    for (var ei = 0; ei < ents.length; ei++) {
+      var ent = ents[ei];
+      var dt = ent.deathT;
+      if (dt === null || dt === undefined) continue;
+      if (dt > tEnd) continue;
+      var kp = KILL_PTS[entityClassType(ent)] || [45, 30];
+      if (ent.relation === 2) { ally += kp[0]; enemy -= kp[1]; }
+      else { enemy += kp[0]; ally -= kp[1]; }
+    }
+    return {
+      ally: Math.max(0, Math.min(1000, Math.round(ally))),
+      enemy: Math.max(0, Math.min(1000, Math.round(enemy))),
+    };
+  }
+
+  function gridCellAt(ent, d, t) {
+    if (!ent || !d || !d.bounds) return '—';
+    if (isEntitySunkAt(ent, t, d.duration)) return '已击沉';
+    var s = ent.samples;
+    if (!s || !s.length) return '未被发现';
+    var nearest = null, bestDt = Infinity;
+    for (var i = 0; i < s.length; i++) {
+      var diff = Math.abs(s[i][0] - t);
+      if (diff < bestDt) { bestDt = diff; nearest = s[i]; }
+      if (s[i][0] > t + 4) break;
+    }
+    if (!nearest || bestDt > 4.5) return '未被发现';
+    var b = d.bounds;
+    var span = Math.max(1, b.maxX - b.minX);
+    var col = Math.max(1, Math.min(10, Math.floor((nearest[1] - b.minX) / span * 10) + 1));
+    var row = Math.max(0, Math.min(9, Math.floor((b.maxZ - nearest[2]) / span * 10)));
+    return String.fromCharCode(65 + row) + col;
   }
 
   // ===== Ship Class Icons (exact langyo/wowsp ship_class_glyphs.py 20x11 geometry) =====
@@ -1321,6 +1475,7 @@
   var RP_DB_NAME = 'pyxcn_wows_replays_v1';
   var RP_STORE = 'replays';
   var RP_MAX_SAVED = 40;
+  var RP_SCHEMA_VER = 2;
   var LAST_RP_KEY = 'pyxcn_wowsp_last_rpid';
   var rpDbPromise = null;
 
@@ -1479,7 +1634,7 @@
         var id = 'rp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
         var rp = { id: id, name: f.name, data: data };
         replays.unshift(rp);
-        rpDbPut({ id: id, fileName: f.name, addedAt: Date.now(), buf: ab });
+        rpDbPut({ id: id, fileName: f.name, addedAt: Date.now(), schemaVer: RP_SCHEMA_VER, buf: ab });
         added++;
         if (added === 1) selectReplay(rp);
       } catch (err) {
@@ -1677,15 +1832,17 @@
     var capsHtml = '';
     if (d.zones && d.zones.length) {
       capsHtml = '<div class="ts-caps">' + d.zones.slice(0, 6).map(function(z){
-        var ownerCls = z.owner === 1 ? ' ally' : (z.owner === 2 ? ' enemy' : '');
+        var ow = zoneOwnerAt(z, curT);
+        var ownerCls = ow === 1 ? ' ally' : (ow === 2 ? ' enemy' : '');
         return '<span class="ts-cap' + ownerCls + '">' + esc(z.label || 'A') + '</span>';
       }).join('') + '</div>';
     }
+    var scores = computeTeamScoresAt(d, curT);
     $('teamStrip').innerHTML =
       '<div class="ts-top">' +
-        '<span class="ts-cnt ally"><i></i>' + alliesAlive + '</span>' +
+        '<span class="ts-cnt ally"><i></i>' + scores.ally + '</span>' +
         capsHtml +
-        '<span class="ts-cnt enemy">' + enemiesAlive + '<i></i></span>' +
+        '<span class="ts-cnt enemy">' + scores.enemy + '<i></i></span>' +
       '</div>' +
       '<div class="ts-ships">' +
         '<div class="team-icons">' + iconStrip(allies, 'ally') + '</div>' +
@@ -1758,25 +1915,32 @@
     var half = (b.maxX - b.minX) / 2;
     var cell = (b.maxX - b.minX) / 10;
 
+    var lightM = isLightTheme();
     // 1. Atmospheric ocean horizon glow in 3D mode
     if (opt3D) {
       var hg = ctx.createLinearGradient(0, 0, 0, h * 0.56);
-      hg.addColorStop(0, 'rgba(6, 12, 22, 0.96)');
-      hg.addColorStop(0.55, 'rgba(13, 39, 68, 0.44)');
-      hg.addColorStop(1, 'rgba(13, 39, 68, 0)');
+      if (lightM) {
+        hg.addColorStop(0, 'rgba(220, 232, 242, 0.92)');
+        hg.addColorStop(0.55, 'rgba(196, 214, 230, 0.42)');
+        hg.addColorStop(1, 'rgba(196, 214, 230, 0)');
+      } else {
+        hg.addColorStop(0, 'rgba(6, 12, 22, 0.96)');
+        hg.addColorStop(0.55, 'rgba(13, 39, 68, 0.44)');
+        hg.addColorStop(1, 'rgba(13, 39, 68, 0)');
+      }
       ctx.fillStyle = hg;
       ctx.fillRect(0, 0, w, h * 0.56);
     }
 
     // 2. Infinite outer sea grid + 10x10 battle arena
     if (layers.grid) {
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.055)';
+      ctx.strokeStyle = lightM ? 'rgba(30, 64, 96, 0.08)' : 'rgba(56, 189, 248, 0.055)';
       ctx.lineWidth = 1;
       var extMin = -half * 2.2, extMax = half * 2.2;
       for (var gx = Math.floor(extMin / cell) * cell; gx <= extMax; gx += cell) drawSeg3D(ctx, camera, gx, 0, extMin, gx, 0, extMax);
       for (var gz = Math.floor(extMin / cell) * cell; gz <= extMax; gz += cell) drawSeg3D(ctx, camera, extMin, 0, gz, extMax, 0, gz);
 
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+      ctx.strokeStyle = lightM ? 'rgba(30, 64, 96, 0.16)' : 'rgba(56, 189, 248, 0.16)';
       for (var i = 0; i <= 10; i++) {
         var mx = b.minX + cell * i;
         var mz = b.minZ + cell * i;
@@ -1785,7 +1949,7 @@
       }
 
       // Arena border
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+      ctx.strokeStyle = lightM ? 'rgba(15, 76, 129, 0.42)' : 'rgba(56, 189, 248, 0.55)';
       ctx.lineWidth = 1.6;
       drawSeg3D(ctx, camera, b.minX, 0, b.minZ, b.maxX, 0, b.minZ);
       drawSeg3D(ctx, camera, b.maxX, 0, b.minZ, b.maxX, 0, b.maxZ);
@@ -1793,7 +1957,7 @@
       drawSeg3D(ctx, camera, b.minX, 0, b.maxZ, b.minX, 0, b.minZ);
 
       // A-J / 1-10 coordinate labels
-      ctx.fillStyle = 'rgba(148, 197, 255, 0.55)';
+      ctx.fillStyle = lightM ? 'rgba(30, 58, 86, 0.62)' : 'rgba(148, 197, 255, 0.55)';
       ctx.font = '700 10px system-ui, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       for (var li = 0; li < 10; li++) {
@@ -1839,7 +2003,7 @@
           });
 
           // Waterline base footprint
-          ctx.fillStyle = 'rgba(8, 36, 58, 0.76)';
+          ctx.fillStyle = lightM ? 'rgba(92, 134, 168, 0.50)' : 'rgba(8, 36, 58, 0.76)';
           fillClippedPoly(ctx, camera, rings[0]);
 
           if (opt3D) {
@@ -1847,45 +2011,56 @@
             for (var ti = 0; ti < rings.length - 1; ti++) {
               var rLo = rings[ti], rHi = rings[ti + 1];
               var bandA = 0.26 + ti * 0.09;
-              ctx.fillStyle = 'rgba(18, ' + (108 + ti * 26) + ', ' + (152 + ti * 28) + ', ' + bandA.toFixed(2) + ')';
+              ctx.fillStyle = lightM
+                ? ('rgba(' + (74 + ti * 16) + ', ' + (132 + ti * 18) + ', ' + (176 + ti * 16) + ', ' + (0.28 + ti * 0.08).toFixed(2) + ')')
+                : ('rgba(18, ' + (108 + ti * 26) + ', ' + (152 + ti * 28) + ', ' + bandA.toFixed(2) + ')');
               for (var wi = 0; wi < pl.length; wi++) {
                 var wn = (wi + 1) % pl.length;
                 fillClippedPoly(ctx, camera, [rLo[wi], rLo[wn], rHi[wn], rHi[wi]]);
               }
-              ctx.strokeStyle = 'rgba(72, 224, 255, ' + (0.44 + ti * 0.14).toFixed(2) + ')';
+              ctx.strokeStyle = lightM ? 'rgba(30, 114, 168, ' + (0.36 + ti * 0.12).toFixed(2) + ')' : 'rgba(72, 224, 255, ' + (0.44 + ti * 0.14).toFixed(2) + ')';
               ctx.lineWidth = 0.9;
               strokeClippedPoly(ctx, camera, rHi);
             }
             // Glowing peak ridge cap
             var peak = rings[rings.length - 1];
-            ctx.fillStyle = 'rgba(64, 200, 238, 0.38)';
+            ctx.fillStyle = lightM ? 'rgba(112, 168, 210, 0.48)' : 'rgba(64, 200, 238, 0.38)';
             fillClippedPoly(ctx, camera, peak);
           }
 
           // Glowing cyan coastline rim
-          ctx.strokeStyle = 'rgba(56, 218, 255, 0.85)';
+          ctx.strokeStyle = lightM ? 'rgba(14, 116, 172, 0.72)' : 'rgba(56, 218, 255, 0.85)';
           ctx.lineWidth = 1.25;
           strokeClippedPoly(ctx, camera, rings[0]);
         }
       }
     }
 
-    // 4. Capture zones
+    // 4. Capture zones (colored live by owner)
     if (d.zones && d.zones.length) {
       d.zones.forEach(function(z){
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([6, 4]);
-        for (var a = 0; a < 36; a++) {
-          var a0 = a / 36 * Math.PI * 2, a1 = (a + 1) / 36 * Math.PI * 2;
-          drawSeg3D(ctx, camera, z.x + Math.cos(a0)*z.r, 0.2, z.z + Math.sin(a0)*z.r, z.x + Math.cos(a1)*z.r, 0.2, z.z + Math.sin(a1)*z.r);
+        var ow = zoneOwnerAt(z, curT);
+        var zCol = ow === 1
+          ? (lightM ? 'rgba(22, 163, 74, 0.78)' : 'rgba(74, 222, 128, 0.78)')
+          : (ow === 2
+            ? (lightM ? 'rgba(220, 38, 38, 0.78)' : 'rgba(248, 113, 113, 0.78)')
+            : (lightM ? 'rgba(255, 255, 255, 0.88)' : 'rgba(226, 232, 240, 0.56)'));
+        ctx.strokeStyle = zCol;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([7, 4]);
+        for (var a = 0; a < 42; a++) {
+          var a0 = a / 42 * Math.PI * 2, a1 = (a + 1) / 42 * Math.PI * 2;
+          drawSeg3D(ctx, camera, z.x + Math.cos(a0)*z.r, 0.25, z.z + Math.sin(a0)*z.r, z.x + Math.cos(a1)*z.r, 0.25, z.z + Math.sin(a1)*z.r);
         }
         ctx.setLineDash([]);
         var pz = proj(z.x, 4, z.z);
         if (pz.visible) {
-          ctx.fillStyle = 'rgba(186,230,253,.8)';
-          ctx.font = '900 14px system-ui, sans-serif';
+          ctx.font = '900 18px system-ui, sans-serif';
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = lightM ? 'rgba(15,23,42,.22)' : 'rgba(0,0,0,.55)';
+          ctx.strokeText(z.label, pz.x, pz.y);
+          ctx.fillStyle = ow === 1 ? (lightM ? '#16a34a' : '#4ade80') : (ow === 2 ? (lightM ? '#dc2626' : '#f87171') : '#ffffff');
           ctx.fillText(z.label, pz.x, pz.y);
         }
       });
@@ -2441,11 +2616,12 @@
     var pad = 8 * dpr, ms = sz - pad * 2;
     function px(x, z){ return [pad + (x - b.minX) / (b.maxX - b.minX) * ms, pad + (1 - (z - b.minZ) / (b.maxZ - b.minZ)) * ms]; }
 
-    ctx.fillStyle = '#071322';
+    var miniLight = isLightTheme();
+    ctx.fillStyle = miniLight ? '#cddbe8' : '#071322';
     ctx.fillRect(0, 0, sz, sz);
 
     // 10x10 grid
-    ctx.strokeStyle = 'rgba(148,197,255,.14)';
+    ctx.strokeStyle = miniLight ? 'rgba(30,64,96,.16)' : 'rgba(148,197,255,.14)';
     ctx.lineWidth = Math.max(1, dpr * 0.65);
     for (var i = 0; i <= 10; i++) {
       var g = pad + ms / 10 * i;
@@ -2456,8 +2632,8 @@
     // Real islands
     var polys = getMapPolys(d);
     if (polys.length) {
-      ctx.fillStyle = 'rgba(56, 152, 168, 0.52)';
-      ctx.strokeStyle = 'rgba(103, 232, 249, 0.58)';
+      ctx.fillStyle = miniLight ? 'rgba(72, 128, 168, 0.56)' : 'rgba(56, 152, 168, 0.52)';
+      ctx.strokeStyle = miniLight ? 'rgba(15, 76, 129, 0.62)' : 'rgba(103, 232, 249, 0.58)';
       ctx.lineWidth = Math.max(0.7, dpr * 0.6);
       for (var ii = 0; ii < polys.length; ii++) {
         var pl = polys[ii];
@@ -2468,6 +2644,22 @@
         }
         ctx.closePath(); ctx.fill(); ctx.stroke();
       }
+    }
+
+    // Capture zones on minimap (colored by live owner)
+    if (d.zones && d.zones.length) {
+      d.zones.forEach(function(z){
+        var zp = px(z.x, z.z);
+        var zrM = Math.max(5 * dpr, z.r / (b.maxX - b.minX) * ms);
+        var ow = zoneOwnerAt(z, curT);
+        ctx.strokeStyle = ow === 1 ? '#22c55e' : (ow === 2 ? '#ef4444' : (miniLight ? '#ffffff' : 'rgba(226,232,240,.65)'));
+        ctx.lineWidth = 1.2 * dpr;
+        ctx.beginPath(); ctx.arc(zp[0], zp[1], zrM, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = ow === 1 ? '#22c55e' : (ow === 2 ? '#ef4444' : (miniLight ? '#0f172a' : '#f8fafc'));
+        ctx.font = '800 ' + (8 * dpr) + 'px system-ui, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(z.label || 'A', zp[0], zp[1]);
+      });
     }
 
     // Range rings + km labels
@@ -2865,6 +3057,8 @@
       hpBarEl.style.width = hpPct.toFixed(1) + '%';
       hpBarEl.style.background = ent.relation === 2 ? '#f87171' : (hpPct > 60 ? '#4ade80' : (hpPct > 30 ? '#facc15' : '#f87171'));
     }
+    var posEl = $('stLivePos');
+    if (posEl) posEl.textContent = gridCellAt(ent, active.data, curT);
   }
 
   function closeShipTooltip(){
@@ -2886,7 +3080,8 @@
     var variant = ent.isPlayer ? 'self' : (isEnemy ? 'enemy' : 'ally');
     var tier = (meta && meta.tier) ? tierRoman(meta.tier) : '';
     var shipName = meta ? meta.name : (TYPE_CN[stype] || '未知舰船');
-    var natCode = (meta && meta.nation) ? (NATION_CN[meta.nation] || meta.nation) : '';
+    var natKey = (meta && meta.nation) ? String(meta.nation).toLowerCase() : '';
+    var natCode = natKey ? ((NATION_FLAG[natKey] ? NATION_FLAG[natKey] + ' ' : '') + (NATION_CN[natKey] || meta.nation)) : '';
     var maxHp = ent.maxHP || (meta && meta.hp) || 0;
     var isDead = isEntitySunkAt(ent, curT, active.data.duration);
     var curHp = isDead ? 0 : sampleHpAt(ent, curT, maxHp);
@@ -2988,6 +3183,7 @@
         '<div class="st-row"><span>伤害</span><b>' + (ent.damage !== null ? fmtNum(ent.damage) : '—') + '</b></div>' +
         '<div class="st-row"><span>承伤</span><b>' + (ent.potentialDamage !== null ? fmtNum(ent.potentialDamage) : '—') + '</b></div>' +
         '<div class="st-row"><span>击杀</span><b>' + (ent.kills !== null ? String(ent.kills) : '0') + '</b></div>' +
+        '<div class="st-row"><span>位置</span><b id="stLivePos">' + esc(gridCellAt(ent, active.data, curT)) + '</b></div>' +
       '</div>' +
       '<div class="st-sec">' +
         '<div class="st-sec-title">' + loadoutTitle + '</div>' +
@@ -3200,6 +3396,9 @@
         try {
           var data = await window.WowsReplayEngine.parseReplay(rec.buf);
           restored.push({ id: rec.id, name: rec.fileName || rec.id, data: data });
+          if ((rec.schemaVer || 1) < RP_SCHEMA_VER) {
+            rpDbPut({ id: rec.id, fileName: rec.fileName || rec.id, addedAt: rec.addedAt || Date.now(), schemaVer: RP_SCHEMA_VER, buf: rec.buf });
+          }
         } catch (_) {}
       }
       if (!restored.length) return;
