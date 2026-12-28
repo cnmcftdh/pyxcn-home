@@ -1122,6 +1122,7 @@
   function gridCellAt(ent, d, t) {
     if (!ent || !d || !d.bounds) return '—';
     if (isEntitySunkAt(ent, t, d.duration)) return '已击沉';
+    if (!ent.isPlayer && !sampleAt(ent, t)) return '未被发现';
     var s = ent.samples;
     if (!s || !s.length) return '未被发现';
     var nearest = null, bestDt = Infinity;
@@ -1561,9 +1562,12 @@
     }
     var a = s[lo], b = s[hi];
     var dt = b[0] - a[0];
-    // Never linearly slide a ship diagonally across an unspotted gap (e.g. Colombo 50s turn)
-    if (dt > 5.0) {
-      return { x: a[1], z: a[2], yaw: a[3], unspotted: true };
+    // Hide unspotted non-player ships immediately during spotting gaps (> 4s)
+    if (dt > 4.0 && !ent.isPlayer) {
+      if (t > a[0] + 1.2 && t < b[0] - 0.2) return null;
+      return t <= a[0] + 1.2
+        ? { x: a[1], z: a[2], yaw: a[3], unspotted: false }
+        : { x: b[1], z: b[2], yaw: b[3], unspotted: false };
     }
     var k = Math.max(0, Math.min(1, (t - a[0]) / (dt || 1)));
     return { x: a[1] + (b[1] - a[1]) * k, z: a[2] + (b[2] - a[2]) * k, yaw: lerpAngle(a[3], b[3], k), unspotted: false };
