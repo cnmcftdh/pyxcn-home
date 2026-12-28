@@ -65,6 +65,7 @@
     body.theme-light .dock-status{color:#15803d;background:rgba(34,197,94,.12);border-color:rgba(22,163,74,.28)}
     body.theme-light .cn-pill{color:#15803d}
     body.theme-light .ts-cap{border-color:rgba(30,41,59,.72);color:#0f172a;background:rgba(255,255,255,.78)}
+    body.theme-light .ts-cap.is-contested{border-color:#d97706;color:#b45309}
     body.theme-light .ts-cap.ally{border-color:#16a34a;color:#15803d;background:rgba(34,197,94,.14)}
     body.theme-light .ts-cap.enemy{border-color:#dc2626;color:#b91c1c;background:rgba(239,68,68,.14)}
     body.theme-light .ts-cnt.ally{color:#15803d}
@@ -202,7 +203,14 @@
     .ts-cnt.ally{color:#4ade80}.ts-cnt.ally i{background:#4ade80;box-shadow:0 0 6px rgba(74,222,128,.65)}
     .ts-cnt.enemy{color:#f87171}.ts-cnt.enemy i{background:#f87171;box-shadow:0 0 6px rgba(248,113,113,.65)}
     .ts-caps{display:inline-flex;align-items:center;gap:5px}
-    .ts-cap{width:20px;height:20px;border-radius:4px;border:1.5px solid rgba(226,232,240,.65);color:#e2e8f0;font-size:11px;font-weight:900;display:grid;place-items:center;background:rgba(15,23,42,.55);line-height:1}
+    .ts-cap{position:relative;overflow:hidden;width:20px;height:20px;border-radius:4px;border:1.5px solid rgba(226,232,240,.65);color:#e2e8f0;font-size:11px;font-weight:900;display:grid;place-items:center;background:rgba(15,23,42,.55);line-height:1}
+    .ts-cap b{position:relative;z-index:1}
+    .ts-cap-fill{position:absolute;left:0;right:0;bottom:0;z-index:0;transition:height .15s linear}
+    .ts-cap-fill.ally{background:rgba(34,197,94,.42)}
+    .ts-cap-fill.enemy{background:rgba(239,68,68,.42)}
+    .ts-cap-fill.contested{background:rgba(245,158,11,.46)}
+    .ts-cap-fill.unk{background:rgba(56,189,248,.36)}
+    .ts-cap.is-contested{border-color:#f59e0b;color:#fde68a}
     .ts-cap.ally{border-color:#4ade80;color:#4ade80;background:rgba(34,197,94,.16)}
     .ts-cap.enemy{border-color:#f87171;color:#f87171;background:rgba(239,68,68,.16)}
     .ts-ships{display:flex;align-items:center;justify-content:center;gap:8px}
@@ -699,7 +707,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="../replay-engine.js?v=20261227y"></script>
+<script src="../replay-engine.js?v=20261227z"></script>
 <script>
 (function(){
   'use strict';
@@ -951,6 +959,47 @@
       else break;
     }
     return owner;
+  }
+
+  function zoneProgressAt(z, d, t) {
+    var owner = zoneOwnerAt(z, t);
+    var prog = 0;
+    var pt = z && z.progressTrack;
+    if (pt && pt.length) {
+      for (var i = 0; i < pt.length; i++) {
+        if (pt[i][0] <= t) prog = pt[i][1];
+        else break;
+      }
+      if (prog < 0.005) prog = 0;
+      else if (prog > 1) prog = 1;
+    }
+    var allyIn = 0, enemyIn = 0;
+    var ents = (d && d.entities) || [];
+    var r2 = (z.r || 90) * (z.r || 90);
+    for (var ei = 0; ei < ents.length; ei++) {
+      var ent = ents[ei];
+      if (isEntitySunkAt(ent, t, d.duration)) continue;
+      var st = sampleAt(ent, t);
+      if (!st) continue;
+      var dx = st.x - z.x, dz = st.z - z.z;
+      if (dx * dx + dz * dz <= r2) {
+        if (ent.relation === 2) enemyIn++;
+        else allyIn++;
+      }
+    }
+    var contested = (allyIn > 0 && enemyIn > 0);
+    var capper = 0;
+    if (allyIn > 0 && enemyIn === 0) capper = 1;
+    else if (enemyIn > 0 && allyIn === 0) capper = 2;
+    else if (prog > 0) {
+      // Unspotted ship capping: peek next owner transition after t, else opposite of current owner
+      var tr = z.ownerTrack || [];
+      for (var oi = 0; oi < tr.length; oi++) {
+        if (tr[oi][0] > t && tr[oi][1] > 0) { capper = tr[oi][1]; break; }
+      }
+      if (!capper && owner > 0) capper = owner === 1 ? 2 : 1;
+    }
+    return { owner: owner, progress: prog, contested: contested, capper: capper };
   }
 
   function computeTeamScoresAt(d, t) {
@@ -1494,21 +1543,30 @@
   }
 
   // ===== Sampling & Helpers =====
+  function lerpAngle(a, b, k){
+    var diff = ((b - a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+    return a + diff * k;
+  }
+
   function sampleAt(ent, t){
     var s = ent && ent.samples;
     if (!s || !s.length) return null;
     if (t < s[0][0] - 0.5 || t > s[s.length - 1][0] + 0.5) return null;
-    if (t <= s[0][0]) return { x: s[0][1], z: s[0][2], yaw: s[0][3] };
-    if (t >= s[s.length - 1][0]) return { x: s[s.length - 1][1], z: s[s.length - 1][2], yaw: s[s.length - 1][3] };
+    if (t <= s[0][0]) return { x: s[0][1], z: s[0][2], yaw: s[0][3], unspotted: false };
+    if (t >= s[s.length - 1][0]) return { x: s[s.length - 1][1], z: s[s.length - 1][2], yaw: s[s.length - 1][3], unspotted: false };
     var lo = 0, hi = s.length - 1;
     while (lo + 1 < hi) {
       var mid = (lo + hi) >> 1;
       if (s[mid][0] <= t) lo = mid; else hi = mid;
     }
     var a = s[lo], b = s[hi];
-    var dt = b[0] - a[0] || 1;
-    var k = Math.max(0, Math.min(1, (t - a[0]) / dt));
-    return { x: a[1] + (b[1] - a[1]) * k, z: a[2] + (b[2] - a[2]) * k, yaw: a[3] };
+    var dt = b[0] - a[0];
+    // Never linearly slide a ship diagonally across an unspotted gap (e.g. Colombo 50s turn)
+    if (dt > 5.0) {
+      return { x: a[1], z: a[2], yaw: a[3], unspotted: true };
+    }
+    var k = Math.max(0, Math.min(1, (t - a[0]) / (dt || 1)));
+    return { x: a[1] + (b[1] - a[1]) * k, z: a[2] + (b[2] - a[2]) * k, yaw: lerpAngle(a[3], b[3], k), unspotted: false };
   }
 
   function worldToGrid(x, z, b){
@@ -1538,7 +1596,7 @@
   var RP_DB_NAME = 'pyxcn_wows_replays_v1';
   var RP_STORE = 'replays';
   var RP_MAX_SAVED = 40;
-  var RP_SCHEMA_VER = 4;
+  var RP_SCHEMA_VER = 5;
   var LAST_RP_KEY = 'pyxcn_wowsp_last_rpid';
   var rpDbPromise = null;
 
@@ -1895,9 +1953,17 @@
     var capsHtml = '';
     if (d.zones && d.zones.length) {
       capsHtml = '<div class="ts-caps">' + d.zones.slice(0, 6).map(function(z){
-        var ow = zoneOwnerAt(z, curT);
-        var ownerCls = ow === 1 ? ' ally' : (ow === 2 ? ' enemy' : '');
-        return '<span class="ts-cap' + ownerCls + '">' + esc(z.label || 'A') + '</span>';
+        var zp = zoneProgressAt(z, d, curT);
+        var ownerCls = zp.owner === 1 ? ' ally' : (zp.owner === 2 ? ' enemy' : '');
+        if (zp.contested) ownerCls += ' is-contested';
+        var fillHtml = '';
+        if (zp.progress > 0.005 || zp.contested) {
+          var fCls = zp.contested ? 'contested' : (zp.capper === 1 ? 'ally' : (zp.capper === 2 ? 'enemy' : 'unk'));
+          var fPct = Math.round((zp.contested && zp.progress < 0.15 ? 1 : zp.progress) * 100);
+          fillHtml = '<i class="ts-cap-fill ' + fCls + '" style="height:' + fPct + '%"></i>';
+        }
+        var titleTxt = zp.contested ? (z.label + ' 争夺中 ' + Math.round(zp.progress * 100) + '%') : (zp.progress > 0.005 ? (z.label + ' 占领进度 ' + Math.round(zp.progress * 100) + '%') : z.label);
+        return '<span class="ts-cap' + ownerCls + '" title="' + esc(titleTxt) + '">' + fillHtml + '<b>' + esc(z.label || 'A') + '</b></span>';
       }).join('') + '</div>';
     }
     var scores = computeTeamScoresAt(d, curT);
@@ -2100,10 +2166,11 @@
       }
     }
 
-    // 4. Capture zones (colored live by owner)
+    // 4. Capture zones (colored live by owner + real-time 0x23 progress arc & percentage)
     if (d.zones && d.zones.length) {
       d.zones.forEach(function(z){
-        var ow = zoneOwnerAt(z, curT);
+        var zp = zoneProgressAt(z, d, curT);
+        var ow = zp.owner;
         var zCol = ow === 1
           ? (lightM ? 'rgba(22, 163, 74, 0.78)' : 'rgba(74, 222, 128, 0.78)')
           : (ow === 2
@@ -2117,6 +2184,36 @@
           drawSeg3D(ctx, camera, z.x + Math.cos(a0)*z.r, 0.25, z.z + Math.sin(a0)*z.r, z.x + Math.cos(a1)*z.r, 0.25, z.z + Math.sin(a1)*z.r);
         }
         ctx.setLineDash([]);
+        // Active capture progress arc clockwise from North (+Z)
+        if (zp.progress > 0.005 || zp.contested) {
+          var pCol = zp.contested
+            ? (lightM ? 'rgba(217, 119, 6, 0.92)' : 'rgba(245, 158, 11, 0.95)')
+            : (zp.capper === 1
+              ? (lightM ? 'rgba(22, 163, 74, 0.95)' : 'rgba(74, 222, 128, 0.95)')
+              : (zp.capper === 2
+                ? (lightM ? 'rgba(220, 38, 38, 0.95)' : 'rgba(248, 113, 113, 0.95)')
+                : 'rgba(56, 189, 248, 0.92)'));
+          var pFill = zp.contested
+            ? 'rgba(245, 158, 11, 0.14)'
+            : (zp.capper === 1 ? 'rgba(34, 197, 94, 0.13)' : (zp.capper === 2 ? 'rgba(239, 68, 68, 0.13)' : 'rgba(56, 189, 248, 0.12)'));
+          var arcSpan = Math.max(0.02, zp.progress) * Math.PI * 2;
+          var steps = Math.max(6, Math.ceil(arcSpan / (Math.PI * 2) * 42));
+          if (zp.progress > 0.005) {
+            var wedgePts = [[z.x, 0.2, z.z]];
+            for (var ws = 0; ws <= steps; ws++) {
+              var wa = (ws / steps) * arcSpan;
+              wedgePts.push([z.x + Math.sin(wa) * z.r, 0.2, z.z + Math.cos(wa) * z.r]);
+            }
+            ctx.fillStyle = pFill;
+            fillClippedPoly(ctx, camera, wedgePts);
+          }
+          ctx.strokeStyle = pCol;
+          ctx.lineWidth = 3.8;
+          for (var pa = 0; pa < steps; pa++) {
+            var pa0 = (pa / steps) * arcSpan, pa1 = ((pa + 1) / steps) * arcSpan;
+            drawSeg3D(ctx, camera, z.x + Math.sin(pa0)*z.r, 0.35, z.z + Math.cos(pa0)*z.r, z.x + Math.sin(pa1)*z.r, 0.35, z.z + Math.cos(pa1)*z.r);
+          }
+        }
         var pz = proj(z.x, 4, z.z);
         if (pz.visible) {
           ctx.font = '900 18px system-ui, sans-serif';
@@ -2126,6 +2223,19 @@
           ctx.strokeText(z.label, pz.x, pz.y);
           ctx.fillStyle = ow === 1 ? (lightM ? '#16a34a' : '#4ade80') : (ow === 2 ? (lightM ? '#dc2626' : '#f87171') : '#ffffff');
           ctx.fillText(z.label, pz.x, pz.y);
+          if (zp.progress > 0.005 || zp.contested) {
+            var pctTxt = zp.contested ? ('争夺中' + (zp.progress > 0.005 ? ' ' + Math.round(zp.progress * 100) + '%' : '')) : (Math.round(zp.progress * 100) + '%');
+            ctx.font = '800 11px system-ui, sans-serif';
+            var pw = ctx.measureText(pctTxt).width + 12;
+            ctx.fillStyle = lightM ? 'rgba(255,255,255,.92)' : 'rgba(9,18,30,.88)';
+            ctx.strokeStyle = zp.contested ? '#f59e0b' : (zp.capper === 1 ? '#22c55e' : (zp.capper === 2 ? '#ef4444' : '#38bdf8'));
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(pz.x - pw * 0.5, pz.y + 13, pw, 17, 999) : ctx.rect(pz.x - pw * 0.5, pz.y + 13, pw, 17);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = zp.contested ? (lightM ? '#b45309' : '#fde68a') : (zp.capper === 1 ? (lightM ? '#15803d' : '#86efac') : (zp.capper === 2 ? (lightM ? '#b91c1c' : '#fca5a5') : '#bae6fd'));
+            ctx.fillText(pctTxt, pz.x, pz.y + 21.5);
+          }
         }
       });
     }
@@ -2173,7 +2283,7 @@
         for (var i = 0; i < s.length; i++) {
           if (s[i][0] > curT) break;
           if (curT - s[i][0] > 180) { prev = s[i]; continue; }
-          if (prev) drawSeg3D(ctx, camera, prev[1], 0.3, prev[2], s[i][1], 0.3, s[i][2]);
+          if (prev && (s[i][0] - prev[0] <= 6.0)) drawSeg3D(ctx, camera, prev[1], 0.3, prev[2], s[i][1], 0.3, s[i][2]);
           prev = s[i];
         }
       });
@@ -2553,7 +2663,14 @@
       var stype = entityClassType(ent);
       var isSel = ent.eid === selectedEid;
       var scheme = ent.isPlayer ? 'self' : (ent.relation === 1 ? 'ally' : 'enemy');
-      drawShip3D(ctx, camera, st, stype, scheme, isSel, p.s, meta);
+      if (st.unspotted) {
+        ctx.save();
+        ctx.globalAlpha = 0.38;
+        drawShip3D(ctx, camera, st, stype, scheme, isSel, p.s, meta);
+        ctx.restore();
+      } else {
+        drawShip3D(ctx, camera, st, stype, scheme, isSel, p.s, meta);
+      }
 
       // Selection halo ring scaled proportionally to hull length
       var dims = computeShipDimensions(stype, meta);
@@ -2710,19 +2827,27 @@
       }
     }
 
-    // Capture zones on minimap (colored by live owner)
+    // Capture zones on minimap (colored by live owner + clockwise progress arc)
     if (d.zones && d.zones.length) {
       d.zones.forEach(function(z){
-        var zp = px(z.x, z.z);
+        var zp = zoneProgressAt(z, d, curT);
+        var pM = px(z.x, z.z);
         var zrM = Math.max(5 * dpr, z.r / (b.maxX - b.minX) * ms);
-        var ow = zoneOwnerAt(z, curT);
+        var ow = zp.owner;
         ctx.strokeStyle = ow === 1 ? '#22c55e' : (ow === 2 ? '#ef4444' : (miniLight ? '#ffffff' : 'rgba(226,232,240,.65)'));
         ctx.lineWidth = 1.2 * dpr;
-        ctx.beginPath(); ctx.arc(zp[0], zp[1], zrM, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(pM[0], pM[1], zrM, 0, Math.PI * 2); ctx.stroke();
+        if (zp.progress > 0.005 || zp.contested) {
+          ctx.strokeStyle = zp.contested ? '#f59e0b' : (zp.capper === 1 ? '#4ade80' : (zp.capper === 2 ? '#f87171' : '#38bdf8'));
+          ctx.lineWidth = 2.4 * dpr;
+          ctx.beginPath();
+          ctx.arc(pM[0], pM[1], zrM, -Math.PI * 0.5, -Math.PI * 0.5 + Math.max(0.03, zp.progress) * Math.PI * 2);
+          ctx.stroke();
+        }
         ctx.fillStyle = ow === 1 ? '#22c55e' : (ow === 2 ? '#ef4444' : (miniLight ? '#0f172a' : '#f8fafc'));
         ctx.font = '800 ' + (8 * dpr) + 'px system-ui, sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(z.label || 'A', zp[0], zp[1]);
+        ctx.fillText(z.label || 'A', pM[0], pM[1]);
       });
     }
 
@@ -2959,26 +3084,26 @@
     var tier = (meta && meta.tier) ? Number(meta.tier) : 8;
     var spd = (meta && meta.spd) ? Number(meta.spd) : 30;
     if (stype === 'Battleship') {
-      var lB = clampVal(18 + (hp / 100000) * 11 + tier * 0.25, 19, 31);
-      return { len: lB, wid: clampVal(lB * (spd >= 32 ? 0.165 : 0.185), 3.4, 5.6), h: clampVal(2.2 + hp / 120000, 2.2, 3.2) };
+      var lB = clampVal(10.5 + (hp / 100000) * 6.5 + tier * 0.15, 11, 17.5);
+      return { len: lB, wid: clampVal(lB * (spd >= 32 ? 0.17 : 0.19), 2.1, 3.4), h: clampVal(1.6 + hp / 140000, 1.6, 2.4) };
     }
     if (stype === 'AirCarrier') {
-      var lC = clampVal(21 + (hp / 90000) * 8 + tier * 0.2, 21, 30);
-      return { len: lC, wid: clampVal(lC * 0.18, 3.8, 5.4), h: 2.4 };
+      var lC = clampVal(12 + (hp / 90000) * 5 + tier * 0.12, 12.5, 17.5);
+      return { len: lC, wid: clampVal(lC * 0.19, 2.4, 3.4), h: 1.9 };
     }
     if (stype === 'Cruiser') {
-      var lR = clampVal(15 + (hp / 70000) * 7 + tier * 0.2, 15.5, 23.5);
-      return { len: lR, wid: clampVal(lR * (spd >= 35 ? 0.14 : 0.16), 2.3, 3.8), h: clampVal(1.8 + hp / 120000, 1.8, 2.5) };
+      var lR = clampVal(9 + (hp / 70000) * 4.2 + tier * 0.12, 9.2, 14);
+      return { len: lR, wid: clampVal(lR * (spd >= 35 ? 0.15 : 0.17), 1.5, 2.4), h: clampVal(1.35 + hp / 140000, 1.35, 1.9) };
     }
     if (stype === 'Destroyer') {
-      var lD = clampVal(10.5 + (hp / 32000) * 4.5 + tier * 0.12, 11, 16);
-      return { len: lD, wid: clampVal(lD * 0.135, 1.5, 2.3), h: 1.35 };
+      var lD = clampVal(6.5 + (hp / 32000) * 2.8 + tier * 0.08, 6.8, 9.8);
+      return { len: lD, wid: clampVal(lD * 0.15, 1.05, 1.55), h: 1.05 };
     }
     if (stype === 'Submarine') {
-      var lS = clampVal(9.5 + (hp / 25000) * 3.5, 9.8, 13.5);
-      return { len: lS, wid: clampVal(lS * 0.14, 1.35, 2.0), h: 1.05 };
+      var lS = clampVal(6 + (hp / 25000) * 2.2, 6.2, 8.5);
+      return { len: lS, wid: clampVal(lS * 0.15, 0.95, 1.35), h: 0.85 };
     }
-    return { len: 16.5, wid: 3.3, h: 2.0 };
+    return { len: 10, wid: 2.1, h: 1.5 };
   }
 
   function parseArtySlots(slotsStr, stype){

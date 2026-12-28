@@ -1270,6 +1270,7 @@
                 z: Math.round(zz * 10) / 10,
                 r: zr,
                 owners: [[0, initTeam]],
+                progressTrack: [],
               };
               zones.push(zObj);
               zoneByEid.set(eid5, zObj);
@@ -1398,6 +1399,18 @@
         var nStart = base + 9;
         var nEnd = Math.min(base + sz, nStart + nSize);
         if (nEnd > nStart) {
+          var nEid = dv.getUint32(base, true);
+          if (zoneByEid.has(nEid) && nEnd >= nStart + 4) {
+            var pVal = dv.getFloat32(nEnd - 4, true);
+            if (Number.isFinite(pVal) && pVal >= 0 && pVal <= 1.05) {
+              var pClamped = Math.round(Math.min(1, pVal) * 1000) / 1000;
+              var zProg = zoneByEid.get(nEid).progressTrack;
+              var prevP = zProg.length ? zProg[zProg.length - 1][1] : -1;
+              if (pClamped !== prevP) {
+                zProg.push([Math.round(clk * 10) / 10, pClamped]);
+              }
+            }
+          }
           var wSig = parseWeatherNested(dv, nStart, nEnd, clk);
           if (wSig) {
             if (wSig.kind === 'tr') {
