@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="UnipusAI-Helper（U校园 AI 版全功能助手 · 防判0优化版）一键安装页面：新增提交前最少停留时间、任务间隔冷却与限流自动冷却重试。" />
+  <meta name="description" content="UnipusAI-Helper（U校园 AI 版全功能助手 · 防判0优化版）一键安装页面：新增提交前最少停留时间、做完每题等待下一题（默认 10s）、任务间隔冷却与限流自动冷却重试。" />
   <link rel="canonical" href="https://pyxcn.dpdns.org/scripts/unipus-ai-helper/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="pyxcn" />
   <meta property="og:title" content="UnipusAI-Helper · U校园 AI 助手（防判0优化版） | pyxcn" />
-  <meta property="og:description" content="新增提交前最少停留（15s）、任务间隔冷却（12s）与限流自动冷却重试（90s），降低秒交判 0 分与限流风险。" />
+  <meta property="og:description" content="新增提交前最少停留（15s）、做完等待下一题（默认 10s）、任务间隔冷却（12s）与限流自动冷却重试（90s），降低秒交判 0 分与限流风险。" />
   <meta property="og:url" content="https://pyxcn.dpdns.org/scripts/unipus-ai-helper/" />
   <meta property="og:image" content="https://pyxcn.dpdns.org/assets/pwa-icon.svg" />
   <meta name="twitter:card" content="summary" />
@@ -312,7 +312,7 @@
           <h1 class="hero-title">UnipusAI-Helper · U校园 AI 助手（防判0优化版）</h1>
           <p class="hero-subtitle">基于 YSJohnson/UnipusAI-Helper (v1.0.0-rc.1) 改造 · 新增防过快判 0 分停留、任务间隔冷却与限流自动重试</p>
           <div class="badge-row">
-            <span class="badge badge-version">v1.0.0-rc.1-pyxcn.1</span>
+            <span class="badge badge-version">v1.0.0-rc.1-pyxcn.2</span>
             <span class="badge badge-green">防过快判 0 分</span>
             <span class="badge badge-direct">自动冷却防限流</span>
             <span class="badge badge-type">AGPL-3.0</span>
@@ -335,7 +335,7 @@
           一键安装脚本（油猴）
         </a>
 
-        <a class="btn btn-secondary" href="./unipus-ai-helper.user.js" download="unipus-ai-helper-v1.0.0-rc.1-pyxcn.1.user.js">
+        <a class="btn btn-secondary" href="./unipus-ai-helper.user.js" download="unipus-ai-helper-v1.0.0-rc.1-pyxcn.2.user.js">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
             <polyline points="14 2 14 8 20 8"></polyline>
@@ -393,6 +393,12 @@
           <div class="default-val">默认：<strong>15 秒</strong> · 可调范围：0–300 秒（0 为关闭）</div>
         </div>
         <div class="param-box">
+          <span class="param-tag">next_question_delay_sec</span>
+          <h3>做完等待下一题时间</h3>
+          <p>每做完一题、子页/页签或 v3 题组后，自动等待设定秒数再点击「下一题」切换，避免连点过快触发风控。等待期间点击停止可立即中断。</p>
+          <div class="default-val">默认：<strong>10 秒</strong> · 可调范围：0–300 秒（0 为关闭）</div>
+        </div>
+        <div class="param-box">
           <span class="param-tag">task_cooldown_sec</span>
           <h3>批量任务间隔冷却</h3>
           <p>每完成一项任务、准备跳转下一项任务之前自动冷却并叠加 0–3 秒随机抖动，显著降低连续批量刷题触发 <code>600001 / 600002</code> 限流的概率。</p>
@@ -426,7 +432,7 @@
         <div class="step-box">
           <div class="step-num">3</div>
           <h3>打开工作台配置参数</h3>
-          <p>进入 U 校园课程页打开悬浮工作台，在「设置 → 阈值与倍速」里可根据需要调整 <strong>提交前最少停留</strong>、<strong>任务间隔冷却</strong> 与 <strong>限流自动冷却</strong>。</p>
+          <p>进入 U 校园课程页打开悬浮工作台，在「设置 → 阈值与倍速」里可根据需要调整 <strong>提交前最少停留</strong>、<strong>做完等待下一题</strong>、<strong>任务间隔冷却</strong> 与 <strong>限流自动冷却</strong>。</p>
         </div>
       </div>
     </section>
@@ -444,7 +450,7 @@
           </tr>
           <tr>
             <th>@version</th>
-            <td><code>1.0.0-rc.1-pyxcn.1</code></td>
+            <td><code>1.0.0-rc.1-pyxcn.2</code></td>
           </tr>
           <tr>
             <th>@author</th>
