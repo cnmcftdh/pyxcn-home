@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pyxcn-v20261229e';
+const CACHE_NAME = 'pyxcn-v20261229f';
 const PRECACHE_URLS = [
   '/',
   '/styles.css?v=20261226r',
@@ -53,7 +53,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/note/')) return;
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/note/') || url.pathname.endsWith('.user.js')) return;
 
   event.respondWith(
     fetch(req)
