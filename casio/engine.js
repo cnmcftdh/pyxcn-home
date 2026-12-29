@@ -196,7 +196,16 @@
       .replace(/（/g, '(')
       .replace(/）/g, ')')
       .replace(/，/g, ',')
-      .replace(/°/g, ' degop ');
+      // Sexagesimal DMS literals: e.g. 30°15′30″, 30°15°30°, 30°15′, 12°30°
+      .replace(/(\d+(?:\.\d+)?)\s*°\s*(\d+(?:\.\d+)?)\s*[′'°]\s*(\d+(?:\.\d+)?)\s*[″"°]?/g, function (_, d, m, sec) {
+        return '(' + d + '+' + m + '/60+' + sec + '/3600)';
+      })
+      .replace(/(\d+(?:\.\d+)?)\s*°\s*(\d+(?:\.\d+)?)\s*[′'°]/g, function (_, d, m) {
+        return '(' + d + '+' + m + '/60)';
+      })
+      .replace(/°/g, ' degop ')
+      .replace(/ʳ/g, ' radop ')
+      .replace(/ᵍ/g, ' gradop ');
 
     var tokens = [];
     var i = 0;
@@ -238,6 +247,10 @@
         var name = s.slice(i, j2);
         if (name === 'degop') {
           tokens.push({ t: 'post', v: 'deg' });
+        } else if (name === 'radop') {
+          tokens.push({ t: 'post', v: 'rad' });
+        } else if (name === 'gradop') {
+          tokens.push({ t: 'post', v: 'grad' });
         } else if (name === 'nCr' || name === 'nPr' || name === 'C' || name === 'P') {
           if (canInfix) {
             tokens.push({ t: 'op', v: (name === 'C' || name === 'nCr') ? 'nCr' : 'nPr' });
@@ -440,7 +453,18 @@
         var pv = evalAST(node.arg, opts);
         if (node.op === '!') return C(factorial(needReal(pv, '阶乘')), 0);
         if (node.op === '%') return C(pv.re / 100, pv.im / 100);
-        if (node.op === 'deg') return C(needReal(pv, '角度'), 0);
+        if (node.op === 'deg') {
+          var dv = needReal(pv, '角度');
+          return C(angle === 'DEG' ? dv : (angle === 'RAD' ? dv * Math.PI / 180 : dv * 10 / 9), 0);
+        }
+        if (node.op === 'rad') {
+          var rv = needReal(pv, '弧度');
+          return C(angle === 'RAD' ? rv : (angle === 'DEG' ? rv * 180 / Math.PI : rv * 200 / Math.PI), 0);
+        }
+        if (node.op === 'grad') {
+          var gv = needReal(pv, '梯度');
+          return C(angle === 'GRAD' ? gv : (angle === 'DEG' ? gv * 0.9 : gv * Math.PI / 200), 0);
+        }
         throw new Error('未知后缀运算符');
       }
       case 'bin': {
@@ -649,6 +673,43 @@
     return null;
   }
 
+  function formatMixedReal(x) {
+    if (!Number.isFinite(x)) return null;
+    var f = toFraction(x, 10000);
+    if (f && f.d > 1 && Math.abs(f.n) > f.d) {
+      var neg = f.n < 0 ? '-' : '';
+      var absN = Math.abs(f.n);
+      var whole = Math.floor(absN / f.d);
+      var rem = absN % f.d;
+      return neg + whole + ' ' + rem + '/' + f.d;
+    }
+    return formatExactReal(x);
+  }
+
+  function formatWithNumFmt(x, numFmt) {
+    if (!Number.isFinite(x)) return x > 0 ? '∞' : (x < 0 ? '-∞' : 'NaN');
+    if (Math.abs(x) < 1e-12) x = 0;
+    if (!numFmt || !numFmt.type || numFmt.type === 'NORM1') return formatDecimal(x, 10);
+    if (numFmt.type === 'NORM2') {
+      if (x === 0) return '0';
+      var ax = Math.abs(x);
+      if (ax >= 1e10 || ax < 1e-9) return x.toExponential(8).replace(/\.?0+e/, 'e');
+      var sn = x.toFixed(9).replace(/(\.\d*?[1-9])0+$/, '$1').replace(/\.0+$/, '');
+      return sn === '-0' ? '0' : sn;
+    }
+    if (numFmt.type === 'FIX') {
+      var fd = Math.max(0, Math.min(9, numFmt.digits != null ? numFmt.digits : 2));
+      var sf = x.toFixed(fd);
+      return /^-0(\.0+)?$/.test(sf) ? sf.slice(1) : sf;
+    }
+    if (numFmt.type === 'SCI') {
+      var sd = Math.max(1, Math.min(10, numFmt.digits != null ? numFmt.digits : 3));
+      var se = x.toExponential(Math.max(0, sd - 1)).split('e');
+      return se[0] + '×10^' + Number(se[1]);
+    }
+    return formatDecimal(x, 10);
+  }
+
   function formatDecimal(x, digits) {
     digits = digits || 10;
     if (!Number.isFinite(x)) return x > 0 ? '∞' : (x < 0 ? '-∞' : 'NaN');
@@ -660,24 +721,162 @@
     return s.replace(/(\.\d*?[1-9])0+$/, '$1').replace(/\.0+$/, '');
   }
 
-  function formatComplex(z, mode, polar, angleMode) {
+  function formatComplex(z, mode, polar, angleMode, numFmt, mixedFrac) {
     z = cClean(asC(z));
+    var fmtNum = function (v) { return numFmt ? formatWithNumFmt(v, numFmt) : formatDecimal(v, 10); };
+    var fmtEx = function (v) { return mixedFrac ? formatMixedReal(v) : formatExactReal(v); };
     if (polar && z.im !== 0) {
       var r = cAbs(z), th = fromRad(cArg(z), angleMode || 'DEG');
-      return formatDecimal(r, 8) + '∠' + formatDecimal(th, 6) + (angleMode === 'DEG' ? '°' : '');
+      return (numFmt ? formatWithNumFmt(r, numFmt) : formatDecimal(r, 8)) + '∠' + formatDecimal(th, 6) + (angleMode === 'DEG' ? '°' : '');
     }
     if (z.im === 0) {
       if (mode === 'exact') {
-        var ex = formatExactReal(z.re);
+        var ex = fmtEx(z.re);
         if (ex) return ex;
       }
-      return formatDecimal(z.re, 10);
+      return fmtNum(z.re);
     }
-    var reStr = z.re === 0 ? '' : ((mode === 'exact' && formatExactReal(z.re)) || formatDecimal(z.re, 8));
+    var reStr = z.re === 0 ? '' : ((mode === 'exact' && fmtEx(z.re)) || (numFmt ? formatWithNumFmt(z.re, numFmt) : formatDecimal(z.re, 8)));
     var ai = Math.abs(z.im);
-    var imBody = Math.abs(ai - 1) < 1e-12 ? '' : ((mode === 'exact' && formatExactReal(ai)) || formatDecimal(ai, 8));
+    var imBody = Math.abs(ai - 1) < 1e-12 ? '' : ((mode === 'exact' && fmtEx(ai)) || (numFmt ? formatWithNumFmt(ai, numFmt) : formatDecimal(ai, 8)));
     var sign = z.im > 0 ? (reStr ? ' + ' : '') : (reStr ? ' - ' : '-');
     return reStr + sign + imBody + 'i';
+  }
+
+  function polRec(kind, a, b, angleMode) {
+    angleMode = angleMode || 'DEG';
+    if (kind === 'Pol') return { r: Math.hypot(a, b), theta: fromRad(Math.atan2(b, a), angleMode) };
+    if (kind === 'Rec') {
+      var rad = toRad(b, angleMode);
+      return { x: a * Math.cos(rad), y: a * Math.sin(rad) };
+    }
+    throw new Error('未知坐标变换：' + kind);
+  }
+
+  function extractVars(expr) {
+    var out = [], seen = Object.create(null);
+    try {
+      var toks = tokenize(expr);
+      for (var i = 0; i < toks.length; i++) {
+        var tk = toks[i];
+        if (tk.t !== 'id') continue;
+        var kl = tk.v.toLowerCase();
+        if (kl === 'pi' || kl === 'e' || kl === 'i' || kl === 'ans' || kl === 'preans') continue;
+        if (FUNC_LOWER[kl]) continue;
+        var next = toks[i + 1];
+        if (next && next.t === 'lp' && FUNC_LOWER[kl]) continue;
+        if (!seen[tk.v]) { seen[tk.v] = true; out.push(tk.v); }
+      }
+    } catch (_) {}
+    return out;
+  }
+
+  function verifyExpr(lhs, op, rhs, opts) {
+    opts = opts || {};
+    var lv = evalExpr(lhs, opts);
+    var rv = evalExpr(rhs, opts);
+    if (Math.abs(lv.im) > 1e-9 || Math.abs(rv.im) > 1e-9) throw new Error('VERIFY 仅支持实数比较');
+    var a = lv.re, b = rv.re, eps = 1e-9;
+    var ok = false;
+    if (op === '=' || op === '==') ok = Math.abs(a - b) <= eps * Math.max(1, Math.abs(a), Math.abs(b));
+    else if (op === '≠' || op === '!=') ok = Math.abs(a - b) > eps * Math.max(1, Math.abs(a), Math.abs(b));
+    else if (op === '>') ok = a - b > eps;
+    else if (op === '<') ok = b - a > eps;
+    else if (op === '≥' || op === '>=') ok = a - b >= -eps;
+    else if (op === '≤' || op === '<=') ok = b - a >= -eps;
+    else throw new Error('未知比较符：' + op);
+    return { ok: ok, lhsVal: a, rhsVal: b };
+  }
+
+  function solveRatio(kind, a, b, cOrD) {
+    if (kind === 'X:D') {
+      if (Math.abs(b) < 1e-15) throw new Error('数学错误：B 不能为 0');
+      return a * cOrD / b;
+    }
+    if (Math.abs(a) < 1e-15) throw new Error('数学错误：A 不能为 0');
+    return b * cOrD / a;
+  }
+
+  function evalSheet(grid, opts) {
+    opts = opts || {};
+    var rows = grid.length;
+    var cols = rows ? grid[0].length : 0;
+    var memo = Object.create(null);
+    var visiting = Object.create(null);
+    var errors = Object.create(null);
+    function colToIdx(cStr) {
+      var idx = 0;
+      for (var i = 0; i < cStr.length; i++) idx = idx * 26 + (cStr.toUpperCase().charCodeAt(i) - 64);
+      return idx - 1;
+    }
+    function cellValsRange(aRef, bRef) {
+      var ma = /^([A-Za-z]+)(\d+)$/.exec(aRef), mb = /^([A-Za-z]+)(\d+)$/.exec(bRef);
+      if (!ma || !mb) throw new Error('无效单元格范围');
+      var c1 = colToIdx(ma[1]), r1 = Number(ma[2]) - 1;
+      var c2 = colToIdx(mb[1]), r2 = Number(mb[2]) - 1;
+      var loR = Math.min(r1, r2), hiR = Math.max(r1, r2), loC = Math.min(c1, c2), hiC = Math.max(c1, c2);
+      var list = [];
+      for (var r = loR; r <= hiR; r++) {
+        for (var c = loC; c <= hiC; c++) {
+          if (r >= 0 && r < rows && c >= 0 && c < cols) {
+            var v = evalCell(r, c);
+            if (Number.isFinite(v)) list.push(v);
+          }
+        }
+      }
+      return list;
+    }
+    function evalCell(r, c) {
+      var key = r + ',' + c;
+      if (key in memo) return memo[key];
+      if (visiting[key]) { errors[key] = '循环引用'; return NaN; }
+      var raw = String((grid[r] && grid[r][c]) != null ? grid[r][c] : '').trim();
+      if (!raw) { memo[key] = NaN; return NaN; }
+      visiting[key] = true;
+      try {
+        var val;
+        if (raw.charAt(0) === '=') {
+          var expr = raw.slice(1).trim();
+          expr = expr.replace(/\b(SUM|MEAN|AVG|MIN|MAX)\s*\(\s*([A-Za-z]+\d+)\s*:\s*([A-Za-z]+\d+)\s*\)/gi, function (_, fn, aRef, bRef) {
+            var arr = cellValsRange(aRef, bRef);
+            if (!arr.length) return '0';
+            var fnU = fn.toUpperCase();
+            if (fnU === 'SUM') return String(arr.reduce(function (p, q) { return p + q; }, 0));
+            if (fnU === 'MEAN' || fnU === 'AVG') return String(arr.reduce(function (p, q) { return p + q; }, 0) / arr.length);
+            if (fnU === 'MIN') return String(Math.min.apply(null, arr));
+            return String(Math.max.apply(null, arr));
+          });
+          expr = expr.replace(/\b([A-Za-z]{1,2})(\d+)\b/g, function (m, colS, rowS) {
+            var cc = colToIdx(colS), rr = Number(rowS) - 1;
+            if (rr >= 0 && rr < rows && cc >= 0 && cc < cols) {
+              var cv = evalCell(rr, cc);
+              if (!Number.isFinite(cv)) return '0';
+              return '(' + cv + ')';
+            }
+            return m;
+          });
+          val = evalExpr(expr, opts).re;
+        } else {
+          val = Number(raw);
+          if (!Number.isFinite(val)) val = evalExpr(raw, opts).re;
+        }
+        memo[key] = val;
+        return val;
+      } catch (e) {
+        errors[key] = e.message || 'ERR';
+        memo[key] = NaN;
+        return NaN;
+      } finally {
+        delete visiting[key];
+      }
+    }
+    var values = [];
+    for (var r = 0; r < rows; r++) {
+      var row = [];
+      for (var c = 0; c < cols; c++) row.push(evalCell(r, c));
+      values.push(row);
+    }
+    return { values: values, errors: errors };
   }
 
   function formatDMS(deg) {
@@ -960,6 +1159,9 @@
       };
     },
     rank: function (A) { return matrixOps.rref(A).rank; },
+    scale: function (A, k) {
+      return A.map(function (r) { return r.map(function (v) { return Math.abs(v * k) < 1e-12 ? 0 : v * k; }); });
+    },
     pow: function (A, k) {
       var n = A.length;
       if (n !== A[0].length) throw new Error('维度错误：仅方阵可求幂');
@@ -996,6 +1198,11 @@
       var n = vectorOps.norm(u);
       if (n === 0) throw new Error('零向量无单位向量');
       return u.map(function (x) { return x / n; });
+    },
+    proj: function (u, v) {
+      var denom = vectorOps.dot(v, v);
+      if (Math.abs(denom) < 1e-15) throw new Error('零向量无投影');
+      return vectorOps.scale(v, vectorOps.dot(u, v) / denom);
     },
     angle: function (u, v, angleMode) {
       var nu = vectorOps.norm(u), nv = vectorOps.norm(v);
@@ -1052,19 +1259,33 @@
     var lo = Math.floor(pos), hi = Math.ceil(pos);
     return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
   }
-  function stats1Var(xs) {
+  function stats1Var(xs, freqs) {
     if (!xs.length) return null;
-    var n = xs.length, sx = 0, sx2 = 0;
-    for (var i = 0; i < n; i++) { sx += xs[i]; sx2 += xs[i] * xs[i]; }
+    var ws = xs.map(function (_, i) {
+      var w = freqs && freqs[i] != null ? Number(freqs[i]) : 1;
+      return (Number.isFinite(w) && w > 0) ? w : 1;
+    });
+    var n = 0, sx = 0, sx2 = 0;
+    for (var i = 0; i < xs.length; i++) {
+      n += ws[i]; sx += xs[i] * ws[i]; sx2 += xs[i] * xs[i] * ws[i];
+    }
+    if (n <= 0) return null;
     var mean = sx / n;
     var varP = Math.max(0, sx2 / n - mean * mean);
     var varS = n > 1 ? Math.max(0, (sx2 - n * mean * mean) / (n - 1)) : 0;
-    var sorted = xs.slice().sort(function (a, b) { return a - b; });
-    var q1 = quantile(sorted, 0.25), med = quantile(sorted, 0.5), q3 = quantile(sorted, 0.75);
+    var expanded = [];
+    var allInt = ws.every(function (w) { return Number.isInteger(w) && w <= 200; }) && n <= 10000;
+    if (allInt) {
+      for (var j = 0; j < xs.length; j++) for (var c = 0; c < ws[j]; c++) expanded.push(xs[j]);
+    } else {
+      expanded = xs.slice();
+    }
+    expanded.sort(function (a, b) { return a - b; });
+    var q1 = quantile(expanded, 0.25), med = quantile(expanded, 0.5), q3 = quantile(expanded, 0.75);
     return {
       n: n, sumX: sx, sumX2: sx2, mean: mean,
       sigma: Math.sqrt(varP), s: Math.sqrt(varS),
-      min: sorted[0], q1: q1, med: med, q3: q3, max: sorted[n - 1], iqr: q3 - q1,
+      min: expanded[0], q1: q1, med: med, q3: q3, max: expanded[expanded.length - 1], iqr: q3 - q1,
     };
   }
   function statsReg(pairs, regType) {
@@ -1090,6 +1311,7 @@
       return {
         type: 'linear', formula: 'y = a + bx', a: f.a, b: f.b, r: f.r, r2: f.r2,
         predict: function (x) { return f.a + f.b * x; },
+        predictX: function (y) { return (y - f.a) / f.b; },
       };
     }
     if (regType === 'quadratic') {
@@ -1118,30 +1340,30 @@
     if (regType === 'log') {
       var ptsL = pairs.map(function (p) { if (p[0] <= 0) throw new Error('对数回归要求 x > 0'); return [Math.log(p[0]), p[1]]; });
       var fl = linFit(ptsL);
-      return { type: 'log', formula: 'y = a + b·ln(x)', a: fl.a, b: fl.b, r: fl.r, r2: fl.r2, predict: function (x) { return fl.a + fl.b * Math.log(x); } };
+      return { type: 'log', formula: 'y = a + b·ln(x)', a: fl.a, b: fl.b, r: fl.r, r2: fl.r2, predict: function (x) { return fl.a + fl.b * Math.log(x); }, predictX: function (y) { return Math.exp((y - fl.a) / fl.b); } };
     }
     if (regType === 'exp') {
       var ptsE = pairs.map(function (p) { if (p[1] <= 0) throw new Error('指数回归要求 y > 0'); return [p[0], Math.log(p[1])]; });
       var fe = linFit(ptsE);
       var ea = Math.exp(fe.a);
-      return { type: 'exp', formula: 'y = a·e^(bx)', a: ea, b: fe.b, r: fe.r, r2: fe.r2, predict: function (x) { return ea * Math.exp(fe.b * x); } };
+      return { type: 'exp', formula: 'y = a·e^(bx)', a: ea, b: fe.b, r: fe.r, r2: fe.r2, predict: function (x) { return ea * Math.exp(fe.b * x); }, predictX: function (y) { return Math.log(y / ea) / fe.b; } };
     }
     if (regType === 'ab') {
       var ptsA = pairs.map(function (p) { if (p[1] <= 0) throw new Error('ab^x 回归要求 y > 0'); return [p[0], Math.log(p[1])]; });
       var fa = linFit(ptsA);
       var aa = Math.exp(fa.a), bb = Math.exp(fa.b);
-      return { type: 'ab', formula: 'y = a·b^x', a: aa, b: bb, r: fa.r, r2: fa.r2, predict: function (x) { return aa * Math.pow(bb, x); } };
+      return { type: 'ab', formula: 'y = a·b^x', a: aa, b: bb, r: fa.r, r2: fa.r2, predict: function (x) { return aa * Math.pow(bb, x); }, predictX: function (y) { return Math.log(y / aa) / Math.log(bb); } };
     }
     if (regType === 'power') {
       var ptsP = pairs.map(function (p) { if (p[0] <= 0 || p[1] <= 0) throw new Error('幂函数回归要求 x, y > 0'); return [Math.log(p[0]), Math.log(p[1])]; });
       var fp = linFit(ptsP);
       var pa = Math.exp(fp.a);
-      return { type: 'power', formula: 'y = a·x^b', a: pa, b: fp.b, r: fp.r, r2: fp.r2, predict: function (x) { return pa * Math.pow(x, fp.b); } };
+      return { type: 'power', formula: 'y = a·x^b', a: pa, b: fp.b, r: fp.r, r2: fp.r2, predict: function (x) { return pa * Math.pow(x, fp.b); }, predictX: function (y) { return Math.pow(y / pa, 1 / fp.b); } };
     }
     if (regType === 'inverse') {
       var ptsI = pairs.map(function (p) { if (p[0] === 0) throw new Error('反比例回归要求 x ≠ 0'); return [1 / p[0], p[1]]; });
       var fi = linFit(ptsI);
-      return { type: 'inverse', formula: 'y = a + b/x', a: fi.a, b: fi.b, r: fi.r, r2: fi.r2, predict: function (x) { return fi.a + fi.b / x; } };
+      return { type: 'inverse', formula: 'y = a + b/x', a: fi.a, b: fi.b, r: fi.r, r2: fi.r2, predict: function (x) { return fi.a + fi.b / x; }, predictX: function (y) { return fi.b / (y - fi.a); } };
     }
     throw new Error('未知回归类型');
   }
@@ -1183,7 +1405,15 @@
     normalCD: function (lo, hi, mu, sigma) {
       return normCdf((hi - mu) / sigma) - normCdf((lo - mu) / sigma);
     },
-    invNorm: function (area, mu, sigma) { return mu + sigma * invNorm(area); },
+    invNorm: function (area, mu, sigma, tail) {
+      tail = tail || 'left';
+      if (tail === 'right') return mu + sigma * invNorm(1 - area);
+      if (tail === 'center') {
+        var half = (1 - area) / 2;
+        return { lo: mu + sigma * invNorm(half), hi: mu + sigma * invNorm(1 - half) };
+      }
+      return mu + sigma * invNorm(area);
+    },
     binomialPD: function (x, n, p) {
       x = Math.round(x); n = Math.round(n);
       if (x < 0 || x > n) return 0;
@@ -1312,10 +1542,17 @@
     C: C, isC: isC, asC: asC,
     evalExpr: evalExpr,
     formatExactReal: formatExactReal,
+    formatMixedReal: formatMixedReal,
+    formatWithNumFmt: formatWithNumFmt,
     formatDecimal: formatDecimal,
     formatComplex: formatComplex,
     formatDMS: formatDMS,
     formatEng: formatEng,
+    polRec: polRec,
+    extractVars: extractVars,
+    verifyExpr: verifyExpr,
+    solveRatio: solveRatio,
+    evalSheet: evalSheet,
     primeFactorize: primeFactorize,
     solveNumeric: solveNumeric,
     solveLinearSystem: solveLinearSystem,

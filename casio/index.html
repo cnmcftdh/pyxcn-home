@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="高仿卡西欧 fx-991CW / ClassWiz 旗舰科学计算器：自然书写显示、S⇔D 精确分数/根号/π、微积分定积分与求导、复数、进制位运算、4×4 矩阵、向量、方程/不等式求解、7 种回归拟合与概率分布。" />
+  <meta name="description" content="高仿卡西欧 fx-991CN X / fx-991CW ClassWiz 旗舰科学计算器：2D 自然书写、带分数、°′″度分秒、CALC代入求值、SOLVE方程求解、CATALOG全符号目录、SETUP设置、电子表格、比例与验证、矩阵MatA-D、向量VctA-D、统计频数与回归预测、概率分布。" />
   <link rel="canonical" href="https://pyxcn.dpdns.org/casio/" />
   <meta name="theme-color" content="#141820" />
-  <title>CASIO fx-991CW · 旗舰科学计算器 | pyxcn</title>
+  <title>CASIO fx-991CW / CN X · 旗舰科学计算器 | pyxcn</title>
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="/assets/pwa-icon.svg" />
   <style>
@@ -19,78 +19,95 @@
       --txt-2:#9fb0c4;
       --txt-3:#6b7d93;
       --accent:#38bdf8;
-      --shift:#e0a82e;
-      --alpha:#e0566b;
+      --shift:#e5b23a;
+      --alpha:#e85d75;
       --lcd-bg:#d6e0ce;
       --lcd-bg2:#c8d4be;
       --lcd-ink:#162018;
       --lcd-muted:#4a5a4a;
+      --lcd-slot-border:rgba(22,32,24,.68);
+      --lcd-slot-bg:rgba(22,32,24,.06);
       --key-dark:#242b38;
-      --key-dark-hi:#2f3848;
+      --key-dark-hi:#313b4c;
       --key-num:#f1f4f8;
       --key-num-ink:#141923;
-      --key-ac:#c96e26;
-      --key-eq:#2b6cb0;
+    }
+    body.lcd-white{
+      --lcd-bg:#edf1f5;
+      --lcd-bg2:#dde4ec;
+      --lcd-ink:#111827;
+      --lcd-muted:#475569;
+      --lcd-slot-border:rgba(17,24,39,.58);
+      --lcd-slot-bg:rgba(17,24,39,.05);
+    }
+    body.lcd-dark{
+      --lcd-bg:#141c24;
+      --lcd-bg2:#0e141b;
+      --lcd-ink:#dff5ea;
+      --lcd-muted:#7aa08e;
+      --lcd-slot-border:rgba(223,245,234,.55);
+      --lcd-slot-bg:rgba(223,245,234,.08);
     }
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
     html,body{min-height:100%;background:radial-gradient(ellipse at 30% 0%,#1a2232 0%,#0b0f16 65%);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"MiSans","PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:14px;line-height:1.45;overflow-x:clip;-webkit-font-smoothing:antialiased}
     a{color:inherit;text-decoration:none}
     button,input,select,textarea{font-family:inherit;color:inherit}
     button{cursor:pointer;border:none;background:none}
-    .topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:rgba(13,17,23,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+    .topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:rgba(13,17,23,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
     .tb-l{display:flex;align-items:center;gap:12px;min-width:0}
     .brand{font-weight:900;font-size:15px;letter-spacing:.04em;white-space:nowrap}
-    .brand span{color:var(--accent);font-size:12px;font-weight:700;padding:1px 6px;border-radius:4px;background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.3);margin-left:6px}
+    .brand span{color:var(--accent);font-size:11.5px;font-weight:700;padding:1px 6px;border-radius:4px;background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.3);margin-left:6px}
     .tb-link{font-size:12.5px;color:var(--txt-2);padding:4px 9px;border-radius:6px;white-space:nowrap}
     .tb-link:hover{background:rgba(255,255,255,.07);color:#fff}
 
     /* Mode Menu Bar */
-    .menu-bar{display:flex;gap:6px;padding:10px 16px 6px;max-width:1280px;margin:0 auto;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .menu-bar{display:flex;gap:6px;padding:10px 16px 6px;max-width:1320px;margin:0 auto;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
     .menu-bar::-webkit-scrollbar{display:none}
-    .m-pill{flex:0 0 auto;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--txt-2);background:rgba(29,36,49,.8);border:1px solid var(--border);transition:.14s;white-space:nowrap}
+    .m-pill{flex:0 0 auto;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--txt-2);background:rgba(29,36,49,.82);border:1px solid var(--border);transition:.14s;white-space:nowrap}
     .m-pill:hover{border-color:rgba(56,189,248,.4);color:#fff}
     .m-pill.active{background:rgba(56,189,248,.18);border-color:rgba(56,189,248,.55);color:#7dd3fc}
 
     /* Main Grid */
-    .layout{display:grid;grid-template-columns:minmax(320px,438px) minmax(0,1fr);gap:18px;max-width:1280px;margin:10px auto 34px;padding:0 16px;align-items:start}
+    .layout{display:grid;grid-template-columns:minmax(320px,448px) minmax(0,1fr);gap:18px;max-width:1320px;margin:10px auto 36px;padding:0 16px;align-items:start}
 
-    /* Authentic Casio fx-991CW Hardware Chassis */
-    .casio-body{background:linear-gradient(160deg,#252b36 0%,#181d26 52%,#13171f 100%);border:2px solid #353e4e;border-radius:26px 26px 34px 34px;padding:16px 16px 22px;box-shadow:0 24px 60px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.14),inset 0 -3px 8px rgba(0,0,0,.5);position:relative;user-select:none;-webkit-user-select:none}
-    .casio-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 4px}
+    /* Authentic Casio Chassis */
+    .casio-body{background:linear-gradient(160deg,#252b36 0%,#181d26 52%,#13171f 100%);border:2px solid #353e4e;border-radius:26px 26px 34px 34px;padding:15px 15px 20px;box-shadow:0 24px 60px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.14),inset 0 -3px 8px rgba(0,0,0,.5);position:relative;user-select:none;-webkit-user-select:none}
+    .casio-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:0 4px}
     .casio-logo b{display:block;font-size:16px;letter-spacing:.14em;color:#e6edf6;font-weight:900}
     .casio-logo span{display:block;font-size:10px;letter-spacing:.08em;color:#8a9bb2;font-weight:700}
-    .solar-cell{width:104px;height:28px;border-radius:5px;border:2px solid #0e1218;background:repeating-linear-gradient(90deg,#2a211d 0,#2a211d 22px,#3d302a 22px,#3d302a 24px);box-shadow:inset 0 2px 5px rgba(0,0,0,.6)}
-    .casio-tag{font-size:9.5px;letter-spacing:.1em;color:#7f93ac;text-align:center;margin-bottom:6px;font-weight:700}
+    .solar-cell{width:104px;height:26px;border-radius:5px;border:2px solid #0e1218;background:repeating-linear-gradient(90deg,#2a211d 0,#2a211d 22px,#3d302a 22px,#3d302a 24px);box-shadow:inset 0 2px 5px rgba(0,0,0,.6)}
+    .casio-tag{font-size:9px;letter-spacing:.1em;color:#7f93ac;text-align:center;margin-bottom:6px;font-weight:700}
 
     /* 4-Level LCD Display */
-    .lcd-bezel{background:#0f131a;border-radius:12px;padding:9px;box-shadow:inset 0 2px 8px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.06);margin-bottom:10px}
-    .lcd{background:linear-gradient(180deg,var(--lcd-bg) 0%,var(--lcd-bg2) 100%);color:var(--lcd-ink);border-radius:6px;padding:7px 10px 8px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 0 2px 5px rgba(22,32,24,.18);user-select:none;-webkit-user-select:none;position:relative;overflow:hidden}
-    .lcd::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.16) 0%,transparent 48%)}
-    .lcd-status{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:800;color:var(--lcd-muted);min-height:15px;letter-spacing:.04em;flex-wrap:wrap}
-    .st-flag{padding:0 4px;border-radius:2px;font-size:9.5px;line-height:14px}
+    .lcd-bezel{background:#0f131a;border-radius:12px;padding:9px;box-shadow:inset 0 2px 8px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.06);margin-bottom:9px}
+    .lcd{background:linear-gradient(180deg,var(--lcd-bg) 0%,var(--lcd-bg2) 100%);color:var(--lcd-ink);border-radius:6px;padding:7px 10px 8px;min-height:136px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 0 2px 5px rgba(0,0,0,.18);user-select:none;-webkit-user-select:none;position:relative;overflow:hidden}
+    .lcd::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.12) 0%,transparent 48%)}
+    .lcd-status{display:flex;align-items:center;gap:4px;font-size:9.5px;font-weight:800;color:var(--lcd-muted);min-height:15px;letter-spacing:.03em;flex-wrap:wrap}
+    .st-flag{padding:0 4px;border-radius:2px;font-size:9px;line-height:14px}
     .st-flag.s{background:#b8860b;color:#fff}
     .st-flag.a{background:#b91c1c;color:#fff}
-    .st-flag.on{background:#1e2920;color:#d6e0ce}
+    .st-flag.on{background:var(--lcd-ink);color:var(--lcd-bg)}
 
     /* True 2D Natural-V.P.A.M. Expression Editor */
-    .lcd-editor{margin-top:4px;min-height:52px;max-height:108px;display:flex;align-items:center;overflow-x:auto;overflow-y:auto;padding:6px 2px 4px;outline:none;cursor:text;font-family:"Cambria Math","STIX Two Math","Times New Roman",Georgia,serif;font-size:20px;font-weight:600;color:#162018;line-height:1.15;scrollbar-width:thin}
-    .lcd-editor:focus{box-shadow:inset 0 0 0 1px rgba(22,32,24,.22);border-radius:4px}
+    .lcd-editor{margin-top:4px;min-height:54px;max-height:112px;display:flex;align-items:center;overflow-x:auto;overflow-y:auto;padding:6px 2px 4px;outline:none;cursor:text;font-family:"Cambria Math","STIX Two Math","Times New Roman",Georgia,serif;font-size:20px;font-weight:600;color:var(--lcd-ink);line-height:1.16;scrollbar-width:thin}
+    .lcd-editor:focus{box-shadow:inset 0 0 0 1px rgba(128,128,128,.28);border-radius:4px}
     .m-seq{display:inline-flex;align-items:center;gap:0.5px;vertical-align:middle;white-space:nowrap}
-    .m-slot{display:inline-flex;align-items:center;justify-content:center;min-width:9px;min-height:16px;padding:0 1px;vertical-align:middle;border-radius:2px;transition:background .1s}
-    .m-slot.is-empty{border:1px dotted rgba(22,32,24,.68);background:rgba(22,32,24,.06);min-width:13px;height:16px;margin:0 1px}
-    .m-slot.is-focused{background:rgba(22,32,24,.1);outline:1px solid rgba(22,32,24,.35)}
+    .m-slot{display:inline-flex;align-items:center;justify-content:center;min-width:9px;min-height:16px;padding:0 1px;vertical-align:middle;border-radius:2px}
+    .m-slot.is-empty{border:1px dotted var(--lcd-slot-border);background:var(--lcd-slot-bg);min-width:13px;height:16px;margin:0 1px}
+    .m-slot.is-focused{background:rgba(56,189,248,.16);outline:1px solid rgba(56,189,248,.48)}
     .m-tok{display:inline-block;padding:0 0.4px;vertical-align:middle}
     .m-tok.op{padding:0 2.5px}
     .m-tok.fn{font-style:normal;letter-spacing:-0.01em}
     .m-tok.var{font-style:italic}
-    .m-tok.sym{font-style:normal}
-    .m-caret{display:inline-block;width:1.8px;height:1.05em;background:#111b13;margin:0 -0.5px;vertical-align:middle;animation:m-blink 1s steps(1) infinite;flex:0 0 auto}
+    .m-caret{display:inline-block;width:1.8px;height:1.06em;background:var(--lcd-ink);margin:0 -0.5px;vertical-align:middle;animation:m-blink 1s steps(1) infinite;flex:0 0 auto}
     @keyframes m-blink{0%,49%{opacity:1}50%,100%{opacity:0}}
 
-    /* 2D Math Templates (Editor + Result) */
+    /* 2D Math Templates */
     .m-frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 2px;font-size:.82em;line-height:1.08}
     .m-frac > .m-num{border-bottom:1.5px solid currentColor;padding:0 3px 1.5px;min-width:14px;display:inline-flex;justify-content:center;align-items:center}
     .m-frac > .m-den{padding:1.5px 3px 0;min-width:14px;display:inline-flex;justify-content:center;align-items:center}
+    .m-mix{display:inline-flex;align-items:center;vertical-align:middle;margin:0 2px;gap:1px}
+    .m-mix > .m-whole{display:inline-flex;align-items:center;font-size:.96em}
     .m-sqrt,.m-nroot{display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 1.5px}
     .m-rad-lead{display:inline-flex;align-items:flex-end;position:relative;flex:0 0 auto}
     .m-root-idx{font-size:.54em;line-height:1;position:absolute;top:0;right:6px;min-width:8px;display:inline-flex;justify-content:center;align-items:center}
@@ -117,44 +134,47 @@
     .m-dx{font-size:.86em;margin-left:2px;font-style:normal}
     .m-dx i{font-style:italic}
 
-    .lcd-res-row{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:4px;border-top:1px dashed rgba(22,32,24,.18);padding-top:5px;min-height:34px;user-select:text;-webkit-user-select:text}
+    .lcd-res-row{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:4px;border-top:1px dashed rgba(128,128,128,.28);padding-top:5px;min-height:36px;user-select:text;-webkit-user-select:text}
     .lcd-res-mode{font-size:9.5px;font-weight:800;color:var(--lcd-muted);white-space:nowrap;padding-bottom:3px}
-    .lcd-res{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:23px;font-weight:700;text-align:right;word-break:break-word;line-height:1.18;color:#111b13;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:1px}
+    .lcd-res{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:22px;font-weight:700;text-align:right;word-break:break-word;line-height:1.18;color:var(--lcd-ink);display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:2px}
     .lcd-res .m-frac{font-size:.76em;margin:0 1.5px}
     .lcd-res sup{font-size:.64em;vertical-align:0.45em;line-height:0}
-    .lcd-res.err{font-size:13.5px;color:#991b1b;font-family:inherit;font-weight:800}
+    .lcd-res.err{font-size:13px;color:#b91c1c;font-family:inherit;font-weight:800}
+    body.lcd-dark .lcd-res.err{color:#fca5a5}
+    .lcd-res.multi{font-size:16px;text-align:right;flex-direction:column;align-items:flex-end;gap:1px}
 
-    /* Quick Action Strip under LCD */
-    .quick-strip{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px}
-    .qs-btn{flex:1 0 auto;padding:4px 7px;border-radius:6px;background:#262f3e;border:1px solid rgba(255,255,255,.08);font-size:11px;font-weight:700;color:#cbd5e1;transition:.12s}
+    /* Quick Strip */
+    .quick-strip{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+    .qs-btn{flex:1 0 auto;padding:4px 6px;border-radius:6px;background:#262f3e;border:1px solid rgba(255,255,255,.08);font-size:10.5px;font-weight:700;color:#cbd5e1;transition:.12s;white-space:nowrap}
     .qs-btn:hover{background:#344156;color:#fff}
     .qs-btn.on{background:rgba(56,189,248,.22);border-color:rgba(56,189,248,.5);color:#7dd3fc}
 
-    /* Authentic Casio ClassWiz Control Cluster + 4-Way D-Pad */
-    .ctrl-cluster{display:grid;grid-template-columns:1fr 116px 1fr;gap:8px;align-items:center;margin-bottom:8px}
+    /* Top Function Row (CATALOG / SETUP) + Control Cluster + D-Pad */
+    .top-sys-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+    .ctrl-cluster{display:grid;grid-template-columns:1fr 112px 1fr;gap:7px;align-items:center;margin-bottom:6px}
     .ctrl-side{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-    .dpad{width:112px;height:86px;margin:0 auto;position:relative;border-radius:42px;background:linear-gradient(180deg,#353f52 0%,#1f2633 100%);border:1.5px solid #49566e;box-shadow:0 4px 0 #0c1017,inset 0 1px 0 rgba(255,255,255,.16);display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr;padding:4px;overflow:hidden}
+    .dpad{width:110px;height:86px;margin:0 auto;position:relative;border-radius:42px;background:linear-gradient(180deg,#353f52 0%,#1f2633 100%);border:1.5px solid #49566e;box-shadow:0 4px 0 #0c1017,inset 0 1px 0 rgba(255,255,255,.16);display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr;padding:4px;overflow:hidden}
     .dp-btn{display:flex;align-items:center;justify-content:center;color:#dce5f0;font-size:11px;font-weight:900;border-radius:8px;transition:background .08s,transform .06s}
     .dp-btn:hover{background:rgba(255,255,255,.08);color:#fff}
     .dp-btn:active{background:rgba(56,189,248,.25);transform:scale(.94)}
     .dp-up{grid-column:2;grid-row:1}
     .dp-left{grid-column:1;grid-row:2}
     .dp-ok{grid-column:2;grid-row:2;border-radius:999px;background:linear-gradient(180deg,#4b5870,#2c3547);border:1px solid rgba(255,255,255,.18);font-size:10px;letter-spacing:.04em;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.45)}
-    .dp-ok:hover{background:linear-gradient(180deg,#5b6b87,#364257)}
     .dp-right{grid-column:3;grid-row:2}
     .dp-down{grid-column:2;grid-row:3}
 
     /* Keypad Grids */
     .kp-sci{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px}
     .kp-num{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
-    .key{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:7px;padding:6px 2px;font-size:12.5px;font-weight:800;color:#e5ebf3;background:linear-gradient(180deg,var(--key-dark-hi) 0%,var(--key-dark) 100%);box-shadow:0 3px 0 #0d1118,inset 0 1px 0 rgba(255,255,255,.12);transition:transform .06s,filter .1s;min-height:36px}
+    .key{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:7px;padding:6px 2px;font-size:12px;font-weight:800;color:#e5ebf3;background:linear-gradient(180deg,var(--key-dark-hi) 0%,var(--key-dark) 100%);box-shadow:0 3px 0 #0d1118,inset 0 1px 0 rgba(255,255,255,.12);transition:transform .06s,filter .1s;min-height:36px}
     .key:active{transform:translateY(2px);box-shadow:0 1px 0 #0d1118}
     .key:hover{filter:brightness(1.1)}
     .key sup,.key sub{font-size:.68em;line-height:0}
-    .key .sub-s{position:absolute;top:-11px;left:2px;font-size:8px;color:var(--shift);font-weight:700;white-space:nowrap;pointer-events:none}
-    .key .sub-a{position:absolute;top:-11px;right:2px;font-size:8px;color:var(--alpha);font-weight:700;white-space:nowrap;pointer-events:none}
-    .kp-sci .key{margin-top:10px;min-height:34px;font-size:11.5px;border-radius:6px}
-    .key.round{border-radius:999px;font-size:10.5px;min-height:36px;padding:4px 2px}
+    .key .sub-s{position:absolute;top:-12px;left:1px;font-size:8.5px;color:var(--shift);font-weight:700;white-space:nowrap;pointer-events:none}
+    .key .sub-a{position:absolute;top:-12px;right:1px;font-size:8.5px;color:var(--alpha);font-weight:700;white-space:nowrap;pointer-events:none}
+    .kp-sci .key{margin-top:13px;min-height:34px;font-size:11.5px;border-radius:6px}
+    .key.round{border-radius:999px;font-size:10.5px;min-height:35px;padding:4px 2px}
+    .key.sys{border-radius:999px;font-size:10px;min-height:28px;padding:3px 2px;background:linear-gradient(180deg,#334155,#1e293b);letter-spacing:.02em}
     .key.shift-k{background:linear-gradient(180deg,#d8a12d,#a77819);color:#1a1200}
     .key.alpha-k{background:linear-gradient(180deg,#d95266,#a33446);color:#fff}
     .key.num{background:linear-gradient(180deg,#ffffff 0%,#e2e8f0 100%);color:var(--key-num-ink);box-shadow:0 3px 0 #0d1118,inset 0 1px 0 rgba(255,255,255,.8);font-size:17px;min-height:44px;border-radius:8px}
@@ -163,7 +183,7 @@
     .key.eq{background:linear-gradient(180deg,#3b82f6,#1d4ed8);color:#fff;font-size:19px;min-height:44px;border-radius:8px;box-shadow:0 3px 0 #0d1118}
     .key.is-active{outline:2px solid #facc15;outline-offset:1px}
 
-    /* Right Workspace / Side Panels */
+    /* Right Workspace */
     .side-col{display:flex;flex-direction:column;gap:14px;min-width:0}
     .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:15px 16px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
     .card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
@@ -179,20 +199,28 @@
     .inp:focus{border-color:var(--accent)}
     .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
     .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
     .field{display:flex;flex-direction:column;gap:4px}
     .field label{font-size:11.5px;color:var(--txt-2);font-weight:700}
     .mat-grid{display:grid;gap:5px;margin-top:6px}
     .mat-grid input{width:100%;height:34px;text-align:center;border-radius:6px;background:#0e131b;border:1px solid var(--border);color:#fff;font-size:13px;font-variant-numeric:tabular-nums}
     .res-box{margin-top:12px;padding:12px 13px;border-radius:10px;background:#0e131b;border:1px solid rgba(56,189,248,.28);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;line-height:1.6;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
-    .btn-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+    .btn-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
     .tbl-wrap{overflow-x:auto;margin-top:10px}
     table.ct{width:100%;border-collapse:collapse;font-size:12.5px}
     table.ct th,table.ct td{padding:6px 8px;border-bottom:1px solid rgba(148,163,184,.12);text-align:left;font-variant-numeric:tabular-nums}
     table.ct th{color:var(--txt-3);font-weight:700;font-size:11.5px}
+    table.sheet{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+    table.sheet th,table.sheet td{border:1px solid rgba(148,163,184,.2);padding:0}
+    table.sheet th{background:#121822;color:var(--txt-3);padding:4px 6px;font-size:11px;text-align:center;font-weight:800}
+    table.sheet td input{width:100%;min-width:68px;height:30px;background:transparent;border:none;color:#eef2f7;padding:0 6px;font-size:12.5px;font-variant-numeric:tabular-nums;outline:none;text-align:right}
+    table.sheet td input:focus{background:rgba(56,189,248,.14)}
+    table.sheet td.sheet-val{font-size:11px;color:#7dd3fc;padding:2px 6px;text-align:right;background:rgba(15,23,42,.5);border-top:1px dashed rgba(148,163,184,.12)}
     canvas.plot{width:100%;height:220px;border-radius:9px;background:#0a0f17;border:1px solid var(--border);margin-top:10px;display:block}
+    .inline-bar{margin-bottom:12px;padding:12px 14px;border-radius:12px;background:rgba(14,19,27,.95);border:1px solid rgba(56,189,248,.4)}
 
-    /* History Tape & Memory Registers */
-    .tape-list{display:flex;flex-direction:column;gap:6px;max-height:280px;overflow-y:auto}
+    /* Tape, Memory, Constants */
+    .tape-list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto}
     .tape-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;background:var(--panel-2);border:1px solid var(--border);cursor:pointer;text-align:left;width:100%}
     .tape-item:hover{border-color:rgba(56,189,248,.45)}
     .tape-expr{font-size:12px;color:var(--txt-2);font-family:ui-monospace,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -201,62 +229,84 @@
     .mem-chip{padding:5px 8px;border-radius:7px;background:var(--panel-2);border:1px solid var(--border);font-size:11.5px;cursor:pointer;text-align:left}
     .mem-chip:hover{border-color:var(--accent)}
     .mem-chip b{color:#fde047;margin-right:4px}
-    .const-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;max-height:260px;overflow-y:auto;margin-top:8px}
+    .const-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:6px;max-height:260px;overflow-y:auto;margin-top:8px}
     .const-item{padding:7px 9px;border-radius:7px;background:var(--panel-2);border:1px solid var(--border);cursor:pointer;text-align:left;font-size:11.5px}
     .const-item:hover{border-color:var(--accent)}
     .const-item b{color:#7dd3fc}
     .base-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;background:#0e131b;border:1px solid var(--border);margin-bottom:6px;font-family:ui-monospace,Consolas,monospace}
     .base-row span{font-size:11px;font-weight:800;color:var(--txt-3);min-width:44px}
     .base-row b{font-size:13.5px;color:#7dd3fc;word-break:break-all;text-align:right}
-    .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0f172a;border:1px solid rgba(56,189,248,.45);color:#fff;padding:8px 16px;border-radius:999px;font-size:12.5px;font-weight:700;opacity:0;pointer-events:none;transition:.18s;z-index:60}
+    .verdict-true{color:#4ade80;font-weight:900;font-size:16px}
+    .verdict-false{color:#f87171;font-weight:900;font-size:16px}
+
+    /* Modals (CATALOG / SETUP) */
+    .modal-bg{position:fixed;inset:0;background:rgba(3,7,18,.72);backdrop-filter:blur(4px);z-index:80;display:none;align-items:center;justify-content:center;padding:14px}
+    .modal-bg.open{display:flex}
+    .modal{width:100%;max-width:640px;max-height:86vh;background:var(--panel);border:1px solid var(--border);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.65)}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--border)}
+    .modal-head h3{font-size:15px;font-weight:900}
+    .modal-body{padding:14px 16px;overflow-y:auto;flex:1}
+    .cat-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}
+    .cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
+    .cat-item{padding:8px;border-radius:8px;background:var(--panel-2);border:1px solid var(--border);font-size:12px;text-align:left;transition:.12s}
+    .cat-item:hover{border-color:var(--accent);background:#253042}
+    .cat-item b{display:block;font-size:13px;color:#7dd3fc}
+    .cat-item span{font-size:10.5px;color:var(--txt-3)}
+    .seg{display:flex;gap:6px;flex-wrap:wrap}
+    .seg button{padding:6px 12px;border-radius:8px;background:var(--panel-2);border:1px solid var(--border);font-size:12.5px;font-weight:700;color:var(--txt-2)}
+    .seg button.active{background:rgba(56,189,248,.22);border-color:#38bdf8;color:#fff}
+    .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0f172a;border:1px solid rgba(56,189,248,.45);color:#fff;padding:8px 16px;border-radius:999px;font-size:12.5px;font-weight:700;opacity:0;pointer-events:none;transition:.18s;z-index:95}
     .toast.show{opacity:1}
 
-    @media (max-width:900px){
+    @media (max-width:920px){
       .layout{grid-template-columns:1fr;padding:0 10px}
-      .casio-body{max-width:460px;width:100%;margin:0 auto;padding:14px 10px 18px}
-      .ctrl-cluster{grid-template-columns:1fr 104px 1fr;gap:5px}
-      .dpad{width:102px;height:82px}
-      .inp,select.inp,.mat-grid input{font-size:16px}
-      .grid-2,.grid-3{grid-template-columns:1fr}
+      .casio-body{max-width:460px;width:100%;margin:0 auto;padding:13px 10px 18px}
+      .ctrl-cluster{grid-template-columns:1fr 102px 1fr;gap:5px}
+      .dpad{width:100px;height:82px}
+      .inp,select.inp,.mat-grid input,table.sheet td input{font-size:16px}
+      .grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
     }
   </style>
 </head>
 <body>
 <header class="topbar">
   <div class="tb-l">
-    <a class="brand" href="/casio/">CASIO <span>fx-991CW</span></a>
+    <a class="brand" href="/casio/">CASIO <span>fx-991CW / CN X</span></a>
     <a class="tb-link" href="/">pyxcn 首页</a>
   </div>
-  <div style="display:flex;gap:8px;align-items:center">
-    <button type="button" class="btn sm" id="topAngleBtn" title="切换角度制">DEG</button>
-    <button type="button" class="btn sm" id="topSdBtn" title="切换精确/小数">S⇔D</button>
+  <div style="display:flex;gap:6px;align-items:center">
+    <button type="button" class="btn sm" id="topCatalogBtn">CATALOG</button>
+    <button type="button" class="btn sm" id="topSetupBtn">SETUP</button>
+    <button type="button" class="btn sm" id="topAngleBtn">DEG</button>
   </div>
 </header>
 
 <nav class="menu-bar" id="menuBar" aria-label="计算器模式">
-  <button type="button" class="m-pill active" data-mode="calc">1 基本计算</button>
+  <button type="button" class="m-pill active" data-mode="calc">1 计算</button>
   <button type="button" class="m-pill" data-mode="complex">2 复数</button>
   <button type="button" class="m-pill" data-mode="base">3 进制</button>
   <button type="button" class="m-pill" data-mode="matrix">4 矩阵</button>
   <button type="button" class="m-pill" data-mode="vector">5 向量</button>
-  <button type="button" class="m-pill" data-mode="eqn">6 方程/函数</button>
+  <button type="button" class="m-pill" data-mode="eqn">6 方程</button>
   <button type="button" class="m-pill" data-mode="ineq">7 不等式</button>
   <button type="button" class="m-pill" data-mode="stat">8 统计/回归</button>
-  <button type="button" class="m-pill" data-mode="dist">9 概率分布</button>
-  <button type="button" class="m-pill" data-mode="table">10 表格/常数/换算</button>
+  <button type="button" class="m-pill" data-mode="dist">9 分布</button>
+  <button type="button" class="m-pill" data-mode="table">10 表格/常数</button>
+  <button type="button" class="m-pill" data-mode="sheet">11 电子表格</button>
+  <button type="button" class="m-pill" data-mode="ratio">12 比例/验证</button>
 </nav>
 
 <main class="layout">
-  <!-- LEFT: Authentic Casio fx-991CW Hardware Chassis -->
+  <!-- LEFT: Authentic Casio Chassis (ZERO <input> inside!) -->
   <section class="casio-body" aria-label="卡西欧科学计算器主体">
     <div class="casio-head">
       <div class="casio-logo">
         <b>CASIO</b>
-        <span>fx-991CW · CLASSWIZ</span>
+        <span>fx-991CN X · CLASSWIZ</span>
       </div>
       <div class="solar-cell" title="太阳能电池"></div>
     </div>
-    <div class="casio-tag">NATURAL-V.P.A.M. · HIGH-DEFINITION 4-TONE LCD</div>
+    <div class="casio-tag">NATURAL-V.P.A.M. · FULL CLASSWIZ SYMBOL ENGINE</div>
 
     <div class="lcd-bezel">
       <div class="lcd">
@@ -265,6 +315,8 @@
           <span class="st-flag" id="flagA" style="display:none">A</span>
           <span class="st-flag on" id="flagAngle">DEG</span>
           <span class="st-flag on" id="flagMode">COMP</span>
+          <span class="st-flag" id="flagNumFmt" style="display:none">FIX</span>
+          <span class="st-flag" id="flagMix" style="display:none">a b/c</span>
           <span class="st-flag" id="flagPolar" style="display:none">r∠θ</span>
           <span class="st-flag" id="flagM" style="display:none">M</span>
           <span style="margin-left:auto" id="flagFmt">MATH</span>
@@ -280,13 +332,22 @@
     <div class="quick-strip">
       <button type="button" class="qs-btn" id="qFact" title="质因数分解">FACT</button>
       <button type="button" class="qs-btn" id="qDms" title="度分秒转换">°′″</button>
-      <button type="button" class="qs-btn" id="qEng" title="工程记数法">ENG</button>
+      <button type="button" class="qs-btn" id="qEngL" title="工程记数左移">←ENG</button>
+      <button type="button" class="qs-btn" id="qEngR" title="工程记数右移">ENG→</button>
+      <button type="button" class="qs-btn" id="qMix" title="带分数/假分数切换">a b/c⇔d/c</button>
       <button type="button" class="qs-btn" id="qPolar" title="复数极坐标/直角坐标">a+bi⇔r∠θ</button>
-      <button type="button" class="qs-btn" id="qSolve" title="数值解方程 SOLVE">SOLVE</button>
       <button type="button" class="qs-btn" id="qCopy" title="复制结果">复制</button>
     </div>
 
-    <!-- ClassWiz Control Cluster + 4-Way D-Pad -->
+    <!-- System Row -->
+    <div class="top-sys-row">
+      <button type="button" class="key sys" data-action="catalog">CATALOG</button>
+      <button type="button" class="key sys" data-action="setup">SETUP</button>
+      <button type="button" class="key sys" data-action="calc">CALC</button>
+      <button type="button" class="key sys" data-action="solve">SOLVE</button>
+    </div>
+
+    <!-- Control Cluster + 4-Way D-Pad -->
     <div class="ctrl-cluster">
       <div class="ctrl-side">
         <button type="button" class="key round shift-k" id="kShift">SHIFT</button>
@@ -309,16 +370,16 @@
       </div>
     </div>
 
-    <!-- Scientific Function Keys (2D Templates & Natural Symbols) -->
+    <!-- Scientific Function Keys (Full 2D Templates & Legends) -->
     <div class="kp-sci">
-      <button type="button" class="key" data-action="solve" data-s-act="solve" data-a-tok="A"><span class="sub-s">SOLVE</span><span class="sub-a">A</span>CALC</button>
-      <button type="button" class="key" data-tpl="int" data-s-tpl="diff" data-a-tok="B"><span class="sub-s">d/dx</span><span class="sub-a">B</span>∫<i>dx</i></button>
-      <button type="button" class="key" data-tpl="powInv" data-s-tok="!" data-a-tok="C"><span class="sub-s"><i>x</i>!</span><span class="sub-a">C</span><i>x</i><sup>−1</sup></button>
-      <button type="button" class="key" data-tpl="sum" data-s-tpl="prod" data-a-tok="D"><span class="sub-s">∏</span><span class="sub-a">D</span>∑□</button>
-      <button type="button" class="key" data-tpl="logb" data-s-tpl="log2" data-a-tok="E"><span class="sub-s">log<sub>2</sub></span><span class="sub-a">E</span>log<sub>□</sub></button>
-      <button type="button" class="key" data-tok="∠" data-val="∠" data-s-tok="arg(" data-s-val="arg(" data-a-tok="F"><span class="sub-s">arg</span><span class="sub-a">F</span>∠</button>
+      <button type="button" class="key" data-action="calc" data-s-act="solve" data-a-tok="=" data-a-val="="><span class="sub-s">SOLVE</span><span class="sub-a">=</span>CALC</button>
+      <button type="button" class="key" data-tpl="int" data-s-tpl="diff" data-a-tok="A"><span class="sub-s">d/dx</span><span class="sub-a">A</span>∫<i>dx</i></button>
+      <button type="button" class="key" data-tpl="powInv" data-s-tok="!" data-a-tok="B"><span class="sub-s"><i>x</i>!</span><span class="sub-a">B</span><i>x</i><sup>−1</sup></button>
+      <button type="button" class="key" data-tpl="sum" data-s-tpl="prod" data-a-tok="C"><span class="sub-s">∏</span><span class="sub-a">C</span>∑□</button>
+      <button type="button" class="key" data-tpl="logb" data-s-tpl="log2" data-a-tok="D"><span class="sub-s">log<sub>2</sub></span><span class="sub-a">D</span>log<sub>□</sub></button>
+      <button type="button" class="key" data-tok="∠" data-val="∠" data-s-tok="arg(" data-s-val="arg(" data-a-tok="E"><span class="sub-s">arg</span><span class="sub-a">E</span>∠</button>
 
-      <button type="button" class="key" data-tpl="frac" data-s-tok="gcd(" data-s-val="gcd(" data-a-tok="gcd(" data-a-val="gcd("><span class="sub-s">GCD</span>□/□</button>
+      <button type="button" class="key" data-tpl="frac" data-s-tpl="mixfrac" data-a-tok="F"><span class="sub-s">a b/c</span><span class="sub-a">F</span>□/□</button>
       <button type="button" class="key" data-tpl="sqrt" data-s-tpl="cbrt" data-a-tpl="nroot"><span class="sub-s">∛□</span><span class="sub-a">ⁿ√</span>√□</button>
       <button type="button" class="key" data-tpl="pow2" data-s-tpl="pow3" data-a-tpl="abs"><span class="sub-s"><i>x</i><sup>3</sup></span><span class="sub-a">|□|</span><i>x</i><sup>2</sup></button>
       <button type="button" class="key" data-tpl="pow" data-s-tpl="nroot" data-a-tok="lcm(" data-a-val="lcm("><span class="sub-s"><sup>□</sup>√□</span><span class="sub-a">LCM</span><i>x</i><sup>□</sup></button>
@@ -326,17 +387,17 @@
       <button type="button" class="key" data-tok="ln(" data-val="ln(" data-s-tpl="powE" data-a-tok="e"><span class="sub-s"><i>e</i><sup>□</sup></span><span class="sub-a"><i>e</i></span>ln</button>
 
       <button type="button" class="key" data-tok="−" data-val="-" data-s-tok="conj(" data-s-val="conj(" data-a-tok="i"><span class="sub-s">conj</span><span class="sub-a"><i>i</i></span>(−)</button>
-      <button type="button" class="key" data-tok="°" data-val="°" data-s-tok="Pol(" data-s-val="Pol(" data-a-tok="Rec(" data-a-val="Rec("><span class="sub-s">Pol</span><span class="sub-a">Rec</span>°′″</button>
-      <button type="button" class="key" data-tok="sinh(" data-val="sinh(" data-s-tok="sinh⁻¹(" data-s-val="asinh(" data-s-html="sinh&lt;sup&gt;−1&lt;/sup&gt;(" data-a-tok="cosh(" data-a-val="cosh("><span class="sub-s">sinh<sup>−1</sup></span><span class="sub-a">cosh</span>sinh</button>
+      <button type="button" class="key" data-tok="°" data-val="°" data-s-tok="′" data-s-val="′" data-a-tok="″" data-a-val="″"><span class="sub-s">′</span><span class="sub-a">″</span>°′″</button>
+      <button type="button" class="key" data-tok="Pol(" data-val="Pol(" data-s-tok="Rec(" data-s-val="Rec(" data-a-tok="ʳ" data-a-val="ʳ"><span class="sub-s">Rec</span><span class="sub-a">ʳ</span>Pol</button>
       <button type="button" class="key" data-tok="sin(" data-val="sin(" data-s-tok="sin⁻¹(" data-s-val="asin(" data-s-html="sin&lt;sup&gt;−1&lt;/sup&gt;(" data-a-tok="csc(" data-a-val="csc("><span class="sub-s">sin<sup>−1</sup></span><span class="sub-a">csc</span>sin</button>
       <button type="button" class="key" data-tok="cos(" data-val="cos(" data-s-tok="cos⁻¹(" data-s-val="acos(" data-s-html="cos&lt;sup&gt;−1&lt;/sup&gt;(" data-a-tok="sec(" data-a-val="sec("><span class="sub-s">cos<sup>−1</sup></span><span class="sub-a">sec</span>cos</button>
       <button type="button" class="key" data-tok="tan(" data-val="tan(" data-s-tok="tan⁻¹(" data-s-val="atan(" data-s-html="tan&lt;sup&gt;−1&lt;/sup&gt;(" data-a-tok="cot(" data-a-val="cot("><span class="sub-s">tan<sup>−1</sup></span><span class="sub-a">cot</span>tan</button>
 
-      <button type="button" class="key" data-tok="(" data-val="(" data-s-tok="%" data-s-val="%" data-a-tok="," data-a-val=","><span class="sub-s">%</span><span class="sub-a">,</span>(</button>
+      <button type="button" class="key" data-tok="(" data-val="(" data-s-tok="%" data-s-val="%" data-a-tok="gcd(" data-a-val="gcd("><span class="sub-s">%</span><span class="sub-a">GCD</span>(</button>
       <button type="button" class="key" data-tok=")" data-val=")" data-s-tok="π" data-s-val="pi" data-a-tok="Y"><span class="sub-s">π</span><span class="sub-a">Y</span>)</button>
-      <button type="button" class="key" data-tok="," data-val="," data-s-tok=";" data-s-val=";" data-a-tok="M"><span class="sub-a">M</span>,</button>
+      <button type="button" class="key" data-tok="," data-val="," data-s-tok="ᵍ" data-s-val="ᵍ" data-a-tok="M"><span class="sub-s">ᵍ</span><span class="sub-a">M</span>,</button>
       <button type="button" class="key" data-tok="C" data-val=" nCr " data-s-tok="P" data-s-val=" nPr " data-a-tok="RanInt(" data-a-val="RanInt("><span class="sub-s">nPr</span><span class="sub-a">Ran#</span>nCr</button>
-      <button type="button" class="key" data-tok="!" data-val="!" data-s-tok="abs(" data-s-tpl="abs" data-a-tok="abs(" data-a-val="abs("><span class="sub-s">|□|</span><span class="sub-a">Abs</span><i>x</i>!</button>
+      <button type="button" class="key" data-tok="!" data-val="!" data-s-tpl="abs" data-a-tok="abs(" data-a-val="abs("><span class="sub-s">|□|</span><span class="sub-a">Abs</span><i>x</i>!</button>
       <button type="button" class="key" data-tok="π" data-val="pi" data-s-tok="e" data-s-val="e" data-a-tok="i" data-a-val="i"><span class="sub-s"><i>e</i></span><span class="sub-a"><i>i</i></span>π</button>
     </div>
 
@@ -368,35 +429,55 @@
     </div>
   </section>
 
-  <!-- RIGHT: Active ClassWiz Mode Panel + History Tape + Memory -->
+  <!-- RIGHT: Inline CALC/SOLVE + 12 ClassWiz Modes + Memory + History -->
   <section class="side-col">
-    <!-- Mode 1 & 2 Helper Card -->
+    <!-- Inline CALC Variable Substitution Bar (shown when CALC pressed) -->
+    <div class="inline-bar" id="calcBar" style="display:none">
+      <div class="card-head" style="margin-bottom:8px">
+        <h3 style="font-size:14px;color:#7dd3fc">CALC · 变量代入求值</h3>
+        <button type="button" class="btn sm" id="calcCloseBtn">关闭</button>
+      </div>
+      <div id="calcVarFields" class="grid-3"></div>
+      <div class="btn-row"><button type="button" class="btn primary sm" id="calcRunBtn">代入计算</button></div>
+    </div>
+
+    <!-- Inline SOLVE Bar (shown when SOLVE pressed) -->
+    <div class="inline-bar" id="solveBar" style="display:none">
+      <div class="card-head" style="margin-bottom:8px">
+        <h3 style="font-size:14px;color:#7dd3fc">SOLVE · 牛顿迭代数值求解</h3>
+        <button type="button" class="btn sm" id="solveCloseBtn">关闭</button>
+      </div>
+      <div class="grid-3">
+        <div class="field"><label>左式 LHS</label><input class="inp" id="solveLhs" value="x^2 - 2" /></div>
+        <div class="field"><label>右式 RHS</label><input class="inp" id="solveRhs" value="0" /></div>
+        <div class="field"><label>初值 x₀</label><input class="inp" id="solveX0" type="number" value="1" step="any" /></div>
+      </div>
+      <div class="btn-row"><button type="button" class="btn primary sm" id="solveRunBtn">立即求解 x</button></div>
+      <div class="res-box" id="solveOut" style="display:none"></div>
+    </div>
+
+    <!-- Mode 1: Calc -->
     <div class="card mode-pane active" id="pane-calc">
-      <div class="card-head"><h2>自然书写 & 高级微积分速查</h2><span class="sub-txt">直接点示例插入到左侧 LCD</span></div>
-      <div class="btn-row" id="quickExamples">
+      <div class="card-head"><h2>自然书写示例 & 高中常用操作</h2><span class="sub-txt">算完直接按 + − × ÷ 自动接 Ans</span></div>
+      <div class="btn-row">
         <button type="button" class="btn sm" data-preset="sin60">sin(60°)</button>
         <button type="button" class="btn sm" data-preset="fracSum">1/3 + 1/6</button>
+        <button type="button" class="btn sm" data-preset="mixEx">2 1/3 × 3</button>
+        <button type="button" class="btn sm" data-preset="dmsEx">12°30′ + 45°45′</button>
         <button type="button" class="btn sm" data-preset="intX2">∫₀¹ x² dx</button>
         <button type="button" class="btn sm" data-preset="diffSin">d/dx sin(x)|₀</button>
         <button type="button" class="btn sm" data-preset="sum100">∑₁¹⁰⁰ x</button>
         <button type="button" class="btn sm" data-preset="comb">5C2 + 5P3</button>
         <button type="button" class="btn sm" data-preset="log2_1024">log₂(1024)</button>
+        <button type="button" class="btn sm" data-preset="pol34">Pol(3, 4)</button>
         <button type="button" class="btn sm" data-preset="gcd48">gcd(48,180)</button>
       </div>
-      <div id="solvePanel" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:none">
-        <div class="grid-3">
-          <div class="field"><label>左式 LHS</label><input class="inp" id="solveLhs" value="x^2 - 2" /></div>
-          <div class="field"><label>右式 RHS</label><input class="inp" id="solveRhs" value="0" /></div>
-          <div class="field"><label>初值 x₀</label><input class="inp" id="solveX0" type="number" value="1" step="any" /></div>
-        </div>
-        <div class="btn-row"><button type="button" class="btn primary sm" id="solveRunBtn">数值求解 SOLVE</button></div>
-        <div class="res-box" id="solveOut" style="display:none"></div>
-      </div>
+      <p class="sub-txt" style="margin-top:10px">支持在式子里输入 <b>=</b>（<b>ALPHA + CALC</b>），按 <b>SOLVE</b> 自动拆分左右求解；输入含 <b>x / A / B</b> 的式子点 <b>CALC</b> 一键代入求值；点 <b>CATALOG</b> 插入任意双曲/比较/工程词头符号。</p>
     </div>
 
     <!-- Mode 2: Complex -->
     <div class="card mode-pane" id="pane-complex">
-      <div class="card-head"><h2>复数模式（a+bi ⇔ r∠θ）</h2><span class="sub-txt">左侧键盘已启用虚数 i 与 ∠</span></div>
+      <div class="card-head"><h2>复数模式（a+bi ⇔ r∠θ）</h2></div>
       <div class="btn-row">
         <button type="button" class="btn sm" data-preset="cMul">(1+2i)(3−i)</button>
         <button type="button" class="btn sm" data-preset="cPolar">2∠60°</button>
@@ -405,7 +486,7 @@
         <button type="button" class="btn sm" data-preset="cArg">arg(1+i)</button>
         <button type="button" class="btn sm" data-preset="cEuler">e^{iπ}</button>
       </div>
-      <p class="sub-txt" style="margin-top:10px">提示：在左侧点击 <b>a+bi⇔r∠θ</b> 按钮可随时切换直角坐标与极坐标输出。</p>
+      <p class="sub-txt" style="margin-top:10px">点击 LCD 下方 <b>a+bi⇔r∠θ</b> 可随时切换直角坐标与极坐标。</p>
     </div>
 
     <!-- Mode 3: Base-N -->
@@ -414,7 +495,7 @@
       <div class="grid-3">
         <div class="field"><label>输入进制</label><select class="inp" id="bnBase"><option value="10">DEC (10)</option><option value="16">HEX (16)</option><option value="2">BIN (2)</option><option value="8">OCT (8)</option></select></div>
         <div class="field"><label>数值 A</label><input class="inp" id="bnA" value="255" /></div>
-        <div class="field"><label>数值 B（二元运算）</label><input class="inp" id="bnB" value="15" /></div>
+        <div class="field"><label>数值 B</label><input class="inp" id="bnB" value="15" /></div>
       </div>
       <div class="btn-row" id="bnOps">
         <button type="button" class="btn sm" data-bop="AND">AND</button>
@@ -432,59 +513,78 @@
       <div style="margin-top:12px" id="bnOut"></div>
     </div>
 
-    <!-- Mode 4: Matrix -->
+    <!-- Mode 4: Matrix (MatA–MatD + MatAns, rectangular 1–4 × 1–4) -->
     <div class="card mode-pane" id="pane-matrix">
       <div class="card-head">
-        <h2>矩阵计算（最大 4×4）</h2>
-        <div style="display:flex;gap:6px;align-items:center">
-          <select class="inp" id="matDim" style="height:30px"><option value="2">2×2</option><option value="3" selected>3×3</option><option value="4">4×4</option></select>
+        <h2>矩阵计算（MatA–MatD + MatAns）</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <select class="inp" id="matEditTarget" style="height:30px">
+            <option value="A">编辑 MatA</option><option value="B">编辑 MatB</option><option value="C">编辑 MatC</option><option value="D">编辑 MatD</option>
+          </select>
+          <select class="inp" id="matRows" style="height:30px"><option value="1">1行</option><option value="2">2行</option><option value="3" selected>3行</option><option value="4">4行</option></select>
+          <select class="inp" id="matCols" style="height:30px"><option value="1">1列</option><option value="2">2列</option><option value="3" selected>3列</option><option value="4">4列</option></select>
         </div>
       </div>
-      <div class="grid-2">
-        <div><label class="sub-txt"><b>MatA</b></label><div class="mat-grid" id="matAGrid"></div></div>
-        <div><label class="sub-txt"><b>MatB</b></label><div class="mat-grid" id="matBGrid"></div></div>
+      <div class="mat-grid" id="matEditGrid"></div>
+      <div class="grid-4" style="margin-top:10px">
+        <div class="field"><label>左矩阵</label><select class="inp" id="matOpL"><option value="A">MatA</option><option value="B">MatB</option><option value="C">MatC</option><option value="D">MatD</option><option value="Ans">MatAns</option></select></div>
+        <div class="field"><label>右矩阵</label><select class="inp" id="matOpR"><option value="B">MatB</option><option value="A">MatA</option><option value="C">MatC</option><option value="D">MatD</option><option value="Ans">MatAns</option></select></div>
+        <div class="field"><label>标量 k</label><input class="inp" id="matK" type="number" step="any" value="2" /></div>
+        <div class="field"><label>幂次 n</label><input class="inp" id="matPowN" type="number" step="1" value="2" /></div>
       </div>
       <div class="btn-row" id="matOps">
-        <button type="button" class="btn primary sm" data-mop="add">A + B</button>
-        <button type="button" class="btn primary sm" data-mop="sub">A - B</button>
-        <button type="button" class="btn primary sm" data-mop="mul">A × B</button>
-        <button type="button" class="btn sm" data-mop="detA">det(A)</button>
-        <button type="button" class="btn sm" data-mop="invA">A⁻¹</button>
-        <button type="button" class="btn sm" data-mop="trnA">Trn(A)</button>
-        <button type="button" class="btn sm" data-mop="rankA">Rank(A)</button>
-        <button type="button" class="btn sm" data-mop="rrefA">RREF(A)</button>
-        <button type="button" class="btn sm" data-mop="sqA">A²</button>
+        <button type="button" class="btn primary sm" data-mop="add">L + R</button>
+        <button type="button" class="btn primary sm" data-mop="sub">L − R</button>
+        <button type="button" class="btn primary sm" data-mop="mul">L × R</button>
+        <button type="button" class="btn sm" data-mop="scale">k · L</button>
+        <button type="button" class="btn sm" data-mop="pow">Lⁿ</button>
+        <button type="button" class="btn sm" data-mop="det">det(L)</button>
+        <button type="button" class="btn sm" data-mop="inv">L⁻¹</button>
+        <button type="button" class="btn sm" data-mop="trn">Trn(L)</button>
+        <button type="button" class="btn sm" data-mop="rank">Rank(L)</button>
+        <button type="button" class="btn sm" data-mop="rref">RREF(L)</button>
+        <button type="button" class="btn sm" id="matSaveAnsBtn">存到 MatAns</button>
       </div>
-      <div class="res-box" id="matOut">点击上方按钮计算矩阵结果…</div>
+      <div class="res-box" id="matOut">选择矩阵维度并编辑元素，点击上方按钮计算…</div>
     </div>
 
-    <!-- Mode 5: Vector -->
+    <!-- Mode 5: Vector (VctA–VctD + VctAns, scalar k·A & proj) -->
     <div class="card mode-pane" id="pane-vector">
-      <div class="card-head"><h2>向量计算（2D / 3D）</h2>
-        <select class="inp" id="vecDim" style="height:30px"><option value="2">2D</option><option value="3" selected>3D</option></select>
+      <div class="card-head">
+        <h2>向量计算（VctA–VctD + VctAns）</h2>
+        <div style="display:flex;gap:6px;align-items:center">
+          <select class="inp" id="vecEditTarget" style="height:30px">
+            <option value="A">编辑 VctA</option><option value="B">编辑 VctB</option><option value="C">编辑 VctC</option><option value="D">编辑 VctD</option>
+          </select>
+          <select class="inp" id="vecDim" style="height:30px"><option value="2">2D</option><option value="3" selected>3D</option></select>
+        </div>
       </div>
-      <div class="grid-2">
-        <div><label class="sub-txt"><b>VctA</b></label><div class="mat-grid" id="vecAGrid"></div></div>
-        <div><label class="sub-txt"><b>VctB</b></label><div class="mat-grid" id="vecBGrid"></div></div>
+      <div class="mat-grid" id="vecEditGrid"></div>
+      <div class="grid-3" style="margin-top:10px">
+        <div class="field"><label>左向量 L</label><select class="inp" id="vecOpL"><option value="A">VctA</option><option value="B">VctB</option><option value="C">VctC</option><option value="D">VctD</option><option value="Ans">VctAns</option></select></div>
+        <div class="field"><label>右向量 R</label><select class="inp" id="vecOpR"><option value="B">VctB</option><option value="A">VctA</option><option value="C">VctC</option><option value="D">VctD</option><option value="Ans">VctAns</option></select></div>
+        <div class="field"><label>标量 k</label><input class="inp" id="vecK" type="number" step="any" value="2" /></div>
       </div>
       <div class="btn-row" id="vecOps">
-        <button type="button" class="btn primary sm" data-vop="add">A + B</button>
-        <button type="button" class="btn primary sm" data-vop="sub">A - B</button>
-        <button type="button" class="btn primary sm" data-vop="dot">A · B</button>
-        <button type="button" class="btn primary sm" data-vop="cross">A × B</button>
-        <button type="button" class="btn sm" data-vop="normA">|A|</button>
-        <button type="button" class="btn sm" data-vop="unitA">Unit(A)</button>
-        <button type="button" class="btn sm" data-vop="angle">夹角 ∠(A,B)</button>
+        <button type="button" class="btn primary sm" data-vop="add">L + R</button>
+        <button type="button" class="btn primary sm" data-vop="sub">L − R</button>
+        <button type="button" class="btn primary sm" data-vop="dot">L · R</button>
+        <button type="button" class="btn primary sm" data-vop="cross">L × R</button>
+        <button type="button" class="btn sm" data-vop="scale">k · L</button>
+        <button type="button" class="btn sm" data-vop="proj">proj_R(L)</button>
+        <button type="button" class="btn sm" data-vop="norm">|L|</button>
+        <button type="button" class="btn sm" data-vop="unit">Unit(L)</button>
+        <button type="button" class="btn sm" data-vop="angle">夹角 ∠(L,R)</button>
       </div>
       <div class="res-box" id="vecOut">点击上方按钮计算向量结果…</div>
     </div>
 
-    <!-- Mode 6: Equation / Polynomial -->
+    <!-- Mode 6: Equation (with Quadratic Vertex/Extrema!) -->
     <div class="card mode-pane" id="pane-eqn">
       <div class="card-head"><h2>方程组与高次方程求解</h2>
         <select class="inp" id="eqnKind" style="height:30px">
-          <option value="poly2">二次方程 ax²+bx+c=0</option>
-          <option value="poly3" selected>三次方程 ax³+bx²+cx+d=0</option>
+          <option value="poly2" selected>二次方程 ax²+bx+c=0</option>
+          <option value="poly3">三次方程 ax³+bx²+cx+d=0</option>
           <option value="poly4">四次方程</option>
           <option value="lin2">二元一次方程组</option>
           <option value="lin3">三元一次方程组</option>
@@ -509,9 +609,9 @@
       <div class="res-box" id="ineqOut">输入系数后点击「求区间解集」…</div>
     </div>
 
-    <!-- Mode 8: Statistics & 7 Regressions -->
+    <!-- Mode 8: Statistics & 7 Regressions + FREQ + Predictor -->
     <div class="card mode-pane" id="pane-stat">
-      <div class="card-head"><h2>统计与 7 种回归拟合</h2>
+      <div class="card-head"><h2>统计（含 FREQ 频数）与 7 种回归预测</h2>
         <select class="inp" id="statReg" style="height:30px">
           <option value="linear">线性 y=a+bx</option>
           <option value="quadratic">二次 y=a+bx+cx²</option>
@@ -523,7 +623,10 @@
         </select>
       </div>
       <div class="field">
-        <label>数据（每行一组：<code>x</code> 或 <code>x, y</code>，支持空格/逗号分隔）</label>
+        <label style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <span>数据（每行：<code>x</code> 或 <code>x, y</code> 或开启频数后 <code>x, freq</code> / <code>x, y, freq</code>）</span>
+          <label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="statUseFreq" /> 启用频数 FREQ</label>
+        </label>
         <textarea class="inp" id="statData" rows="5" style="height:auto;padding:8px 10px;font-family:ui-monospace,Consolas,monospace">1, 2.8
 2, 5.1
 3, 6.9
@@ -531,11 +634,15 @@
 5, 11.1</textarea>
       </div>
       <div class="btn-row"><button type="button" class="btn primary" id="statRunBtn">计算统计量 & 拟合曲线</button></div>
+      <div class="grid-2" style="margin-top:10px">
+        <div class="field"><label>预测：已知 x → 求 ŷ</label><div style="display:flex;gap:6px"><input class="inp" id="statPredX" type="number" step="any" placeholder="输入 x" style="flex:1" /><button type="button" class="btn sm" id="statPredXBtn">ŷ</button></div></div>
+        <div class="field"><label>反推：已知 y → 求 x̂</label><div style="display:flex;gap:6px"><input class="inp" id="statPredY" type="number" step="any" placeholder="输入 y" style="flex:1" /><button type="button" class="btn sm" id="statPredYBtn">x̂</button></div></div>
+      </div>
       <div class="res-box" id="statOut">点击计算查看 x̄、σx、sx、Q1/Med/Q3、回归参数与 R²…</div>
       <canvas class="plot" id="statCanvas"></canvas>
     </div>
 
-    <!-- Mode 9: Distributions -->
+    <!-- Mode 9: Distributions (with InvNorm tail!) -->
     <div class="card mode-pane" id="pane-dist">
       <div class="card-head"><h2>概率分布（正态 / 二项 / 泊松 / t / χ²）</h2>
         <select class="inp" id="distKind" style="height:30px">
@@ -551,11 +658,19 @@
         </select>
       </div>
       <div id="distInputs" class="grid-3"></div>
+      <div id="distTailWrap" class="field" style="display:none;margin-top:8px">
+        <label>InvNorm 尾型（Tail）</label>
+        <div class="seg" id="distTailSeg">
+          <button type="button" data-tail="left" class="active">左尾 Left</button>
+          <button type="button" data-tail="center">中心双尾 Center</button>
+          <button type="button" data-tail="right">右尾 Right</button>
+        </div>
+      </div>
       <div class="btn-row"><button type="button" class="btn primary" id="distRunBtn">计算概率</button></div>
       <div class="res-box" id="distOut">选择分布并输入参数…</div>
     </div>
 
-    <!-- Mode 10: Table / Constants / Units -->
+    <!-- Mode 10: Table / Graph / Units / Constants -->
     <div class="card mode-pane" id="pane-table">
       <div class="card-head"><h2>函数表格、绘图与常数/换算</h2></div>
       <div class="grid-2">
@@ -583,6 +698,51 @@
       <div class="const-grid" id="constGrid"></div>
     </div>
 
+    <!-- Mode 11: Spreadsheet (A1:E8) -->
+    <div class="card mode-pane" id="pane-sheet">
+      <div class="card-head">
+        <h2>电子表格（A1:E8 公式实时计算）</h2>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="btn sm" id="sheetDemoBtn">填充示例</button>
+          <button type="button" class="btn sm" id="sheetClearBtn">清空</button>
+        </div>
+      </div>
+      <p class="sub-txt">支持公式 <code>=A1+B1</code>、<code>=SUM(A1:A5)</code>、<code>=MEAN(A1:B3)</code>、<code>=MIN(...)</code>、<code>=MAX(...)</code></p>
+      <div class="tbl-wrap" id="sheetWrap"></div>
+    </div>
+
+    <!-- Mode 12: Ratio & VERIFY -->
+    <div class="card mode-pane" id="pane-ratio">
+      <div class="card-head"><h2>比例求解（Ratio）与验证（VERIFY）</h2></div>
+      <div style="padding-bottom:14px;border-bottom:1px solid var(--border)">
+        <div class="btn-row" style="margin-top:0;margin-bottom:8px">
+          <select class="inp" id="ratioKind" style="height:32px">
+            <option value="X:D">A : B = X : D</option>
+            <option value="C:X">A : B = C : X</option>
+          </select>
+        </div>
+        <div class="grid-3">
+          <div class="field"><label>A</label><input class="inp" id="ratA" type="number" step="any" value="2" /></div>
+          <div class="field"><label>B</label><input class="inp" id="ratB" type="number" step="any" value="3" /></div>
+          <div class="field"><label id="ratLabel3">D</label><input class="inp" id="ratCD" type="number" step="any" value="12" /></div>
+        </div>
+        <div class="btn-row"><button type="button" class="btn primary sm" id="ratioRunBtn">求 X</button></div>
+        <div class="res-box" id="ratioOut">输入比例项点击「求 X」…</div>
+      </div>
+      <div style="margin-top:14px">
+        <h3 style="font-size:13.5px;margin-bottom:8px">等式 / 不等式真伪验证（VERIFY）</h3>
+        <div class="grid-3">
+          <div class="field"><label>左式 LHS</label><input class="inp" id="verLhs" value="sin(30)^2 + cos(30)^2" /></div>
+          <div class="field"><label>关系符</label>
+            <select class="inp" id="verOp"><option>=</option><option>≠</option><option>&gt;</option><option>&lt;</option><option>≥</option><option>≤</option></select>
+          </div>
+          <div class="field"><label>右式 RHS</label><input class="inp" id="verRhs" value="1" /></div>
+        </div>
+        <div class="btn-row"><button type="button" class="btn primary sm" id="verRunBtn">验证真伪</button></div>
+        <div class="res-box" id="verOut">点击「验证真伪」查看 TRUE / FALSE 与两侧精确值…</div>
+      </div>
+    </div>
+
     <!-- Persistent Variable Registers -->
     <div class="card">
       <div class="card-head"><h3>变量寄存器（点击插入）</h3><button type="button" class="btn sm" id="memClearBtn">清空 M</button></div>
@@ -597,9 +757,48 @@
   </section>
 </main>
 
+<!-- CATALOG Modal -->
+<div class="modal-bg" id="catalogModal" role="dialog" aria-modal="true" aria-label="全符号与函数目录">
+  <div class="modal">
+    <div class="modal-head"><h3>CATALOG · 全符号 / 函数 / 常数目录</h3><button type="button" class="btn sm" id="catalogCloseBtn">关闭</button></div>
+    <div class="modal-body">
+      <input class="inp" id="catSearch" placeholder="搜索符号、函数或物理常数（如 sinh / gcd / 光速 / M）" style="width:100%" />
+      <div class="cat-tabs" id="catTabs"></div>
+      <div class="cat-grid" id="catGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SETUP Modal -->
+<div class="modal-bg" id="setupModal" role="dialog" aria-modal="true" aria-label="计算器设置">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-head"><h3>SETUP · 计算器设置</h3><button type="button" class="btn sm" id="setupCloseBtn">关闭</button></div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:14px">
+      <div class="field"><label>角度单位</label>
+        <div class="seg" id="setAngle"><button type="button" data-v="DEG">DEG (°)</button><button type="button" data-v="RAD">RAD (ʳ)</button><button type="button" data-v="GRAD">GRAD (ᵍ)</button></div>
+      </div>
+      <div class="field"><label>数字格式</label>
+        <div class="seg" id="setNumType"><button type="button" data-v="NORM1">Norm1</button><button type="button" data-v="NORM2">Norm2</button><button type="button" data-v="FIX">Fix</button><button type="button" data-v="SCI">Sci</button></div>
+        <div id="setDigitsWrap" style="margin-top:8px;display:none;align-items:center;gap:8px">
+          <span class="sub-txt">位数：</span><select class="inp" id="setDigits" style="height:30px;width:90px"></select>
+        </div>
+      </div>
+      <div class="field"><label>分数输出格式</label>
+        <div class="seg" id="setMix"><button type="button" data-v="0">假分数 d/c</button><button type="button" data-v="1">带分数 a b/c</button></div>
+      </div>
+      <div class="field"><label>复数输出格式</label>
+        <div class="seg" id="setPolar"><button type="button" data-v="0">a + bi</button><button type="button" data-v="1">r∠θ</button></div>
+      </div>
+      <div class="field"><label>LCD 屏幕主题</label>
+        <div class="seg" id="setTheme"><button type="button" data-v="green">经典绿屏</button><button type="button" data-v="white">991CW 灰白</button><button type="button" data-v="dark">夜间护眼</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
-<script src="./engine.js?v=20261229b"></script>
+<script src="./engine.js?v=20261229c"></script>
 <script>
 (function () {
   'use strict';
@@ -609,22 +808,28 @@
   var toastT;
   function toast(msg) { var el = $('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove('show'); }, 1800); }
 
-  // ===== State =====
+  // ===== Persistent State & Setup =====
   var STORE_KEY = 'pyxcn_casio_v1';
   var mode = 'calc';
   var angle = 'DEG';
   var exactMode = true;
   var polarMode = false;
+  var mixedFrac = false;
+  var numFmt = { type: 'NORM1', digits: 3 };
+  var lcdTheme = 'green';
   var engShift = 0;
   var shiftOn = false;
   var alphaOn = false;
   var stoPending = false;
+  var justEvaluated = false;
   var lastResult = E.C(0, 0);
   var lastResultText = '0';
   var lastResultModeLabel = '';
   var vars = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0, X: 0, Y: 0, M: 0, Ans: 0, PreAns: 0 };
   var history = [];
   var histNavIdx = -1;
+  var lastStatReg = null;
+  var distTail = 'left';
 
   try {
     var saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
@@ -632,31 +837,36 @@
       if (saved.vars) vars = Object.assign(vars, saved.vars);
       if (Array.isArray(saved.history)) history = saved.history.slice(0, 60);
       if (saved.angle) angle = saved.angle;
+      if (saved.numFmt) numFmt = saved.numFmt;
+      if (typeof saved.mixedFrac === 'boolean') mixedFrac = saved.mixedFrac;
+      if (typeof saved.polarMode === 'boolean') polarMode = saved.polarMode;
+      if (saved.lcdTheme) lcdTheme = saved.lcdTheme;
     }
   } catch (_) {}
   function persist() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify({ vars: vars, history: history.slice(0, 60), angle: angle })); } catch (_) {}
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        vars: vars, history: history.slice(0, 60), angle: angle,
+        numFmt: numFmt, mixedFrac: mixedFrac, polarMode: polarMode, lcdTheme: lcdTheme,
+      }));
+    } catch (_) {}
   }
+  function applyLcdTheme() {
+    document.body.classList.toggle('lcd-white', lcdTheme === 'white');
+    document.body.classList.toggle('lcd-dark', lcdTheme === 'dark');
+  }
+  applyLcdTheme();
 
-  // ===== 2D MathDoc Structured Expression Tree =====
+  // ===== 2D MathDoc Tree Engine =====
   var nextSeqId = 1;
   var seqMap = Object.create(null);
-  function mkSeq(items) {
-    var s = { id: nextSeqId++, items: items || [] };
-    seqMap[s.id] = s;
-    return s;
-  }
-  function mkTok(disp, val, dispHtml) {
-    return { type: 'tok', disp: disp, val: val !== undefined ? val : disp, dispHtml: dispHtml || null };
-  }
-  function mkTpl(kind, slots) {
-    var n = { type: kind };
-    Object.keys(slots).forEach(function (k) { n[k] = slots[k]; });
-    return n;
-  }
+  function mkSeq(items) { var s = { id: nextSeqId++, items: items || [] }; seqMap[s.id] = s; return s; }
+  function mkTok(disp, val, dispHtml) { return { type: 'tok', disp: disp, val: val !== undefined ? val : disp, dispHtml: dispHtml || null }; }
+  function mkTpl(kind, slots) { var n = { type: kind }; Object.keys(slots).forEach(function (k) { n[k] = slots[k]; }); return n; }
   function slotDefs(node) {
     switch (node.type) {
       case 'frac': return [{ k: 'num', s: node.num }, { k: 'den', s: node.den }];
+      case 'mixfrac': return [{ k: 'whole', s: node.whole }, { k: 'num', s: node.num }, { k: 'den', s: node.den }];
       case 'sqrt': return [{ k: 'body', s: node.body }];
       case 'nroot': return [{ k: 'idx', s: node.idx }, { k: 'body', s: node.body }];
       case 'pow': return [{ k: 'exp', s: node.exp }];
@@ -664,32 +874,18 @@
       case 'abs': return [{ k: 'body', s: node.body }];
       case 'int': return [{ k: 'lo', s: node.lo }, { k: 'hi', s: node.hi }, { k: 'body', s: node.body }];
       case 'diff': return [{ k: 'body', s: node.body }, { k: 'at', s: node.at }];
-      case 'sum':
-      case 'prod': return [{ k: 'lo', s: node.lo }, { k: 'hi', s: node.hi }, { k: 'body', s: node.body }];
+      case 'sum': case 'prod': return [{ k: 'lo', s: node.lo }, { k: 'hi', s: node.hi }, { k: 'body', s: node.body }];
       default: return [];
     }
   }
-  function isNodeEmpty(node) {
-    if (node.type === 'tok') return false;
-    return slotDefs(node).every(function (d) { return d.s.items.length === 0; });
-  }
-  function cloneTree(seq) {
-    return mkSeq(seq.items.map(function (it) {
-      if (it.type === 'tok') return mkTok(it.disp, it.val, it.dispHtml);
-      var out = { type: it.type };
-      slotDefs(it).forEach(function (d) { out[d.k] = cloneTree(d.s); });
-      return out;
-    }));
-  }
+  function isNodeEmpty(node) { return node.type !== 'tok' && slotDefs(node).every(function (d) { return d.s.items.length === 0; }); }
   function serializeTree(seq) {
-    return {
-      items: seq.items.map(function (it) {
-        if (it.type === 'tok') return { type: 'tok', disp: it.disp, val: it.val, dispHtml: it.dispHtml || null };
-        var o = { type: it.type };
-        slotDefs(it).forEach(function (d) { o[d.k] = serializeTree(d.s); });
-        return o;
-      }),
-    };
+    return { items: seq.items.map(function (it) {
+      if (it.type === 'tok') return { type: 'tok', disp: it.disp, val: it.val, dispHtml: it.dispHtml || null };
+      var o = { type: it.type };
+      slotDefs(it).forEach(function (d) { o[d.k] = serializeTree(d.s); });
+      return o;
+    }) };
   }
   function hydrateTree(obj) {
     if (!obj || !Array.isArray(obj.items)) return mkSeq([]);
@@ -697,6 +893,7 @@
       if (it.type === 'tok') return mkTok(it.disp, it.val, it.dispHtml);
       var o = { type: it.type };
       if (it.type === 'frac') { o.num = hydrateTree(it.num); o.den = hydrateTree(it.den); }
+      else if (it.type === 'mixfrac') { o.whole = hydrateTree(it.whole); o.num = hydrateTree(it.num); o.den = hydrateTree(it.den); }
       else if (it.type === 'sqrt' || it.type === 'abs') { o.body = hydrateTree(it.body); }
       else if (it.type === 'nroot') { o.idx = hydrateTree(it.idx); o.body = hydrateTree(it.body); }
       else if (it.type === 'pow') { o.exp = hydrateTree(it.exp); }
@@ -706,15 +903,11 @@
       return o;
     }));
   }
-
   var rootSeq = mkSeq([]);
   var cursor = { seq: rootSeq, idx: 0 };
-
   function registerSeqs(seq) {
     seqMap[seq.id] = seq;
-    seq.items.forEach(function (it) {
-      if (it.type !== 'tok') slotDefs(it).forEach(function (d) { registerSeqs(d.s); });
-    });
+    seq.items.forEach(function (it) { if (it.type !== 'tok') slotDefs(it).forEach(function (d) { registerSeqs(d.s); }); });
   }
   function findParent(targetSeq, cur) {
     cur = cur || rootSeq;
@@ -731,7 +924,6 @@
     return null;
   }
 
-  // ===== 2D Serialization (to CasioEngine expression) & Plain Preview =====
   function balanceParens(s) {
     var open = 0;
     for (var i = 0; i < s.length; i++) {
@@ -740,21 +932,17 @@
     }
     return s + ')'.repeat(open);
   }
+  var VAL_ID_RE = /^(?:pi|e|i|x|X|Y|A|B|C|D|E|F|M|Ans|PreAns)$/;
   function serializeSeq(seq, allowEmpty) {
-    if (!seq.items.length) {
-      if (allowEmpty) return '';
-      throw new Error('请填满所有方框 □');
-    }
+    if (!seq.items.length) { if (allowEmpty) return ''; throw new Error('请填满所有方框 □'); }
     var out = '';
-    var VAL_ID_RE = /^(?:pi|e|i|x|X|Y|A|B|C|D|E|F|M|Ans|PreAns)$/;
     for (var i = 0; i < seq.items.length; i++) {
       var it = seq.items[i];
       var prev = i > 0 ? seq.items[i - 1] : null;
-      if (prev && prev.type === 'tok' && it.type === 'tok' && VAL_ID_RE.test(prev.val) && /^[A-Za-z]/.test(it.val)) {
-        out += '*';
-      }
+      if (prev && prev.type === 'tok' && it.type === 'tok' && VAL_ID_RE.test(prev.val) && /^[A-Za-z]/.test(it.val)) out += '*';
       if (it.type === 'tok') out += it.val;
       else if (it.type === 'frac') out += '((' + serializeSeq(it.num) + ')/(' + serializeSeq(it.den) + '))';
+      else if (it.type === 'mixfrac') out += '((' + serializeSeq(it.whole) + ')+((' + serializeSeq(it.num) + ')/(' + serializeSeq(it.den) + ')))';
       else if (it.type === 'sqrt') out += 'sqrt(' + serializeSeq(it.body) + ')';
       else if (it.type === 'nroot') out += 'nroot(' + serializeSeq(it.idx) + ',' + serializeSeq(it.body) + ')';
       else if (it.type === 'pow') out += '^(' + serializeSeq(it.exp) + ')';
@@ -772,6 +960,7 @@
     return seq.items.map(function (it) {
       if (it.type === 'tok') return it.disp;
       if (it.type === 'frac') return '(' + plainPreview(it.num) + ')/(' + plainPreview(it.den) + ')';
+      if (it.type === 'mixfrac') return plainPreview(it.whole) + ' ' + plainPreview(it.num) + '/' + plainPreview(it.den);
       if (it.type === 'sqrt') return '√(' + plainPreview(it.body) + ')';
       if (it.type === 'nroot') return plainPreview(it.idx) + '√(' + plainPreview(it.body) + ')';
       if (it.type === 'pow') return '^(' + plainPreview(it.exp) + ')';
@@ -785,75 +974,50 @@
     }).join('');
   }
 
-  // ===== 2D MathDoc HTML Renderer =====
+  // ===== 2D Renderer =====
   var RAD_SVG = '<svg class="m-rad-svg" viewBox="0 0 12 24" preserveAspectRatio="none" aria-hidden="true"><path d="M1 14 L3.5 12.5 L6.5 22 L11.5 1" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></svg>';
-
   function tokClass(disp) {
-    if (/^[+−×÷=]$/.test(disp)) return 'm-tok op';
-    if (/^[xyiAeBCDEFXYM]$/.test(disp)) return 'm-tok var';
+    if (/^[+−×÷=≠><≥≤]$/.test(disp)) return 'm-tok op';
+    if (/^[xyiABCDEFXYM]$/.test(disp)) return 'm-tok var';
     if (/^[a-zA-Z]{2,}/.test(disp)) return 'm-tok fn';
     return 'm-tok';
   }
   function renderSeqHtml(seq, isRoot) {
-    var html = '';
-    var hasCursor = cursor.seq === seq;
+    var html = '', hasCursor = cursor.seq === seq;
     if (hasCursor && cursor.idx === 0) html += '<span class="m-caret"></span>';
     for (var i = 0; i < seq.items.length; i++) {
       html += renderNodeHtml(seq.items[i], seq.id, i);
       if (hasCursor && cursor.idx === i + 1) html += '<span class="m-caret"></span>';
     }
     if (isRoot) return '<span class="m-seq" data-seq-id="' + seq.id + '">' + html + '</span>';
-    var cls = 'm-slot' + (seq.items.length === 0 ? ' is-empty' : '') + (hasCursor ? ' is-focused' : '');
-    return '<span class="' + cls + '" data-seq-id="' + seq.id + '">' + html + '</span>';
+    return '<span class="m-slot' + (seq.items.length === 0 ? ' is-empty' : '') + (hasCursor ? ' is-focused' : '') + '" data-seq-id="' + seq.id + '">' + html + '</span>';
   }
   function renderNodeHtml(node, parentSeqId, idx) {
     var attr = ' data-pseq="' + parentSeqId + '" data-idx="' + idx + '"';
-    if (node.type === 'tok') {
-      var inner = node.dispHtml ? node.dispHtml : esc(node.disp);
-      return '<span class="' + tokClass(node.disp) + '"' + attr + '>' + inner + '</span>';
-    }
-    if (node.type === 'frac') {
-      return '<span class="m-frac"' + attr + '><span class="m-num">' + renderSeqHtml(node.num, false) + '</span><span class="m-den">' + renderSeqHtml(node.den, false) + '</span></span>';
-    }
-    if (node.type === 'sqrt') {
-      return '<span class="m-sqrt"' + attr + '><span class="m-rad-lead">' + RAD_SVG + '</span><span class="m-rad-body">' + renderSeqHtml(node.body, false) + '</span></span>';
-    }
-    if (node.type === 'nroot') {
-      return '<span class="m-nroot"' + attr + '><span class="m-rad-lead"><span class="m-root-idx">' + renderSeqHtml(node.idx, false) + '</span>' + RAD_SVG + '</span><span class="m-rad-body">' + renderSeqHtml(node.body, false) + '</span></span>';
-    }
-    if (node.type === 'pow') {
-      return '<span class="m-pow-wrap"' + attr + '><span class="m-sup">' + renderSeqHtml(node.exp, false) + '</span></span>';
-    }
-    if (node.type === 'logb') {
-      return '<span class="m-logb"' + attr + '><span class="m-tok fn">log</span><span class="m-logb-sub">' + renderSeqHtml(node.base, false) + '</span><span class="m-paren">(</span>' + renderSeqHtml(node.arg, false) + '<span class="m-paren">)</span></span>';
-    }
-    if (node.type === 'abs') {
-      return '<span class="m-abs"' + attr + '><span class="m-abs-bar"></span>' + renderSeqHtml(node.body, false) + '<span class="m-abs-bar"></span></span>';
-    }
-    if (node.type === 'int') {
-      return '<span class="m-int"' + attr + '><span class="m-int-sym">∫</span><span class="m-int-lims">' + renderSeqHtml(node.hi, false) + renderSeqHtml(node.lo, false) + '</span><span class="m-paren">(</span>' + renderSeqHtml(node.body, false) + '<span class="m-paren">)</span><span class="m-dx">d<i>x</i></span></span>';
-    }
-    if (node.type === 'diff') {
-      return '<span class="m-diff"' + attr + '><span class="m-frac"><span class="m-num">d</span><span class="m-den">d<i>x</i></span></span><span class="m-paren">(</span>' + renderSeqHtml(node.body, false) + '<span class="m-paren">)</span><span class="m-diff-bar"><span class="m-diff-vbar"></span><span class="m-diff-at"><i>x</i>=' + renderSeqHtml(node.at, false) + '</span></span></span>';
-    }
+    if (node.type === 'tok') return '<span class="' + tokClass(node.disp) + '"' + attr + '>' + (node.dispHtml || esc(node.disp)) + '</span>';
+    if (node.type === 'frac') return '<span class="m-frac"' + attr + '><span class="m-num">' + renderSeqHtml(node.num, false) + '</span><span class="m-den">' + renderSeqHtml(node.den, false) + '</span></span>';
+    if (node.type === 'mixfrac') return '<span class="m-mix"' + attr + '><span class="m-whole">' + renderSeqHtml(node.whole, false) + '</span><span class="m-frac"><span class="m-num">' + renderSeqHtml(node.num, false) + '</span><span class="m-den">' + renderSeqHtml(node.den, false) + '</span></span></span>';
+    if (node.type === 'sqrt') return '<span class="m-sqrt"' + attr + '><span class="m-rad-lead">' + RAD_SVG + '</span><span class="m-rad-body">' + renderSeqHtml(node.body, false) + '</span></span>';
+    if (node.type === 'nroot') return '<span class="m-nroot"' + attr + '><span class="m-rad-lead"><span class="m-root-idx">' + renderSeqHtml(node.idx, false) + '</span>' + RAD_SVG + '</span><span class="m-rad-body">' + renderSeqHtml(node.body, false) + '</span></span>';
+    if (node.type === 'pow') return '<span class="m-pow-wrap"' + attr + '><span class="m-sup">' + renderSeqHtml(node.exp, false) + '</span></span>';
+    if (node.type === 'logb') return '<span class="m-logb"' + attr + '><span class="m-tok fn">log</span><span class="m-logb-sub">' + renderSeqHtml(node.base, false) + '</span><span class="m-paren">(</span>' + renderSeqHtml(node.arg, false) + '<span class="m-paren">)</span></span>';
+    if (node.type === 'abs') return '<span class="m-abs"' + attr + '><span class="m-abs-bar"></span>' + renderSeqHtml(node.body, false) + '<span class="m-abs-bar"></span></span>';
+    if (node.type === 'int') return '<span class="m-int"' + attr + '><span class="m-int-sym">∫</span><span class="m-int-lims">' + renderSeqHtml(node.hi, false) + renderSeqHtml(node.lo, false) + '</span><span class="m-paren">(</span>' + renderSeqHtml(node.body, false) + '<span class="m-paren">)</span><span class="m-dx">d<i>x</i></span></span>';
+    if (node.type === 'diff') return '<span class="m-diff"' + attr + '><span class="m-frac"><span class="m-num">d</span><span class="m-den">d<i>x</i></span></span><span class="m-paren">(</span>' + renderSeqHtml(node.body, false) + '<span class="m-paren">)</span><span class="m-diff-bar"><span class="m-diff-vbar"></span><span class="m-diff-at"><i>x</i>=' + renderSeqHtml(node.at, false) + '</span></span></span>';
     if (node.type === 'sum' || node.type === 'prod') {
       var sym = node.type === 'sum' ? '∑' : '∏';
       return '<span class="m-bigop"' + attr + '><span class="m-bigop-col"><span class="m-bigop-hi">' + renderSeqHtml(node.hi, false) + '</span><span class="m-bigop-sym">' + sym + '</span><span class="m-bigop-lo"><i>x</i>=' + renderSeqHtml(node.lo, false) + '</span></span><span class="m-paren">(</span>' + renderSeqHtml(node.body, false) + '<span class="m-paren">)</span></span>';
     }
     return '';
   }
-
   function renderEditor() {
     var ed = $('lcdEditor');
     if (!ed) return;
     ed.innerHTML = renderSeqHtml(rootSeq, true);
     var caret = ed.querySelector('.m-caret');
-    if (caret && caret.scrollIntoView) {
-      caret.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    }
+    if (caret && caret.scrollIntoView) caret.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
-  // ===== 2D Result Formatter =====
   function wrapSqrtHtml(s) {
     return esc(s).replace(/√(\([^)]+\)|\d+)/g, function (_, inner) {
       return '<span class="m-sqrt"><span class="m-rad-lead">' + RAD_SVG + '</span><span class="m-rad-body">' + inner + '</span></span>';
@@ -864,69 +1028,88 @@
   function renderResultMath(text) {
     var s = String(text == null ? '' : text);
     var savedFracs = [];
-    var replaced = s.replace(/(-?(?:\([^()]+\)|[√\dπe]+)+)\/(\d+)/g, function (_, num, den) {
+    // Mixed fraction e.g. "2 1/3" or "-2 1/3"
+    var replaced = s.replace(/(-?\d+)\s+(\d+)\/(\d+)/g, function (_, w, n, d) {
+      var neg = '';
+      if (w.charAt(0) === '-') { neg = '−'; w = w.slice(1); }
+      var h = neg + '<span class="m-mix"><span class="m-whole">' + esc(w) + '</span><span class="m-frac"><span class="m-num">' + esc(n) + '</span><span class="m-den">' + esc(d) + '</span></span></span>';
+      var key = '\u0000FRAC' + savedFracs.length + '\u0000';
+      savedFracs.push(h);
+      return key;
+    });
+    replaced = replaced.replace(/(-?(?:\([^()]+\)|[√\dπe]+)+)\/(\d+)/g, function (_, num, den) {
       var neg = '';
       if (num.charAt(0) === '-') { neg = '−'; num = num.slice(1); }
-      var fracHtml = neg + '<span class="m-frac"><span class="m-num">' + wrapSqrtHtml(num.replace(/^\((.+)\)$/, '$1')) + '</span><span class="m-den">' + esc(den) + '</span></span>';
+      var h = neg + '<span class="m-frac"><span class="m-num">' + wrapSqrtHtml(num.replace(/^\((.+)\)$/, '$1')) + '</span><span class="m-den">' + esc(den) + '</span></span>';
       var key = '\u0000FRAC' + savedFracs.length + '\u0000';
-      savedFracs.push(fracHtml);
+      savedFracs.push(h);
       return key;
     });
     var html = wrapSqrtHtml(replaced.replace(/(^|[\s(+×])-(?=\S)/g, '$1−'));
-    return html.replace(/\u0000FRAC(\d+)\u0000/g, function (_, idx) {
-      return savedFracs[Number(idx)];
-    });
+    return html.replace(/\u0000FRAC(\d+)\u0000/g, function (_, idx) { return savedFracs[Number(idx)]; });
   }
 
   function updateStatus() {
-    $('flagS').style.display = shiftOn ? '' : 'none';
-    $('flagS').classList.toggle('s', shiftOn);
-    $('flagA').style.display = alphaOn ? '' : 'none';
-    $('flagA').classList.toggle('a', alphaOn);
-    $('kShift').classList.toggle('is-active', shiftOn);
-    $('kAlpha').classList.toggle('is-active', alphaOn);
-    $('flagAngle').textContent = angle;
-    $('topAngleBtn').textContent = angle;
-    var modeMap = { calc: 'COMP', complex: 'CMPLX', base: 'BASE-N', matrix: 'MAT', vector: 'VCT', eqn: 'EQN', ineq: 'INEQ', stat: 'STAT', dist: 'DIST', table: 'TABLE' };
+    $('flagS').style.display = shiftOn ? '' : 'none'; $('flagS').classList.toggle('s', shiftOn);
+    $('flagA').style.display = alphaOn ? '' : 'none'; $('flagA').classList.toggle('a', alphaOn);
+    $('kShift').classList.toggle('is-active', shiftOn); $('kAlpha').classList.toggle('is-active', alphaOn);
+    $('flagAngle').textContent = angle; $('topAngleBtn').textContent = angle;
+    var modeMap = { calc: 'COMP', complex: 'CMPLX', base: 'BASE-N', matrix: 'MAT', vector: 'VCT', eqn: 'EQN', ineq: 'INEQ', stat: 'STAT', dist: 'DIST', table: 'TABLE', sheet: 'SHEET', ratio: 'RATIO' };
     $('flagMode').textContent = modeMap[mode] || 'COMP';
-    $('flagPolar').style.display = polarMode ? '' : 'none';
-    $('flagPolar').classList.toggle('on', polarMode);
-    $('flagM').style.display = Math.abs(E.asC(vars.M).re) > 1e-12 ? '' : 'none';
-    $('flagM').classList.toggle('on', Math.abs(E.asC(vars.M).re) > 1e-12);
+    var nf = numFmt.type;
+    $('flagNumFmt').style.display = (nf === 'FIX' || nf === 'SCI' || nf === 'NORM2') ? '' : 'none';
+    $('flagNumFmt').classList.toggle('on', nf !== 'NORM1');
+    $('flagNumFmt').textContent = nf === 'FIX' ? ('FIX' + numFmt.digits) : (nf === 'SCI' ? ('SCI' + numFmt.digits) : 'NRM2');
+    $('flagMix').style.display = mixedFrac ? '' : 'none'; $('flagMix').classList.toggle('on', mixedFrac);
+    $('flagPolar').style.display = polarMode ? '' : 'none'; $('flagPolar').classList.toggle('on', polarMode);
+    $('flagM').style.display = Math.abs(E.asC(vars.M).re) > 1e-12 ? '' : 'none'; $('flagM').classList.toggle('on', Math.abs(E.asC(vars.M).re) > 1e-12);
     $('flagFmt').textContent = exactMode ? 'MATH' : 'DEC';
     $('qPolar').classList.toggle('on', polarMode);
+    $('qMix').classList.toggle('on', mixedFrac);
   }
 
-  function displayResult(z, customText, modeLabel) {
+  function displayResult(z, customText, modeLabel, isMulti) {
     var resEl = $('lcdRes');
-    resEl.classList.remove('err');
+    resEl.classList.remove('err', 'multi');
+    if (isMulti) resEl.classList.add('multi');
     if (customText !== undefined) {
       lastResultText = String(customText);
       lastResultModeLabel = modeLabel || '';
-      resEl.innerHTML = renderResultMath(lastResultText);
+      resEl.innerHTML = isMulti ? customText.split('\n').map(function (ln) { return '<div>' + renderResultMath(ln) + '</div>'; }).join('') : renderResultMath(lastResultText);
       $('lcdResMode').textContent = lastResultModeLabel;
       return;
     }
-    var txt = E.formatComplex(z, exactMode ? 'exact' : 'dec', polarMode, angle);
+    var txt = E.formatComplex(z, exactMode ? 'exact' : 'dec', polarMode, angle, numFmt, mixedFrac);
     lastResultText = txt;
     resEl.innerHTML = renderResultMath(txt);
-    var ex = exactMode && E.isC(z) && z.im === 0 ? E.formatExactReal(z.re) : null;
-    lastResultModeLabel = (ex && ex.indexOf('.') === -1 && (ex.indexOf('/') !== -1 || ex.indexOf('√') !== -1 || ex.indexOf('π') !== -1)) ? '精确' : '';
+    var ex = exactMode && E.isC(z) && z.im === 0 ? (mixedFrac ? E.formatMixedReal(z.re) : E.formatExactReal(z.re)) : null;
+    lastResultModeLabel = (ex && ex.indexOf('.') === -1 && (ex.indexOf('/') !== -1 || ex.indexOf('√') !== -1 || ex.indexOf('π') !== -1)) ? (mixedFrac && /\s/.test(ex) ? '带分数' : '精确') : (numFmt.type === 'NORM1' ? '' : numFmt.type);
     $('lcdResMode').textContent = lastResultModeLabel;
   }
 
-  // ===== Editing Helpers =====
+  // ===== Real Casio Post-'=' (justEvaluated) Helpers =====
+  var CONT_TOK_RE = /^(?:[+−×÷CP∠!%°′″ʳᵍ])$/;
+  var CONT_TPL = { pow: 1, pow2: 1, pow3: 1, powInv: 1, mul10: 1 };
+  function handlePostEval(isContinuation) {
+    if (!justEvaluated) return;
+    justEvaluated = false;
+    rootSeq = mkSeq([]);
+    registerSeqs(rootSeq);
+    cursor = { seq: rootSeq, idx: 0 };
+    if (isContinuation) {
+      rootSeq.items.push(mkTok('Ans', 'Ans'));
+      cursor.idx = 1;
+    }
+  }
   function insertNode(node, enterSlot) {
     histNavIdx = -1;
     cursor.seq.items.splice(cursor.idx, 0, node);
     cursor.idx += 1;
-    if (enterSlot) {
-      cursor.seq = enterSlot;
-      cursor.idx = enterSlot.items.length;
-    }
+    if (enterSlot) { cursor.seq = enterSlot; cursor.idx = enterSlot.items.length; }
     renderEditor();
   }
   function insertToken(disp, val, dispHtml) {
+    handlePostEval(CONT_TOK_RE.test(disp));
     insertNode(mkTok(disp, val !== undefined ? val : disp, dispHtml), null);
   }
   function isTermItem(it) {
@@ -935,267 +1118,130 @@
     return true;
   }
   function pullPrecedingTerm() {
-    var items = cursor.seq.items;
-    var end = cursor.idx;
-    var start = end;
-    var depth = 0;
+    var items = cursor.seq.items, end = cursor.idx, start = end, depth = 0;
     while (start > 0) {
       var it = items[start - 1];
       if (it.type === 'tok' && it.disp === ')') { depth++; start--; continue; }
-      if (depth > 0) {
-        if (it.type === 'tok' && it.disp === '(') depth--;
-        start--;
-        continue;
-      }
-      if (it.type === 'tok' && /[+−×÷,∠]/.test(it.disp)) break;
+      if (depth > 0) { if (it.type === 'tok' && it.disp === '(') depth--; start--; continue; }
+      if (it.type === 'tok' && /[+−×÷,∠=≠><≥≤]/.test(it.disp)) break;
       if (it.type === 'tok' && it.disp === '(') break;
       if (!isTermItem(it)) break;
       start--;
     }
-    if (start < end) {
-      var taken = items.splice(start, end - start);
-      cursor.idx = start;
-      return taken;
-    }
+    if (start < end) { var taken = items.splice(start, end - start); cursor.idx = start; return taken; }
     return [];
   }
   function insertTemplate(tpl) {
     if (tpl === 'frac') {
+      if (justEvaluated) handlePostEval(false);
       var taken = pullPrecedingTerm();
       var num = mkSeq(taken), den = mkSeq([]);
       insertNode(mkTpl('frac', { num: num, den: den }), taken.length ? den : num);
       return;
     }
-    if (tpl === 'sqrt') {
-      var body = mkSeq([]);
-      insertNode(mkTpl('sqrt', { body: body }), body);
+    if (tpl === 'mixfrac') {
+      handlePostEval(false);
+      var w = mkSeq([]), mn = mkSeq([]), md = mkSeq([]);
+      insertNode(mkTpl('mixfrac', { whole: w, num: mn, den: md }), w);
       return;
     }
-    if (tpl === 'cbrt') {
-      var idx = mkSeq([mkTok('3', '3')]), b = mkSeq([]);
-      insertNode(mkTpl('nroot', { idx: idx, body: b }), b);
-      return;
-    }
-    if (tpl === 'nroot') {
-      var ri = mkSeq([]), rb = mkSeq([]);
-      insertNode(mkTpl('nroot', { idx: ri, body: rb }), ri);
-      return;
-    }
-    if (tpl === 'pow') {
-      var exp = mkSeq([]);
-      insertNode(mkTpl('pow', { exp: exp }), exp);
-      return;
-    }
-    if (tpl === 'pow2') {
-      insertNode(mkTpl('pow', { exp: mkSeq([mkTok('2', '2')]) }), null);
-      return;
-    }
-    if (tpl === 'pow3') {
-      insertNode(mkTpl('pow', { exp: mkSeq([mkTok('3', '3')]) }), null);
-      return;
-    }
-    if (tpl === 'powInv') {
-      insertNode(mkTpl('pow', { exp: mkSeq([mkTok('−', '-'), mkTok('1', '1')]) }), null);
-      return;
-    }
-    if (tpl === 'pow10') {
-      insertToken('1', '1'); insertToken('0', '0');
-      var e10 = mkSeq([]);
-      insertNode(mkTpl('pow', { exp: e10 }), e10);
-      return;
-    }
-    if (tpl === 'mul10') {
-      insertToken('×', '*'); insertToken('1', '1'); insertToken('0', '0');
-      var em = mkSeq([]);
-      insertNode(mkTpl('pow', { exp: em }), em);
-      return;
-    }
-    if (tpl === 'powE') {
-      insertToken('e', 'e');
-      var ee = mkSeq([]);
-      insertNode(mkTpl('pow', { exp: ee }), ee);
-      return;
-    }
-    if (tpl === 'logb') {
-      var bs = mkSeq([]), ar = mkSeq([]);
-      insertNode(mkTpl('logb', { base: bs, arg: ar }), bs);
-      return;
-    }
-    if (tpl === 'log2') {
-      var b2 = mkSeq([mkTok('2', '2')]), a2 = mkSeq([]);
-      insertNode(mkTpl('logb', { base: b2, arg: a2 }), a2);
-      return;
-    }
-    if (tpl === 'abs') {
-      var ab = mkSeq([]);
-      insertNode(mkTpl('abs', { body: ab }), ab);
-      return;
-    }
-    if (tpl === 'int') {
-      var lo = mkSeq([]), hi = mkSeq([]), ib = mkSeq([]);
-      insertNode(mkTpl('int', { lo: lo, hi: hi, body: ib }), ib);
-      return;
-    }
-    if (tpl === 'diff') {
-      var db = mkSeq([]), da = mkSeq([]);
-      insertNode(mkTpl('diff', { body: db, at: da }), db);
-      return;
-    }
-    if (tpl === 'sum' || tpl === 'prod') {
-      var slo = mkSeq([]), shi = mkSeq([]), sb = mkSeq([]);
-      insertNode(mkTpl(tpl, { lo: slo, hi: shi, body: sb }), sb);
-      return;
-    }
+    handlePostEval(!!CONT_TPL[tpl]);
+    if (tpl === 'sqrt') { var b = mkSeq([]); insertNode(mkTpl('sqrt', { body: b }), b); }
+    else if (tpl === 'cbrt') { var b3 = mkSeq([]); insertNode(mkTpl('nroot', { idx: mkSeq([mkTok('3', '3')]), body: b3 }), b3); }
+    else if (tpl === 'nroot') { var ri = mkSeq([]), rb = mkSeq([]); insertNode(mkTpl('nroot', { idx: ri, body: rb }), ri); }
+    else if (tpl === 'pow') { var ex = mkSeq([]); insertNode(mkTpl('pow', { exp: ex }), ex); }
+    else if (tpl === 'pow2') insertNode(mkTpl('pow', { exp: mkSeq([mkTok('2', '2')]) }), null);
+    else if (tpl === 'pow3') insertNode(mkTpl('pow', { exp: mkSeq([mkTok('3', '3')]) }), null);
+    else if (tpl === 'powInv') insertNode(mkTpl('pow', { exp: mkSeq([mkTok('−', '-'), mkTok('1', '1')]) }), null);
+    else if (tpl === 'pow10') { insertNode(mkTok('1', '1'), null); insertNode(mkTok('0', '0'), null); var e10 = mkSeq([]); insertNode(mkTpl('pow', { exp: e10 }), e10); }
+    else if (tpl === 'mul10') { insertNode(mkTok('×', '*'), null); insertNode(mkTok('1', '1'), null); insertNode(mkTok('0', '0'), null); var em = mkSeq([]); insertNode(mkTpl('pow', { exp: em }), em); }
+    else if (tpl === 'powE') { insertNode(mkTok('e', 'e'), null); var ee = mkSeq([]); insertNode(mkTpl('pow', { exp: ee }), ee); }
+    else if (tpl === 'logb') { var bs = mkSeq([]), ar = mkSeq([]); insertNode(mkTpl('logb', { base: bs, arg: ar }), bs); }
+    else if (tpl === 'log2') { var a2 = mkSeq([]); insertNode(mkTpl('logb', { base: mkSeq([mkTok('2', '2')]), arg: a2 }), a2); }
+    else if (tpl === 'abs') { var ab = mkSeq([]); insertNode(mkTpl('abs', { body: ab }), ab); }
+    else if (tpl === 'int') { var lo = mkSeq([]), hi = mkSeq([]), ib = mkSeq([]); insertNode(mkTpl('int', { lo: lo, hi: hi, body: ib }), ib); }
+    else if (tpl === 'diff') { var db = mkSeq([]), da = mkSeq([]); insertNode(mkTpl('diff', { body: db, at: da }), db); }
+    else if (tpl === 'sum' || tpl === 'prod') { var slo = mkSeq([]), shi = mkSeq([]), sb = mkSeq([]); insertNode(mkTpl(tpl, { lo: slo, hi: shi, body: sb }), sb); }
   }
-
   function deleteBack() {
-    histNavIdx = -1;
+    justEvaluated = false; histNavIdx = -1;
     if (cursor.idx > 0) {
       var prev = cursor.seq.items[cursor.idx - 1];
-      if (prev.type === 'tok' || isNodeEmpty(prev)) {
-        cursor.seq.items.splice(cursor.idx - 1, 1);
-        cursor.idx -= 1;
-      } else {
-        var defs = slotDefs(prev);
-        var lastSlot = defs[defs.length - 1].s;
-        cursor.seq = lastSlot;
-        cursor.idx = lastSlot.items.length;
-      }
-      renderEditor();
-      return;
+      if (prev.type === 'tok' || isNodeEmpty(prev)) { cursor.seq.items.splice(cursor.idx - 1, 1); cursor.idx -= 1; }
+      else { var defs = slotDefs(prev); var ls = defs[defs.length - 1].s; cursor.seq = ls; cursor.idx = ls.items.length; }
+      renderEditor(); return;
     }
     var p = findParent(cursor.seq);
     if (!p) return;
-    if (isNodeEmpty(p.node)) {
-      p.parentSeq.items.splice(p.nodeIdx, 1);
-      cursor.seq = p.parentSeq;
-      cursor.idx = p.nodeIdx;
-    } else if (p.node.type === 'frac' && p.node.den.items.length === 0) {
-      var moved = p.node.num.items.slice();
-      p.parentSeq.items.splice.apply(p.parentSeq.items, [p.nodeIdx, 1].concat(moved));
-      cursor.seq = p.parentSeq;
-      cursor.idx = p.nodeIdx + moved.length;
+    if (isNodeEmpty(p.node)) { p.parentSeq.items.splice(p.nodeIdx, 1); cursor.seq = p.parentSeq; cursor.idx = p.nodeIdx; }
+    else if (p.node.type === 'frac' && p.node.den.items.length === 0) {
+      var mv = p.node.num.items.slice();
+      p.parentSeq.items.splice.apply(p.parentSeq.items, [p.nodeIdx, 1].concat(mv));
+      cursor.seq = p.parentSeq; cursor.idx = p.nodeIdx + mv.length;
     } else if ((p.node.type === 'sqrt' || p.node.type === 'abs') && p.node.body.items.length > 0) {
       var mv2 = p.node.body.items.slice();
       p.parentSeq.items.splice.apply(p.parentSeq.items, [p.nodeIdx, 1].concat(mv2));
-      cursor.seq = p.parentSeq;
-      cursor.idx = p.nodeIdx;
-    } else {
-      cursor.seq = p.parentSeq;
-      cursor.idx = p.nodeIdx;
-    }
+      cursor.seq = p.parentSeq; cursor.idx = p.nodeIdx;
+    } else { cursor.seq = p.parentSeq; cursor.idx = p.nodeIdx; }
     renderEditor();
   }
-
-  // ===== 4-Way D-Pad Navigation =====
   function moveLeft() {
+    justEvaluated = false;
     if (cursor.idx > 0) {
       var prev = cursor.seq.items[cursor.idx - 1];
-      if (prev.type !== 'tok') {
-        var defs = slotDefs(prev);
-        cursor.seq = defs[defs.length - 1].s;
-        cursor.idx = cursor.seq.items.length;
-      } else {
-        cursor.idx -= 1;
-      }
+      if (prev.type !== 'tok') { var d = slotDefs(prev); cursor.seq = d[d.length - 1].s; cursor.idx = cursor.seq.items.length; }
+      else cursor.idx -= 1;
     } else {
       var p = findParent(cursor.seq);
-      if (p) {
-        if (p.slotIdx > 0) {
-          cursor.seq = p.slots[p.slotIdx - 1].s;
-          cursor.idx = cursor.seq.items.length;
-        } else {
-          cursor.seq = p.parentSeq;
-          cursor.idx = p.nodeIdx;
-        }
-      }
+      if (p) { if (p.slotIdx > 0) { cursor.seq = p.slots[p.slotIdx - 1].s; cursor.idx = cursor.seq.items.length; } else { cursor.seq = p.parentSeq; cursor.idx = p.nodeIdx; } }
     }
     renderEditor();
   }
   function moveRight() {
+    justEvaluated = false;
     if (cursor.idx < cursor.seq.items.length) {
       var nxt = cursor.seq.items[cursor.idx];
-      if (nxt.type !== 'tok') {
-        var defs = slotDefs(nxt);
-        cursor.seq = defs[0].s;
-        cursor.idx = 0;
-      } else {
-        cursor.idx += 1;
-      }
+      if (nxt.type !== 'tok') { var d = slotDefs(nxt); cursor.seq = d[0].s; cursor.idx = 0; }
+      else cursor.idx += 1;
     } else {
       var p = findParent(cursor.seq);
-      if (p) {
-        if (p.slotIdx < p.slots.length - 1) {
-          cursor.seq = p.slots[p.slotIdx + 1].s;
-          cursor.idx = 0;
-        } else {
-          cursor.seq = p.parentSeq;
-          cursor.idx = p.nodeIdx + 1;
-        }
-      }
+      if (p) { if (p.slotIdx < p.slots.length - 1) { cursor.seq = p.slots[p.slotIdx + 1].s; cursor.idx = 0; } else { cursor.seq = p.parentSeq; cursor.idx = p.nodeIdx + 1; } }
     }
     renderEditor();
   }
   function moveVert(dir) {
+    justEvaluated = false;
     var p = findParent(cursor.seq);
     if (p) {
-      var n = p.node, k = p.slotKey;
-      var target = null;
-      if (n.type === 'frac') target = (dir === 'up' && k === 'den') ? n.num : ((dir === 'down' && k === 'num') ? n.den : null);
-      else if (n.type === 'int' || n.type === 'sum' || n.type === 'prod') {
-        if (dir === 'up') target = k === 'lo' ? n.hi : (k === 'body' ? n.hi : null);
-        else target = k === 'hi' ? n.lo : (k === 'body' ? n.lo : null);
-      } else if (n.type === 'nroot') {
-        target = (dir === 'up' && k === 'body') ? n.idx : ((dir === 'down' && k === 'idx') ? n.body : null);
-      } else if (n.type === 'logb') {
-        target = (dir === 'up' && k === 'base') ? n.arg : ((dir === 'down' && k === 'arg') ? n.base : null);
-      }
-      if (target) {
-        cursor.seq = target;
-        cursor.idx = target.items.length;
-        renderEditor();
-        return;
-      }
+      var n = p.node, k = p.slotKey, target = null;
+      if (n.type === 'frac' || n.type === 'mixfrac') target = (dir === 'up' && k === 'den') ? n.num : ((dir === 'down' && k === 'num') ? n.den : null);
+      else if (n.type === 'int' || n.type === 'sum' || n.type === 'prod') target = dir === 'up' ? (k !== 'hi' ? n.hi : null) : (k !== 'lo' ? n.lo : null);
+      else if (n.type === 'nroot') target = (dir === 'up' && k === 'body') ? n.idx : ((dir === 'down' && k === 'idx') ? n.body : null);
+      else if (n.type === 'logb') target = (dir === 'up' && k === 'base') ? n.arg : ((dir === 'down' && k === 'arg') ? n.base : null);
+      if (target) { cursor.seq = target; cursor.idx = target.items.length; renderEditor(); return; }
     }
-    // Root-level history browsing (like real Casio fx-991CW)
     if (!history.length) return;
-    if (dir === 'up' && histNavIdx < history.length - 1) {
-      histNavIdx++;
-      loadHistoryItem(history[histNavIdx]);
-    } else if (dir === 'down' && histNavIdx > 0) {
-      histNavIdx--;
-      loadHistoryItem(history[histNavIdx]);
-    } else if (dir === 'down' && histNavIdx === 0) {
-      histNavIdx = -1;
-      clearDoc();
-    }
+    if (dir === 'up' && histNavIdx < history.length - 1) { histNavIdx++; loadHistoryItem(history[histNavIdx]); }
+    else if (dir === 'down' && histNavIdx > 0) { histNavIdx--; loadHistoryItem(history[histNavIdx]); }
+    else if (dir === 'down' && histNavIdx === 0) { histNavIdx = -1; clearDoc(); }
   }
-
   function clearDoc() {
-    rootSeq = mkSeq([]);
-    registerSeqs(rootSeq);
-    cursor = { seq: rootSeq, idx: 0 };
-    renderEditor();
-    displayResult(E.C(0, 0));
+    justEvaluated = false; rootSeq = mkSeq([]); registerSeqs(rootSeq);
+    cursor = { seq: rootSeq, idx: 0 }; renderEditor(); displayResult(E.C(0, 0));
   }
   function setDoc(seq) {
-    rootSeq = seq;
-    registerSeqs(rootSeq);
-    cursor = { seq: rootSeq, idx: rootSeq.items.length };
-    renderEditor();
+    justEvaluated = false; rootSeq = seq; registerSeqs(rootSeq);
+    cursor = { seq: rootSeq, idx: rootSeq.items.length }; renderEditor();
   }
   function loadHistoryItem(rec) {
     if (!rec) return;
-    if (rec.doc) {
-      setDoc(hydrateTree(rec.doc));
-    } else if (rec.expr) {
-      setDoc(mkSeq([mkTok(rec.expr, rec.expr)]));
-    }
+    if (rec.doc) setDoc(hydrateTree(rec.doc));
+    else if (rec.expr) setDoc(mkSeq([mkTok(rec.expr, rec.expr)]));
     lastResult = rec.z || E.C(0, 0);
     displayResult(lastResult);
   }
 
-  // ===== 2D Preset Builders (Quick Examples) =====
+  // ===== Presets =====
   function toks(str) {
     var out = [];
     for (var i = 0; i < str.length; i++) {
@@ -1210,60 +1256,22 @@
   }
   var PRESETS = {
     sin60: function () { return mkSeq([mkTok('sin(', 'sin(')].concat(toks('60'), [mkTok(')', ')')])); },
-    fracSum: function () {
-      return mkSeq([
-        mkTpl('frac', { num: mkSeq(toks('1')), den: mkSeq(toks('3')) }),
-        mkTok('+', '+'),
-        mkTpl('frac', { num: mkSeq(toks('1')), den: mkSeq(toks('6')) }),
-      ]);
-    },
-    intX2: function () {
-      return mkSeq([mkTpl('int', {
-        lo: mkSeq(toks('0')),
-        hi: mkSeq(toks('1')),
-        body: mkSeq([mkTok('x', 'x'), mkTpl('pow', { exp: mkSeq(toks('2')) })]),
-      })]);
-    },
-    diffSin: function () {
-      return mkSeq([mkTpl('diff', {
-        body: mkSeq([mkTok('sin(', 'sin('), mkTok('x', 'x'), mkTok(')', ')')]),
-        at: mkSeq(toks('0')),
-      })]);
-    },
-    sum100: function () {
-      return mkSeq([mkTpl('sum', {
-        lo: mkSeq(toks('1')),
-        hi: mkSeq(toks('100')),
-        body: mkSeq(toks('x')),
-      })]);
-    },
-    comb: function () {
-      return mkSeq(toks('5').concat([mkTok('C', ' nCr ')], toks('2'), [mkTok('+', '+')], toks('5'), [mkTok('P', ' nPr ')], toks('3')));
-    },
-    log2_1024: function () {
-      return mkSeq([mkTpl('logb', { base: mkSeq(toks('2')), arg: mkSeq(toks('1024')) })]);
-    },
-    gcd48: function () {
-      return mkSeq([mkTok('gcd(', 'gcd(')].concat(toks('48,180'), [mkTok(')', ')')]));
-    },
-    cMul: function () {
-      return mkSeq(toks('(1+2i)(3−i)'));
-    },
-    cPolar: function () {
-      return mkSeq(toks('2∠60'));
-    },
-    cSqrtNeg: function () {
-      return mkSeq([mkTpl('sqrt', { body: mkSeq(toks('−9')) })]);
-    },
-    cConj: function () {
-      return mkSeq([mkTok('conj(', 'conj(')].concat(toks('3+4i'), [mkTok(')', ')')]));
-    },
-    cArg: function () {
-      return mkSeq([mkTok('arg(', 'arg(')].concat(toks('1+i'), [mkTok(')', ')')]));
-    },
-    cEuler: function () {
-      return mkSeq([mkTok('e', 'e'), mkTpl('pow', { exp: mkSeq([mkTok('i', 'i'), mkTok('π', 'pi')]) })]);
-    },
+    fracSum: function () { return mkSeq([mkTpl('frac', { num: mkSeq(toks('1')), den: mkSeq(toks('3')) }), mkTok('+', '+'), mkTpl('frac', { num: mkSeq(toks('1')), den: mkSeq(toks('6')) })]); },
+    mixEx: function () { return mkSeq([mkTpl('mixfrac', { whole: mkSeq(toks('2')), num: mkSeq(toks('1')), den: mkSeq(toks('3')) }), mkTok('×', '*'), mkTok('3', '3')]); },
+    dmsEx: function () { return mkSeq(toks('12°30′+45°45′')); },
+    intX2: function () { return mkSeq([mkTpl('int', { lo: mkSeq(toks('0')), hi: mkSeq(toks('1')), body: mkSeq([mkTok('x', 'x'), mkTpl('pow', { exp: mkSeq(toks('2')) })]) })]); },
+    diffSin: function () { return mkSeq([mkTpl('diff', { body: mkSeq([mkTok('sin(', 'sin('), mkTok('x', 'x'), mkTok(')', ')')]), at: mkSeq(toks('0')) })]); },
+    sum100: function () { return mkSeq([mkTpl('sum', { lo: mkSeq(toks('1')), hi: mkSeq(toks('100')), body: mkSeq(toks('x')) })]); },
+    comb: function () { return mkSeq(toks('5').concat([mkTok('C', ' nCr ')], toks('2'), [mkTok('+', '+')], toks('5'), [mkTok('P', ' nPr ')], toks('3'))); },
+    log2_1024: function () { return mkSeq([mkTpl('logb', { base: mkSeq(toks('2')), arg: mkSeq(toks('1024')) })]); },
+    pol34: function () { return mkSeq([mkTok('Pol(', 'Pol(')].concat(toks('3,4'), [mkTok(')', ')')])); },
+    gcd48: function () { return mkSeq([mkTok('gcd(', 'gcd(')].concat(toks('48,180'), [mkTok(')', ')')])); },
+    cMul: function () { return mkSeq(toks('(1+2i)(3−i)')); },
+    cPolar: function () { return mkSeq(toks('2∠60')); },
+    cSqrtNeg: function () { return mkSeq([mkTpl('sqrt', { body: mkSeq(toks('−9')) })]); },
+    cConj: function () { return mkSeq([mkTok('conj(', 'conj(')].concat(toks('3+4i'), [mkTok(')', ')')])); },
+    cArg: function () { return mkSeq([mkTok('arg(', 'arg(')].concat(toks('1+i'), [mkTok(')', ')')])); },
+    cEuler: function () { return mkSeq([mkTok('e', 'e'), mkTpl('pow', { exp: mkSeq([mkTok('i', 'i'), mkTok('π', 'pi')]) })]); },
   };
 
   function evaluateNow() {
@@ -1271,26 +1279,52 @@
     engShift = 0;
     try {
       var raw = balanceParens(serializeSeq(rootSeq));
+      // Pol(x,y) / Rec(r,θ) dual output storing into X and Y
+      var prM = /^(Pol|Rec)\s*\(([^,]+),([^)]+)\)$/i.exec(raw.trim());
+      if (prM) {
+        var kind = prM[1].toLowerCase() === 'pol' ? 'Pol' : 'Rec';
+        var aV = E.evalExpr(prM[2], { angle: angle, vars: vars }).re;
+        var bV = E.evalExpr(prM[3], { angle: angle, vars: vars }).re;
+        var out = E.polRec(kind, aV, bV, angle);
+        if (kind === 'Pol') {
+          vars.X = E.C(out.r, 0); vars.Y = E.C(out.theta, 0); vars.Ans = vars.X; lastResult = vars.X;
+          var txtP = 'r = ' + E.formatWithNumFmt(out.r, numFmt) + '\nθ = ' + E.formatWithNumFmt(out.theta, numFmt) + (angle === 'DEG' ? '°' : '');
+          displayResult(lastResult, txtP, 'Pol→X,Y', true);
+          history.unshift({ doc: serializeTree(rootSeq), expr: plainPreview(rootSeq), res: txtP.replace(/\n/g, ', '), z: lastResult });
+        } else {
+          vars.X = E.C(out.x, 0); vars.Y = E.C(out.y, 0); vars.Ans = vars.X; lastResult = vars.X;
+          var txtR = 'x = ' + E.formatWithNumFmt(out.x, numFmt) + '\ny = ' + E.formatWithNumFmt(out.y, numFmt);
+          displayResult(lastResult, txtR, 'Rec→X,Y', true);
+          history.unshift({ doc: serializeTree(rootSeq), expr: plainPreview(rootSeq), res: txtR.replace(/\n/g, ', '), z: lastResult });
+        }
+        justEvaluated = true; histNavIdx = -1; persist(); renderHistory(); renderMem(); updateStatus();
+        return;
+      }
+      // If equation contains '=' or comparison, run VERIFY automatically on '='
+      var cmpM = /^([^=≠><≥≤]+)(=|≠|>=|<=|>|<|≥|≤)([^=≠><≥≤]+)$/.exec(raw);
+      if (cmpM) {
+        var vr = E.verifyExpr(cmpM[1], cmpM[2], cmpM[3], { angle: angle, vars: vars });
+        var vTxt = (vr.ok ? 'TRUE' : 'FALSE') + '\nL=' + E.formatDecimal(vr.lhsVal, 8) + '  R=' + E.formatDecimal(vr.rhsVal, 8);
+        displayResult(E.C(vr.ok ? 1 : 0, 0), vTxt, 'VERIFY', true);
+        justEvaluated = true;
+        return;
+      }
       var useComplex = mode === 'complex' || /i\b|∠|conj|arg|sqrt\(-/i.test(raw);
       var z = E.evalExpr(raw, { angle: angle, vars: vars, complex: useComplex });
-      vars.PreAns = vars.Ans;
-      vars.Ans = z;
-      lastResult = z;
-      var txt = E.formatComplex(z, exactMode ? 'exact' : 'dec', polarMode, angle);
+      vars.PreAns = vars.Ans; vars.Ans = z; lastResult = z;
+      var txt = E.formatComplex(z, exactMode ? 'exact' : 'dec', polarMode, angle, numFmt, mixedFrac);
       displayResult(z);
       history.unshift({ doc: serializeTree(rootSeq), expr: plainPreview(rootSeq), res: txt, z: z });
       if (history.length > 60) history.pop();
-      histNavIdx = -1;
-      persist();
-      renderHistory();
-      renderMem();
-      updateStatus();
+      justEvaluated = true; histNavIdx = -1;
+      persist(); renderHistory(); renderMem(); updateStatus();
     } catch (err) {
       var resEl = $('lcdRes');
-      resEl.classList.add('err');
+      resEl.classList.remove('multi'); resEl.classList.add('err');
       resEl.textContent = err.message || '语法错误';
       $('lcdResMode').textContent = 'ERR';
       lastResultText = resEl.textContent;
+      justEvaluated = false;
     }
   }
 
@@ -1308,8 +1342,130 @@
     }).join('');
   }
 
+  // ===== Inline CALC & SOLVE =====
+  function openCalcBar() {
+    var expr = '';
+    try { expr = balanceParens(serializeSeq(rootSeq, true)); } catch (_) {}
+    var vList = expr ? E.extractVars(expr) : [];
+    if (!vList.length) { evaluateNow(); toast('当前表达式无变量，已直接计算'); return; }
+    $('calcBar').style.display = '';
+    $('solveBar').style.display = 'none';
+    $('calcVarFields').innerHTML = vList.map(function (vn) {
+      var curV = vars[vn] != null ? E.asC(vars[vn]).re : 0;
+      return '<div class="field"><label>' + esc(vn) + ' =</label><input class="inp" type="number" step="any" data-cvar="' + esc(vn) + '" value="' + curV + '" /></div>';
+    }).join('');
+    var first = $('calcVarFields').querySelector('input');
+    if (first) first.focus();
+  }
+  $('calcCloseBtn').addEventListener('click', function () { $('calcBar').style.display = 'none'; });
+  $('calcRunBtn').addEventListener('click', function () {
+    $('calcVarFields').querySelectorAll('[data-cvar]').forEach(function (inp) {
+      vars[inp.getAttribute('data-cvar')] = E.C(Number(inp.value) || 0, 0);
+    });
+    persist(); renderMem(); evaluateNow();
+  });
+
+  function openSolveBar() {
+    $('solveBar').style.display = '';
+    $('calcBar').style.display = 'none';
+    try {
+      var raw = balanceParens(serializeSeq(rootSeq, true));
+      if (raw) {
+        var idx = raw.indexOf('=');
+        if (idx !== -1) { $('solveLhs').value = raw.slice(0, idx); $('solveRhs').value = raw.slice(idx + 1) || '0'; }
+        else { $('solveLhs').value = raw; $('solveRhs').value = '0'; }
+      }
+    } catch (_) {}
+    $('solveX0').focus();
+  }
+  $('solveCloseBtn').addEventListener('click', function () { $('solveBar').style.display = 'none'; });
+  $('solveRunBtn').addEventListener('click', function () {
+    try {
+      var res = E.solveNumeric($('solveLhs').value, $('solveRhs').value, Number($('solveX0').value) || 0, { angle: angle, vars: vars });
+      $('solveOut').style.display = '';
+      var outTxt = (res.ok ? '已收敛' : '未完全收敛') + '\nx = ' + E.formatDecimal(res.x, 12) + '\n残差 L-R = ' + res.err.toExponential(2) + '\n迭代次数 = ' + res.iter;
+      $('solveOut').textContent = outTxt;
+      vars.X = E.C(res.x, 0); vars.Ans = vars.X; lastResult = vars.X; persist(); renderMem();
+      displayResult(vars.X, 'x = ' + E.formatWithNumFmt(res.x, numFmt) + '\nL−R = ' + res.err.toExponential(1), 'SOLVE', true);
+      justEvaluated = true;
+    } catch (err) { $('solveOut').style.display = ''; $('solveOut').textContent = '错误：' + err.message; }
+  });
+
+  // ===== CATALOG Modal =====
+  var CAT_GROUPS = {
+    '双曲/反双曲': [
+      ['sinh(', '双曲正弦', 'tok', 'sinh('], ['cosh(', '双曲余弦', 'tok', 'cosh('], ['tanh(', '双曲正切', 'tok', 'tanh('],
+      ['sinh⁻¹(', '反双曲正弦', 'tok', 'asinh(', 'sinh<sup>−1</sup>('], ['cosh⁻¹(', '反双曲余弦', 'tok', 'acosh(', 'cosh<sup>−1</sup>('], ['tanh⁻¹(', '反双曲正切', 'tok', 'atanh(', 'tanh<sup>−1</sup>('],
+    ],
+    '概率/数论': [
+      ['Ran#', '0~1 随机数', 'tok', 'Ran()'], ['RanInt(', '随机整数(a,b)', 'tok', 'RanInt('], ['gcd(', '最大公约数', 'tok', 'gcd('], ['lcm(', '最小公倍数', 'tok', 'lcm('],
+      ['floor(', '向下取整', 'tok', 'floor('], ['ceil(', '向上取整', 'tok', 'ceil('], ['round(', '四舍五入', 'tok', 'round('], ['C', '组合 nCr', 'tok', ' nCr '], ['P', '排列 nPr', 'tok', ' nPr '], ['!', '阶乘', 'tok', '!'], ['a b/c', '带分数模板', 'tpl', 'mixfrac'],
+    ],
+    '角度/复数': [
+      ['°', '度', 'tok', '°'], ['′', '分', 'tok', '′'], ['″', '秒', 'tok', '″'], ['ʳ', '弧度', 'tok', 'ʳ'], ['ᵍ', '梯度', 'tok', 'ᵍ'],
+      ['Pol(', '直角→极坐标', 'tok', 'Pol('], ['Rec(', '极坐标→直角', 'tok', 'Rec('], ['arg(', '辐角', 'tok', 'arg('], ['conj(', '共轭', 'tok', 'conj('], ['Re(', '实部', 'tok', 're('], ['Im(', '虚部', 'tok', 'im('], ['∠', '极坐标角', 'tok', '∠'], ['i', '虚数单位', 'tok', 'i'],
+    ],
+    '等号/比较': [
+      ['=', '等于', 'tok', '='], ['≠', '不等于', 'tok', '≠'], ['>', '大于', 'tok', '>'], ['<', '小于', 'tok', '<'], ['≥', '大于等于', 'tok', '≥'], ['≤', '小于等于', 'tok', '≤'],
+    ],
+    '工程词头': [
+      ['T (10¹²)', 'Tera', 'tok', '×10^(12)', '×10<sup>12</sup>'], ['G (10⁹)', 'Giga', 'tok', '×10^(9)', '×10<sup>9</sup>'], ['M (10⁶)', 'Mega', 'tok', '×10^(6)', '×10<sup>6</sup>'], ['k (10³)', 'kilo', 'tok', '×10^(3)', '×10<sup>3</sup>'],
+      ['m (10⁻³)', 'milli', 'tok', '×10^(-3)', '×10<sup>−3</sup>'], ['μ (10⁻⁶)', 'micro', 'tok', '×10^(-6)', '×10<sup>−6</sup>'], ['n (10⁻⁹)', 'nano', 'tok', '×10^(-9)', '×10<sup>−9</sup>'], ['p (10⁻¹²)', 'pico', 'tok', '×10^(-12)', '×10<sup>−12</sup>'], ['f (10⁻¹⁵)', 'femto', 'tok', '×10^(-15)', '×10<sup>−15</sup>'],
+    ],
+    '物理常数': E.CONSTANTS.map(function (c) { return [c[0], c[1] + ' · ' + c[3], 'tok', String(c[2])]; }),
+  };
+  var activeCat = '双曲/反双曲';
+  function renderCatalog() {
+    var tabs = Object.keys(CAT_GROUPS);
+    $('catTabs').innerHTML = tabs.map(function (t) { return '<button type="button" class="btn sm' + (t === activeCat ? ' primary' : '') + '" data-ctab="' + esc(t) + '">' + esc(t) + '</button>'; }).join('');
+    var q = ($('catSearch').value || '').trim().toLowerCase();
+    var list = q ? tabs.reduce(function (acc, t) { return acc.concat(CAT_GROUPS[t]); }, []) : CAT_GROUPS[activeCat];
+    var filtered = list.filter(function (it) { return !q || (it[0] + ' ' + it[1] + ' ' + it[3]).toLowerCase().indexOf(q) !== -1; });
+    $('catGrid').innerHTML = filtered.map(function (it, i) {
+      return '<button type="button" class="cat-item" data-cidx="' + i + '" data-ckind="' + it[2] + '" data-cdisp="' + esc(it[0]) + '" data-cval="' + esc(it[3]) + '" data-chtml="' + esc(it[4] || '') + '"><b>' + esc(it[0]) + '</b><span>' + esc(it[1]) + '</span></button>';
+    }).join('');
+  }
+  function openCatalog() { $('catalogModal').classList.add('open'); renderCatalog(); $('catSearch').focus(); }
+  $('catalogCloseBtn').addEventListener('click', function () { $('catalogModal').classList.remove('open'); });
+  $('catalogModal').addEventListener('click', function (e) { if (e.target === $('catalogModal')) $('catalogModal').classList.remove('open'); });
+  $('catSearch').addEventListener('input', renderCatalog);
+  $('catTabs').addEventListener('click', function (e) { var b = e.target.closest('[data-ctab]'); if (b) { activeCat = b.getAttribute('data-ctab'); $('catSearch').value = ''; renderCatalog(); } });
+  $('catGrid').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ckind]'); if (!b) return;
+    if (b.getAttribute('data-ckind') === 'tpl') insertTemplate(b.getAttribute('data-cval'));
+    else insertToken(b.getAttribute('data-cdisp'), b.getAttribute('data-cval'), b.getAttribute('data-chtml') || null);
+    $('catalogModal').classList.remove('open');
+  });
+
+  // ===== SETUP Modal =====
+  function syncSetupUI() {
+    $('setAngle').querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-v') === angle); });
+    $('setNumType').querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-v') === numFmt.type); });
+    $('setMix').querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', (b.getAttribute('data-v') === '1') === mixedFrac); });
+    $('setPolar').querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', (b.getAttribute('data-v') === '1') === polarMode); });
+    $('setTheme').querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-v') === lcdTheme); });
+    var showD = numFmt.type === 'FIX' || numFmt.type === 'SCI';
+    $('setDigitsWrap').style.display = showD ? 'flex' : 'none';
+    if (showD) {
+      var minD = numFmt.type === 'FIX' ? 0 : 1, maxD = numFmt.type === 'FIX' ? 9 : 10;
+      $('setDigits').innerHTML = Array.from({ length: maxD - minD + 1 }, function (_, i) { var d = minD + i; return '<option value="' + d + '"' + (d === numFmt.digits ? ' selected' : '') + '>' + d + '</option>'; }).join('');
+    }
+  }
+  function openSetup() { syncSetupUI(); $('setupModal').classList.add('open'); }
+  $('setupCloseBtn').addEventListener('click', function () { $('setupModal').classList.remove('open'); });
+  $('setupModal').addEventListener('click', function (e) { if (e.target === $('setupModal')) $('setupModal').classList.remove('open'); });
+  $('setAngle').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { angle = b.getAttribute('data-v'); persist(); updateStatus(); syncSetupUI(); displayResult(lastResult); } });
+  $('setNumType').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { numFmt.type = b.getAttribute('data-v'); if (numFmt.type === 'SCI' && numFmt.digits < 1) numFmt.digits = 3; persist(); updateStatus(); syncSetupUI(); displayResult(lastResult); } });
+  $('setDigits').addEventListener('change', function () { numFmt.digits = Number($('setDigits').value); persist(); updateStatus(); displayResult(lastResult); });
+  $('setMix').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { mixedFrac = b.getAttribute('data-v') === '1'; persist(); updateStatus(); syncSetupUI(); displayResult(lastResult); } });
+  $('setPolar').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { polarMode = b.getAttribute('data-v') === '1'; persist(); updateStatus(); syncSetupUI(); displayResult(lastResult); } });
+  $('setTheme').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { lcdTheme = b.getAttribute('data-v'); applyLcdTheme(); persist(); syncSetupUI(); } });
+
+  $('topCatalogBtn').addEventListener('click', openCatalog);
+  $('topSetupBtn').addEventListener('click', openSetup);
+
   // ===== Mode Switching =====
-  var MODES = ['calc', 'complex', 'base', 'matrix', 'vector', 'eqn', 'ineq', 'stat', 'dist', 'table'];
+  var MODES = ['calc', 'complex', 'base', 'matrix', 'vector', 'eqn', 'ineq', 'stat', 'dist', 'table', 'sheet', 'ratio'];
   function setMode(m) {
     mode = m;
     document.querySelectorAll('.m-pill').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-mode') === m); });
@@ -1317,33 +1473,27 @@
     updateStatus();
     if (m === 'stat') runStat();
     if (m === 'table') runTable();
+    if (m === 'sheet') recalcSheet();
   }
-  $('menuBar').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-mode]');
-    if (b) setMode(b.getAttribute('data-mode'));
-  });
+  $('menuBar').addEventListener('click', function (e) { var b = e.target.closest('[data-mode]'); if (b) setMode(b.getAttribute('data-mode')); });
 
   // ===== Direct Tap-to-Place Cursor on 2D LCD =====
   $('lcdEditor').addEventListener('click', function (e) {
+    justEvaluated = false;
     var nodeEl = e.target.closest('[data-pseq]');
     if (nodeEl && e.target.closest('[data-seq-id]') === nodeEl.closest('[data-seq-id]')) {
       var ps = seqMap[Number(nodeEl.getAttribute('data-pseq'))];
       if (ps) {
-        var rect = nodeEl.getBoundingClientRect();
-        var i = Number(nodeEl.getAttribute('data-idx'));
+        var rect = nodeEl.getBoundingClientRect(), i = Number(nodeEl.getAttribute('data-idx'));
         cursor = { seq: ps, idx: (e.clientX - rect.left < rect.width * 0.5) ? i : i + 1 };
-        renderEditor();
-        return;
+        renderEditor(); return;
       }
     }
     var slotEl = e.target.closest('[data-seq-id]');
-    if (slotEl) {
-      var s = seqMap[Number(slotEl.getAttribute('data-seq-id'))];
-      if (s) { cursor = { seq: s, idx: s.items.length }; renderEditor(); }
-    }
+    if (slotEl) { var s = seqMap[Number(slotEl.getAttribute('data-seq-id'))]; if (s) { cursor = { seq: s, idx: s.items.length }; renderEditor(); } }
   });
 
-  // ===== Optional Physical Keyboard (Desktop Only — LCD has no <input>) =====
+  // ===== Optional Physical Keyboard (Desktop Only) =====
   window.addEventListener('keydown', function (e) {
     var tag = (document.activeElement && document.activeElement.tagName) || '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
@@ -1354,8 +1504,9 @@
     if (k === 'ArrowUp') { e.preventDefault(); moveVert('up'); return; }
     if (k === 'ArrowDown') { e.preventDefault(); moveVert('down'); return; }
     if (k === 'Backspace') { e.preventDefault(); deleteBack(); return; }
-    if (k === 'Delete' || k === 'Escape') { e.preventDefault(); clearDoc(); return; }
-    if (k === 'Enter' || k === '=') { e.preventDefault(); evaluateNow(); return; }
+    if (k === 'Delete' || k === 'Escape') { e.preventDefault(); $('catalogModal').classList.remove('open'); $('setupModal').classList.remove('open'); clearDoc(); return; }
+    if (k === 'Enter') { e.preventDefault(); evaluateNow(); return; }
+    if (k === '=') { e.preventDefault(); insertToken('=', '='); return; }
     if (k === '/') { e.preventDefault(); insertTemplate('frac'); return; }
     if (k === '^') { e.preventDefault(); insertTemplate('pow'); return; }
     if (k === '*') { e.preventDefault(); insertToken('×', '*'); return; }
@@ -1365,48 +1516,27 @@
     if (k === 'i') { e.preventDefault(); insertToken('i', 'i'); return; }
   });
 
-  // ===== Shift / Alpha / Angle / S⇔D =====
+  // ===== Shift / Alpha / Angle / Unified Keypad =====
   $('kShift').addEventListener('click', function () { shiftOn = !shiftOn; if (shiftOn) alphaOn = false; updateStatus(); });
   $('kAlpha').addEventListener('click', function () { alphaOn = !alphaOn; if (alphaOn) shiftOn = false; updateStatus(); });
-  function cycleAngle() {
-    angle = angle === 'DEG' ? 'RAD' : (angle === 'RAD' ? 'GRAD' : 'DEG');
-    persist(); updateStatus(); evaluateNow();
-  }
+  function cycleAngle() { angle = angle === 'DEG' ? 'RAD' : (angle === 'RAD' ? 'GRAD' : 'DEG'); persist(); updateStatus(); if (justEvaluated) displayResult(lastResult); else evaluateNow(); }
   $('topAngleBtn').addEventListener('click', cycleAngle);
-  $('topSdBtn').addEventListener('click', function () { exactMode = !exactMode; displayResult(lastResult); updateStatus(); });
 
-  // ===== Unified Keypad + D-Pad Handler =====
   document.querySelector('.casio-body').addEventListener('click', function (e) {
     var dp = e.target.closest('[data-nav]');
-    if (dp) {
-      var dir = dp.getAttribute('data-nav');
-      if (dir === 'left') moveLeft();
-      else if (dir === 'right') moveRight();
-      else moveVert(dir);
-      return;
-    }
+    if (dp) { var dir = dp.getAttribute('data-nav'); if (dir === 'left') moveLeft(); else if (dir === 'right') moveRight(); else moveVert(dir); return; }
     var btn = e.target.closest('.key, .dp-ok');
     if (!btn || btn.id === 'kShift' || btn.id === 'kAlpha') return;
-
-    var act = btn.getAttribute('data-action');
-    var sAct = btn.getAttribute('data-s-act');
-    var sTpl = btn.getAttribute('data-s-tpl');
-    var sTok = btn.getAttribute('data-s-tok');
-    var aTpl = btn.getAttribute('data-a-tpl');
-    var aTok = btn.getAttribute('data-a-tok');
-
+    var act = btn.getAttribute('data-action'), sAct = btn.getAttribute('data-s-act'), sTpl = btn.getAttribute('data-s-tpl'), sTok = btn.getAttribute('data-s-tok');
+    var aTpl = btn.getAttribute('data-a-tpl'), aTok = btn.getAttribute('data-a-tok');
     if (stoPending && aTok && /^[A-FXYM]$/.test(aTok)) {
-      vars[aTok] = lastResult;
-      stoPending = false; shiftOn = false; alphaOn = false;
-      persist(); renderMem(); updateStatus();
-      toast('已存入变量 ' + aTok);
-      return;
+      vars[aTok] = lastResult; stoPending = false; shiftOn = false; alphaOn = false; persist(); renderMem(); updateStatus(); toast('已存入变量 ' + aTok); return;
     }
     if (shiftOn) {
       shiftOn = false; updateStatus();
       if (sAct === 'fact') { displayResult(lastResult, E.primeFactorize(E.asC(lastResult).re), 'FACT'); return; }
       if (sAct === 'mminus') { vars.M = E.C(E.asC(vars.M).re - E.asC(lastResult).re, 0); persist(); renderMem(); updateStatus(); toast('M−'); return; }
-      if (sAct === 'solve') { setMode('calc'); $('solvePanel').style.display = ''; $('solveLhs').focus(); return; }
+      if (sAct === 'solve') { openSolveBar(); return; }
       if (sTpl) { insertTemplate(sTpl); return; }
       if (sTok) { insertToken(sTok, btn.getAttribute('data-s-val') || sTok, btn.getAttribute('data-s-html')); return; }
     }
@@ -1415,67 +1545,44 @@
       if (aTpl) { insertTemplate(aTpl); return; }
       if (aTok) { insertToken(aTok, btn.getAttribute('data-a-val') || aTok); return; }
     }
+    if (act === 'catalog') { openCatalog(); return; }
+    if (act === 'setup') { openSetup(); return; }
+    if (act === 'calc') { openCalcBar(); return; }
+    if (act === 'solve') { openSolveBar(); return; }
     if (act === 'angle') { cycleAngle(); return; }
     if (act === 'sto') { stoPending = true; alphaOn = true; updateStatus(); toast('请选择变量键 A–F / X / Y / M'); return; }
-    if (act === 'modeNext') { var idx = (MODES.indexOf(mode) + 1) % MODES.length; setMode(MODES[idx]); return; }
+    if (act === 'modeNext') { setMode(MODES[(MODES.indexOf(mode) + 1) % MODES.length]); return; }
     if (act === 'sd') { exactMode = !exactMode; displayResult(lastResult); updateStatus(); return; }
     if (act === 'mplus') { vars.M = E.C(E.asC(vars.M).re + E.asC(lastResult).re, 0); persist(); renderMem(); updateStatus(); toast('M+'); return; }
-    if (act === 'solve') { setMode('calc'); $('solvePanel').style.display = ''; $('solveLhs').focus(); return; }
     if (act === 'del') { deleteBack(); return; }
     if (act === 'ac') { clearDoc(); return; }
     if (act === 'eq') { evaluateNow(); return; }
-
-    var tpl = btn.getAttribute('data-tpl');
-    if (tpl) { insertTemplate(tpl); return; }
-    var tok = btn.getAttribute('data-tok');
-    if (tok) { insertToken(tok, btn.getAttribute('data-val') || tok); return; }
+    var tpl = btn.getAttribute('data-tpl'); if (tpl) { insertTemplate(tpl); return; }
+    var tok = btn.getAttribute('data-tok'); if (tok) { insertToken(tok, btn.getAttribute('data-val') || tok); return; }
   });
 
   // Quick Strip
   $('qFact').addEventListener('click', function () { displayResult(lastResult, E.primeFactorize(E.asC(lastResult).re), 'FACT'); });
   $('qDms').addEventListener('click', function () { displayResult(lastResult, E.formatDMS(E.asC(lastResult).re), 'DMS'); });
-  $('qEng').addEventListener('click', function () { displayResult(lastResult, E.formatEng(E.asC(lastResult).re, engShift++), 'ENG'); });
-  $('qPolar').addEventListener('click', function () { polarMode = !polarMode; displayResult(lastResult); updateStatus(); });
-  $('qSolve').addEventListener('click', function () { setMode('calc'); $('solvePanel').style.display = ''; $('solveLhs').focus(); });
-  $('qCopy').addEventListener('click', function () {
-    navigator.clipboard && navigator.clipboard.writeText(lastResultText).then(function () { toast('已复制结果'); }).catch(function () {});
-  });
+  $('qEngL').addEventListener('click', function () { displayResult(lastResult, E.formatEng(E.asC(lastResult).re, --engShift), '←ENG'); });
+  $('qEngR').addEventListener('click', function () { displayResult(lastResult, E.formatEng(E.asC(lastResult).re, ++engShift), 'ENG→'); });
+  $('qMix').addEventListener('click', function () { mixedFrac = !mixedFrac; exactMode = true; persist(); displayResult(lastResult); updateStatus(); });
+  $('qPolar').addEventListener('click', function () { polarMode = !polarMode; persist(); displayResult(lastResult); updateStatus(); });
+  $('qCopy').addEventListener('click', function () { navigator.clipboard && navigator.clipboard.writeText(lastResultText).then(function () { toast('已复制结果'); }).catch(function () {}); });
 
   document.querySelectorAll('[data-preset]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var fn = PRESETS[b.getAttribute('data-preset')];
-      if (!fn) return;
-      setDoc(fn());
-      evaluateNow();
-    });
+    b.addEventListener('click', function () { var fn = PRESETS[b.getAttribute('data-preset')]; if (fn) { setDoc(fn()); evaluateNow(); } });
   });
-  $('solveRunBtn').addEventListener('click', function () {
-    try {
-      var res = E.solveNumeric($('solveLhs').value, $('solveRhs').value, Number($('solveX0').value) || 0, { angle: angle, vars: vars });
-      $('solveOut').style.display = '';
-      $('solveOut').textContent = (res.ok ? '已收敛' : '未完全收敛') + '\nx = ' + E.formatDecimal(res.x, 12) + '\n残差 L-R = ' + res.err.toExponential(2) + '\n迭代次数 = ' + res.iter;
-      vars.X = E.C(res.x, 0); vars.Ans = vars.X; lastResult = vars.X; renderMem(); displayResult(vars.X);
-    } catch (err) { $('solveOut').style.display = ''; $('solveOut').textContent = '错误：' + err.message; }
-  });
-  $('tapeList').addEventListener('click', function (e) {
-    var it = e.target.closest('[data-hidx]');
-    if (!it) return;
-    loadHistoryItem(history[Number(it.getAttribute('data-hidx'))]);
-  });
+  $('tapeList').addEventListener('click', function (e) { var it = e.target.closest('[data-hidx]'); if (it) loadHistoryItem(history[Number(it.getAttribute('data-hidx'))]); });
   $('histClearBtn').addEventListener('click', function () { history = []; histNavIdx = -1; persist(); renderHistory(); });
-  $('memGrid').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-mem]');
-    if (b) { var k = b.getAttribute('data-mem'); insertToken(k, k); }
-  });
+  $('memGrid').addEventListener('click', function (e) { var b = e.target.closest('[data-mem]'); if (b) { var k = b.getAttribute('data-mem'); insertToken(k, k); } });
   $('memClearBtn').addEventListener('click', function () { vars.M = 0; persist(); renderMem(); updateStatus(); });
 
   // ===== Mode 3: Base-N =====
   function updateBaseN(kind) {
     try {
       var base = Number($('bnBase').value);
-      var a = E.baseNOps.parse($('bnA').value, base);
-      var b = E.baseNOps.parse($('bnB').value, base);
-      var val = kind ? E.baseNOps.op(a, b, kind) : a;
+      var val = kind ? E.baseNOps.op(E.baseNOps.parse($('bnA').value, base), E.baseNOps.parse($('bnB').value, base), kind) : E.baseNOps.parse($('bnA').value, base);
       var f = E.baseNOps.formatAll(val);
       $('bnOut').innerHTML =
         '<div class="base-row"><span>DEC</span><b>' + f.dec + ' <small style="color:var(--txt-3)">(无符号 ' + f.udec + ')</small></b></div>' +
@@ -1489,79 +1596,102 @@
   $('bnOps').addEventListener('click', function (e) { var b = e.target.closest('[data-bop]'); if (b) updateBaseN(b.getAttribute('data-bop')); });
   updateBaseN();
 
-  // ===== Mode 4: Matrix =====
-  function buildMatGrids() {
-    var n = Number($('matDim').value);
-    var defA = n === 3 ? [[1, 2, 3], [0, 1, 4], [5, 6, 0]] : null;
-    ['A', 'B'].forEach(function (lbl) {
-      var el = $('mat' + lbl + 'Grid');
-      el.style.gridTemplateColumns = 'repeat(' + n + ',1fr)';
-      var html = '';
-      for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) {
-        var dv = (lbl === 'A' && defA) ? defA[i][j] : (i === j ? 1 : 0);
-        html += '<input type="number" step="any" data-m="' + lbl + '" data-r="' + i + '" data-c="' + j + '" value="' + dv + '" />';
-      }
-      el.innerHTML = html;
-    });
+  // ===== Mode 4: Matrix (MatA–MatD + MatAns) =====
+  var mats = {
+    A: [[1, 2, 3], [0, 1, 4], [5, 6, 0]],
+    B: [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+    C: [[1, 0], [0, 1]],
+    D: [[2, 1], [1, 2]],
+    Ans: [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+  };
+  var lastMatRes = null;
+  function renderMatEditor() {
+    var t = $('matEditTarget').value, M = mats[t];
+    $('matRows').value = M.length; $('matCols').value = M[0].length;
+    var el = $('matEditGrid');
+    el.style.gridTemplateColumns = 'repeat(' + M[0].length + ',1fr)';
+    var html = '';
+    for (var i = 0; i < M.length; i++) for (var j = 0; j < M[0].length; j++) html += '<input type="number" step="any" data-mr="' + i + '" data-mc="' + j + '" value="' + M[i][j] + '" />';
+    el.innerHTML = html;
   }
-  function readMat(lbl) {
-    var n = Number($('matDim').value), out = [];
-    for (var i = 0; i < n; i++) { out.push([]); for (var j = 0; j < n; j++) out[i].push(Number(document.querySelector('[data-m="' + lbl + '"][data-r="' + i + '"][data-c="' + j + '"]').value) || 0); }
-    return out;
+  function resizeActiveMat() {
+    var t = $('matEditTarget').value, r = Number($('matRows').value), c = Number($('matCols').value), old = mats[t];
+    mats[t] = Array.from({ length: r }, function (_, i) { return Array.from({ length: c }, function (_, j) { return (old[i] && old[i][j] != null) ? old[i][j] : (i === j ? 1 : 0); }); });
+    renderMatEditor();
   }
   function fmtMat(M) { return M.map(function (r) { return '[ ' + r.map(function (v) { return E.formatDecimal(v, 5).padStart(8); }).join('  ') + ' ]'; }).join('\n'); }
-  $('matDim').addEventListener('change', buildMatGrids);
+  $('matEditTarget').addEventListener('change', renderMatEditor);
+  $('matRows').addEventListener('change', resizeActiveMat);
+  $('matCols').addEventListener('change', resizeActiveMat);
+  $('matEditGrid').addEventListener('input', function (e) {
+    var inp = e.target; if (!inp.hasAttribute('data-mr')) return;
+    mats[$('matEditTarget').value][Number(inp.getAttribute('data-mr'))][Number(inp.getAttribute('data-mc'))] = Number(inp.value) || 0;
+  });
   $('matOps').addEventListener('click', function (e) {
     var b = e.target.closest('[data-mop]'); if (!b) return;
     try {
-      var op = b.getAttribute('data-mop'), A = readMat('A'), B = readMat('B'), out = '';
-      if (op === 'add') out = 'A + B =\n' + fmtMat(E.matrixOps.add(A, B));
-      else if (op === 'sub') out = 'A - B =\n' + fmtMat(E.matrixOps.sub(A, B));
-      else if (op === 'mul') out = 'A × B =\n' + fmtMat(E.matrixOps.mul(A, B));
-      else if (op === 'detA') out = 'det(A) = ' + E.formatDecimal(E.matrixOps.det(A), 10);
-      else if (op === 'invA') out = 'A⁻¹ =\n' + fmtMat(E.matrixOps.inv(A));
-      else if (op === 'trnA') out = 'Trn(A) =\n' + fmtMat(E.matrixOps.trn(A));
-      else if (op === 'rankA') out = 'Rank(A) = ' + E.matrixOps.rank(A);
-      else if (op === 'rrefA') { var rr = E.matrixOps.rref(A); out = 'Rank(A) = ' + rr.rank + '\nRREF(A) =\n' + fmtMat(rr.rref); }
-      else if (op === 'sqA') out = 'A² =\n' + fmtMat(E.matrixOps.pow(A, 2));
+      var op = b.getAttribute('data-mop'), L = mats[$('matOpL').value], R = mats[$('matOpR').value];
+      var out = '', resM = null;
+      if (op === 'add') { resM = E.matrixOps.add(L, R); out = 'L + R =\n' + fmtMat(resM); }
+      else if (op === 'sub') { resM = E.matrixOps.sub(L, R); out = 'L − R =\n' + fmtMat(resM); }
+      else if (op === 'mul') { resM = E.matrixOps.mul(L, R); out = 'L × R =\n' + fmtMat(resM); }
+      else if (op === 'scale') { var k = Number($('matK').value) || 0; resM = E.matrixOps.scale(L, k); out = k + ' · L =\n' + fmtMat(resM); }
+      else if (op === 'pow') { var pn = Number($('matPowN').value) || 1; resM = E.matrixOps.pow(L, pn); out = 'L^' + pn + ' =\n' + fmtMat(resM); }
+      else if (op === 'det') out = 'det(L) = ' + E.formatDecimal(E.matrixOps.det(L), 10);
+      else if (op === 'inv') { resM = E.matrixOps.inv(L); out = 'L⁻¹ =\n' + fmtMat(resM); }
+      else if (op === 'trn') { resM = E.matrixOps.trn(L); out = 'Trn(L) =\n' + fmtMat(resM); }
+      else if (op === 'rank') out = 'Rank(L) = ' + E.matrixOps.rank(L);
+      else if (op === 'rref') { var rr = E.matrixOps.rref(L); resM = rr.rref; out = 'Rank(L) = ' + rr.rank + '\nRREF(L) =\n' + fmtMat(resM); }
+      if (resM) { lastMatRes = resM; mats.Ans = resM; }
       $('matOut').textContent = out;
     } catch (err) { $('matOut').textContent = '错误：' + err.message; }
   });
-  buildMatGrids();
+  $('matSaveAnsBtn').addEventListener('click', function () {
+    if (!lastMatRes) { toast('请先计算矩阵'); return; }
+    mats.Ans = lastMatRes; toast('已存入 MatAns');
+  });
+  renderMatEditor();
 
-  // ===== Mode 5: Vector =====
-  function buildVecGrids() {
-    var n = Number($('vecDim').value);
-    ['A', 'B'].forEach(function (lbl) {
-      var el = $('vec' + lbl + 'Grid');
-      el.style.gridTemplateColumns = 'repeat(' + n + ',1fr)';
-      var vals = lbl === 'A' ? [1, 2, 3] : [4, -1, 2];
-      el.innerHTML = Array.from({ length: n }, function (_, i) { return '<input type="number" step="any" data-v="' + lbl + '" data-i="' + i + '" value="' + vals[i] + '" />'; }).join('');
-    });
-  }
-  function readVec(lbl) {
-    var n = Number($('vecDim').value);
-    return Array.from({ length: n }, function (_, i) { return Number(document.querySelector('[data-v="' + lbl + '"][data-i="' + i + '"]').value) || 0; });
+  // ===== Mode 5: Vector (VctA–VctD + VctAns) =====
+  var vcts = { A: [1, 2, 3], B: [4, -1, 2], C: [1, 0, 0], D: [0, 1, 0], Ans: [0, 0, 0] };
+  function renderVecEditor() {
+    var v = vcts[$('vecEditTarget').value];
+    $('vecDim').value = v.length;
+    var el = $('vecEditGrid');
+    el.style.gridTemplateColumns = 'repeat(' + v.length + ',1fr)';
+    el.innerHTML = v.map(function (val, i) { return '<input type="number" step="any" data-vi="' + i + '" value="' + val + '" />'; }).join('');
   }
   function fmtVec(v) { return '(' + v.map(function (x) { return E.formatDecimal(x, 6); }).join(', ') + ')'; }
-  $('vecDim').addEventListener('change', buildVecGrids);
+  $('vecEditTarget').addEventListener('change', renderVecEditor);
+  $('vecDim').addEventListener('change', function () {
+    var t = $('vecEditTarget').value, d = Number($('vecDim').value), old = vcts[t];
+    vcts[t] = Array.from({ length: d }, function (_, i) { return old[i] || 0; });
+    renderVecEditor();
+  });
+  $('vecEditGrid').addEventListener('input', function (e) {
+    var inp = e.target; if (!inp.hasAttribute('data-vi')) return;
+    vcts[$('vecEditTarget').value][Number(inp.getAttribute('data-vi'))] = Number(inp.value) || 0;
+  });
   $('vecOps').addEventListener('click', function (e) {
     var b = e.target.closest('[data-vop]'); if (!b) return;
     try {
-      var op = b.getAttribute('data-vop'), A = readVec('A'), B = readVec('B'), out = '';
-      if (op === 'add') out = 'A + B = ' + fmtVec(E.vectorOps.add(A, B));
-      else if (op === 'sub') out = 'A - B = ' + fmtVec(E.vectorOps.sub(A, B));
-      else if (op === 'dot') out = 'A · B = ' + E.formatDecimal(E.vectorOps.dot(A, B), 10);
-      else if (op === 'cross') out = 'A × B = ' + fmtVec(E.vectorOps.cross(A, B));
-      else if (op === 'normA') out = '|A| = ' + E.formatDecimal(E.vectorOps.norm(A), 10);
-      else if (op === 'unitA') out = 'Unit(A) = ' + fmtVec(E.vectorOps.unit(A));
-      else if (op === 'angle') out = '∠(A, B) = ' + E.formatDecimal(E.vectorOps.angle(A, B, angle), 8) + ' ' + angle;
+      var op = b.getAttribute('data-vop'), L = vcts[$('vecOpL').value], R = vcts[$('vecOpR').value], out = '', rv = null;
+      if (op === 'add') { rv = E.vectorOps.add(L, R); out = 'L + R = ' + fmtVec(rv); }
+      else if (op === 'sub') { rv = E.vectorOps.sub(L, R); out = 'L − R = ' + fmtVec(rv); }
+      else if (op === 'dot') out = 'L · R = ' + E.formatDecimal(E.vectorOps.dot(L, R), 10);
+      else if (op === 'cross') { rv = E.vectorOps.cross(L, R); out = 'L × R = ' + fmtVec(rv); }
+      else if (op === 'scale') { var k = Number($('vecK').value) || 0; rv = E.vectorOps.scale(L, k); out = k + ' · L = ' + fmtVec(rv); }
+      else if (op === 'proj') { rv = E.vectorOps.proj(L, R); out = 'proj_R(L) = ' + fmtVec(rv); }
+      else if (op === 'norm') out = '|L| = ' + E.formatDecimal(E.vectorOps.norm(L), 10);
+      else if (op === 'unit') { rv = E.vectorOps.unit(L); out = 'Unit(L) = ' + fmtVec(rv); }
+      else if (op === 'angle') out = '∠(L, R) = ' + E.formatDecimal(E.vectorOps.angle(L, R, angle), 8) + ' ' + angle;
+      if (rv) vcts.Ans = rv;
       $('vecOut').textContent = out;
     } catch (err) { $('vecOut').textContent = '错误：' + err.message; }
   });
-  buildVecGrids();
+  renderVecEditor();
 
-  // ===== Mode 6: Equation / Polynomial =====
+  // ===== Mode 6: Equation (with Quadratic Vertex/Extrema) =====
   function buildEqnInputs() {
     var k = $('eqnKind').value;
     if (k.indexOf('poly') === 0) {
@@ -1583,16 +1713,19 @@
     var k = $('eqnKind').value;
     try {
       if (k.indexOf('poly') === 0) {
-        var d = Number(k.slice(4)), coeffs = Array.from({ length: d + 1 }, function (_, i) { return Number(document.querySelector('[data-pc="' + i + '"]').value) || 0; });
-        var roots = E.solvePolynomial(coeffs);
-        $('eqnOut').textContent = roots.length ? roots.map(function (z, i) { return 'x' + (i + 1) + ' = ' + E.formatComplex(z, exactMode ? 'exact' : 'dec', false, angle); }).join('\n') : '无根';
+        var d = Number(k.slice(4)), cs = Array.from({ length: d + 1 }, function (_, i) { return Number(document.querySelector('[data-pc="' + i + '"]').value) || 0; });
+        var roots = E.solvePolynomial(cs);
+        var txt = roots.length ? roots.map(function (z, i) { return 'x' + (i + 1) + ' = ' + E.formatComplex(z, exactMode ? 'exact' : 'dec', false, angle); }).join('\n') : '无根';
+        if (d === 2 && Math.abs(cs[0]) > 1e-12) {
+          var xv = -cs[1] / (2 * cs[0]), yv = cs[2] - (cs[1] * cs[1]) / (4 * cs[0]);
+          txt += '\n\n[极值顶点] ' + (cs[0] > 0 ? '最小值' : '最大值') + '\nx_v = ' + (E.formatExactReal(xv) || E.formatDecimal(xv, 8)) + ',   y_v = ' + (E.formatExactReal(yv) || E.formatDecimal(yv, 8));
+        }
+        $('eqnOut').textContent = txt;
       } else {
         var n = Number(k.slice(3)), A = [], b = [];
         for (var r = 0; r < n; r++) { A.push([]); for (var c = 0; c < n; c++) A[r].push(Number(document.querySelector('[data-lr="' + r + '"][data-lc="' + c + '"]').value) || 0); b.push(Number(document.querySelector('[data-lr="' + r + '"][data-lc="' + n + '"]').value) || 0); }
         var sol = E.solveLinearSystem(A, b);
-        if (sol.status === 'none') $('eqnOut').textContent = '无解';
-        else if (sol.status === 'infinite') $('eqnOut').textContent = '无穷多解';
-        else $('eqnOut').textContent = sol.x.map(function (v, i) { return 'x' + (i + 1) + ' = ' + (E.formatExactReal(v) || E.formatDecimal(v, 10)); }).join('\n');
+        $('eqnOut').textContent = sol.status === 'none' ? '无解' : (sol.status === 'infinite' ? '无穷多解' : sol.x.map(function (v, i) { return 'x' + (i + 1) + ' = ' + (E.formatExactReal(v) || E.formatDecimal(v, 10)); }).join('\n'));
       }
     } catch (err) { $('eqnOut').textContent = '错误：' + err.message; }
   });
@@ -1610,56 +1743,60 @@
   });
   buildIneqInputs();
 
-  // ===== Mode 8: Statistics & 7 Regressions =====
+  // ===== Mode 8: Statistics + FREQ + Regression Predictor =====
   function runStat() {
+    var useFreq = $('statUseFreq').checked;
     var lines = $('statData').value.trim().split(/\n+/).filter(Boolean);
-    var xs = [], pairs = [];
+    var xs = [], freqs = [], pairs = [];
     lines.forEach(function (ln) {
       var parts = ln.split(/[\s,;]+/).map(Number).filter(Number.isFinite);
-      if (parts.length >= 1) xs.push(parts[0]);
-      if (parts.length >= 2) pairs.push([parts[0], parts[1]]);
+      if (!parts.length) return;
+      xs.push(parts[0]);
+      if (useFreq) {
+        if (parts.length >= 3) {
+          var fc = Math.max(1, Math.round(parts[2]));
+          freqs.push(fc);
+          for (var i = 0; i < Math.min(fc, 200); i++) pairs.push([parts[0], parts[1]]);
+        } else {
+          freqs.push(parts[1] != null ? parts[1] : 1);
+        }
+      } else if (parts.length >= 2) {
+        pairs.push([parts[0], parts[1]]);
+      }
     });
     try {
-      var s1 = E.stats1Var(xs);
-      var out = s1 ? ('[单变量 x]\nn = ' + s1.n + '   Σx = ' + E.formatDecimal(s1.sumX, 8) + '   Σx² = ' + E.formatDecimal(s1.sumX2, 8) +
+      var s1 = E.stats1Var(xs, useFreq ? freqs : null);
+      var out = s1 ? ('[单变量 x' + (useFreq ? ' · 含频数' : '') + ']\nn = ' + s1.n + '   Σx = ' + E.formatDecimal(s1.sumX, 8) + '   Σx² = ' + E.formatDecimal(s1.sumX2, 8) +
         '\nx̄ = ' + E.formatDecimal(s1.mean, 8) + '   σx = ' + E.formatDecimal(s1.sigma, 8) + '   sx = ' + E.formatDecimal(s1.s, 8) +
         '\nmin = ' + s1.min + '   Q1 = ' + s1.q1 + '   Med = ' + s1.med + '   Q3 = ' + s1.q3 + '   max = ' + s1.max) : '无数据';
-      var reg = null;
+      lastStatReg = null;
       if (pairs.length >= 2) {
-        reg = E.statsReg(pairs, $('statReg').value);
-        out += '\n\n[回归拟合 ' + reg.formula + ']\na = ' + E.formatDecimal(reg.a, 8) + '   b = ' + E.formatDecimal(reg.b, 8) +
-          (reg.c !== undefined ? ('   c = ' + E.formatDecimal(reg.c, 8)) : '') +
-          '\nr = ' + E.formatDecimal(reg.r, 8) + '   R² = ' + E.formatDecimal(reg.r2, 8);
+        lastStatReg = E.statsReg(pairs, $('statReg').value);
+        out += '\n\n[回归拟合 ' + lastStatReg.formula + ']\na = ' + E.formatDecimal(lastStatReg.a, 8) + '   b = ' + E.formatDecimal(lastStatReg.b, 8) +
+          (lastStatReg.c !== undefined ? ('   c = ' + E.formatDecimal(lastStatReg.c, 8)) : '') +
+          '\nr = ' + E.formatDecimal(lastStatReg.r, 8) + '   R² = ' + E.formatDecimal(lastStatReg.r2, 8);
       }
       $('statOut').textContent = out;
-      drawPlot($('statCanvas'), pairs, reg ? reg.predict : null);
+      drawPlot($('statCanvas'), pairs, lastStatReg ? lastStatReg.predict : null);
     } catch (err) { $('statOut').textContent = '错误：' + err.message; }
   }
   function drawPlot(cv, pts, fn) {
     if (!cv || !cv.clientWidth) return;
     var dpr = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
     cv.width = w * dpr; cv.height = h * dpr;
-    var ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
+    var ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
     if (!pts.length) return;
     var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
-    var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
-    var minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
-    if (minX === maxX) { minX -= 1; maxX += 1; }
-    if (minY === maxY) { minY -= 1; maxY += 1; }
-    var padX = (maxX - minX) * 0.1, padY = (maxY - minY) * 0.15;
-    minX -= padX; maxX += padX; minY -= padY; maxY += padY;
+    var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs), minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
+    if (minX === maxX) { minX -= 1; maxX += 1; } if (minY === maxY) { minY -= 1; maxY += 1; }
+    var padX = (maxX - minX) * 0.1, padY = (maxY - minY) * 0.15; minX -= padX; maxX += padX; minY -= padY; maxY += padY;
     var px = function (x) { return 36 + (x - minX) / (maxX - minX) * (w - 50); };
     var py = function (y) { return h - 24 - (y - minY) / (maxY - minY) * (h - 38); };
     ctx.strokeStyle = 'rgba(148,163,184,.18)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(36, 12); ctx.lineTo(36, h - 24); ctx.lineTo(w - 14, h - 24); ctx.stroke();
     if (fn) {
       ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.beginPath();
-      for (var i = 0; i <= 120; i++) {
-        var xv = minX + (maxX - minX) * i / 120, yv = fn(xv);
-        if (!Number.isFinite(yv)) continue;
-        if (i === 0) ctx.moveTo(px(xv), py(yv)); else ctx.lineTo(px(xv), py(yv));
-      }
+      for (var i = 0; i <= 120; i++) { var xv = minX + (maxX - minX) * i / 120, yv = fn(xv); if (!Number.isFinite(yv)) continue; if (i === 0) ctx.moveTo(px(xv), py(yv)); else ctx.lineTo(px(xv), py(yv)); }
       ctx.stroke();
     }
     ctx.fillStyle = '#facc15';
@@ -1667,12 +1804,25 @@
   }
   $('statRunBtn').addEventListener('click', runStat);
   $('statReg').addEventListener('change', runStat);
+  $('statUseFreq').addEventListener('change', runStat);
+  $('statPredXBtn').addEventListener('click', function () {
+    if (!lastStatReg) { toast('请先进行回归拟合'); return; }
+    var x = Number($('statPredX').value);
+    if (!Number.isFinite(x)) return;
+    $('statOut').textContent += '\nŷ(' + x + ') = ' + E.formatDecimal(lastStatReg.predict(x), 8);
+  });
+  $('statPredYBtn').addEventListener('click', function () {
+    if (!lastStatReg || !lastStatReg.predictX) { toast('当前模型暂不支持直接反推 x̂'); return; }
+    var y = Number($('statPredY').value);
+    if (!Number.isFinite(y)) return;
+    $('statOut').textContent += '\nx̂(y=' + y + ') = ' + E.formatDecimal(lastStatReg.predictX(y), 8);
+  });
 
-  // ===== Mode 9: Distributions =====
+  // ===== Mode 9: Distributions (with InvNorm tail) =====
   var DIST_CFG = {
     normCD: [['lo', '下限 Lower', -1.96], ['hi', '上限 Upper', 1.96], ['mu', '均值 μ', 0], ['sg', '标准差 σ', 1]],
     normPD: [['x', 'x', 0], ['mu', '均值 μ', 0], ['sg', '标准差 σ', 1]],
-    invNorm: [['p', '左尾概率 Area', 0.975], ['mu', '均值 μ', 0], ['sg', '标准差 σ', 1]],
+    invNorm: [['p', '概率 Area', 0.95], ['mu', '均值 μ', 0], ['sg', '标准差 σ', 1]],
     binPD: [['x', '成功次数 x', 2], ['n', '总次数 n', 10], ['p', '单次概率 p', 0.5]],
     binCD: [['x', '上限 x', 5], ['n', '总次数 n', 10], ['p', '单次概率 p', 0.5]],
     poiPD: [['x', '次数 x', 2], ['lam', 'λ', 3]],
@@ -1681,17 +1831,27 @@
     chiCDF: [['x', 'χ² 值', 3.841], ['df', '自由度 df', 1]],
   };
   function buildDistInputs() {
-    var cf = DIST_CFG[$('distKind').value];
+    var k = $('distKind').value, cf = DIST_CFG[k];
     $('distInputs').innerHTML = cf.map(function (c) { return '<div class="field"><label>' + c[1] + '</label><input class="inp" type="number" step="any" data-dp="' + c[0] + '" value="' + c[2] + '" /></div>'; }).join('');
+    $('distTailWrap').style.display = k === 'invNorm' ? '' : 'none';
   }
   $('distKind').addEventListener('change', buildDistInputs);
+  $('distTailSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tail]'); if (!b) return;
+    distTail = b.getAttribute('data-tail');
+    $('distTailSeg').querySelectorAll('button').forEach(function (x) { x.classList.toggle('active', x === b); });
+  });
   $('distRunBtn').addEventListener('click', function () {
     var k = $('distKind').value, g = function (id) { return Number(document.querySelector('[data-dp="' + id + '"]').value); };
     try {
       var val;
       if (k === 'normCD') val = E.distCalc.normalCD(g('lo'), g('hi'), g('mu'), g('sg'));
       else if (k === 'normPD') val = E.distCalc.normalPD(g('x'), g('mu'), g('sg'));
-      else if (k === 'invNorm') val = E.distCalc.invNorm(g('p'), g('mu'), g('sg'));
+      else if (k === 'invNorm') {
+        var r = E.distCalc.invNorm(g('p'), g('mu'), g('sg'), distTail);
+        $('distOut').textContent = (distTail === 'center') ? ('中心区间：x₁ = ' + E.formatDecimal(r.lo, 10) + ',   x₂ = ' + E.formatDecimal(r.hi, 10)) : ('x = ' + E.formatDecimal(r, 10));
+        return;
+      }
       else if (k === 'binPD') val = E.distCalc.binomialPD(g('x'), g('n'), g('p'));
       else if (k === 'binCD') val = E.distCalc.binomialCD(g('x'), g('n'), g('p'));
       else if (k === 'poiPD') val = E.distCalc.poissonPD(g('x'), g('lam'));
@@ -1703,73 +1863,105 @@
   });
   buildDistInputs();
 
-  // ===== Mode 10: Table, Graph, Units & Constants =====
+  // ===== Mode 10: Table / Graph / Units / Constants =====
   function runTable() {
-    var fE = $('tblF').value.trim(), gE = $('tblG').value.trim();
-    var s = Number($('tblS').value), e = Number($('tblE').value), st = Number($('tblStep').value);
+    var fE = $('tblF').value.trim(), gE = $('tblG').value.trim(), s = Number($('tblS').value), e = Number($('tblE').value), st = Number($('tblStep').value);
     try {
       var rows = E.tableEval(fE, gE, s, e, st, { angle: angle, vars: vars });
       $('tblOut').innerHTML = '<table class="ct"><thead><tr><th>x</th><th>f(x)</th>' + (gE ? '<th>g(x)</th>' : '') + '</tr></thead><tbody>' +
         rows.map(function (r) { return '<tr><td>' + r.x + '</td><td>' + (Number.isFinite(r.f) ? E.formatDecimal(r.f, 7) : 'ERR') + '</td>' + (gE ? ('<td>' + (Number.isFinite(r.g) ? E.formatDecimal(r.g, 7) : 'ERR') + '</td>') : '') + '</tr>'; }).join('') +
         '</tbody></table>';
-      // Plot f(x) and optional g(x)
-      var cv = $('tblCanvas');
-      var ptsF = [], ptsG = [];
+      var cv = $('tblCanvas'), ptsF = [], ptsG = [];
       for (var i = 0; i <= 140; i++) {
-        var xv = s + (e - s) * i / 140;
-        var o = { angle: angle, vars: Object.assign({}, vars, { x: xv, X: xv }) };
+        var xv = s + (e - s) * i / 140, o = { angle: angle, vars: Object.assign({}, vars, { x: xv, X: xv }) };
         try { var fv = E.evalExpr(fE, o).re; if (Number.isFinite(fv)) ptsF.push([xv, fv]); } catch (_) {}
         if (gE) try { var gv = E.evalExpr(gE, o).re; if (Number.isFinite(gv)) ptsG.push([xv, gv]); } catch (_) {}
       }
       var all = ptsF.concat(ptsG);
       if (all.length && cv.clientWidth) {
-        var dpr = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
-        cv.width = w * dpr; cv.height = h * dpr;
+        var dpr = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight; cv.width = w * dpr; cv.height = h * dpr;
         var ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         var minY = Math.min.apply(null, all.map(function (p) { return p[1]; })), maxY = Math.max.apply(null, all.map(function (p) { return p[1]; }));
         if (minY === maxY) { minY -= 1; maxY += 1; }
-        var px = function (x) { return 30 + (x - s) / Math.max(1e-9, e - s) * (w - 44); };
-        var py = function (y) { return h - 20 - (y - minY) / (maxY - minY) * (h - 34); };
+        var px = function (x) { return 30 + (x - s) / Math.max(1e-9, e - s) * (w - 44); }, py = function (y) { return h - 20 - (y - minY) / (maxY - minY) * (h - 34); };
         if (minY < 0 && maxY > 0) { ctx.strokeStyle = 'rgba(148,163,184,.25)'; ctx.beginPath(); ctx.moveTo(30, py(0)); ctx.lineTo(w - 14, py(0)); ctx.stroke(); }
         if (s < 0 && e > 0) { ctx.strokeStyle = 'rgba(148,163,184,.25)'; ctx.beginPath(); ctx.moveTo(px(0), 10); ctx.lineTo(px(0), h - 20); ctx.stroke(); }
-        function drawCurve(arr, col) {
-          ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath();
-          arr.forEach(function (p, i) { if (i === 0) ctx.moveTo(px(p[0]), py(p[1])); else ctx.lineTo(px(p[0]), py(p[1])); });
-          ctx.stroke();
-        }
-        if (ptsF.length) drawCurve(ptsF, '#38bdf8');
-        if (ptsG.length) drawCurve(ptsG, '#facc15');
+        function dc(arr, col) { ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); arr.forEach(function (p, i) { if (i === 0) ctx.moveTo(px(p[0]), py(p[1])); else ctx.lineTo(px(p[0]), py(p[1])); }); ctx.stroke(); }
+        if (ptsF.length) dc(ptsF, '#38bdf8'); if (ptsG.length) dc(ptsG, '#facc15');
       }
     } catch (err) { $('tblOut').innerHTML = '<div class="res-box">' + esc(err.message) + '</div>'; }
   }
   $('tblRunBtn').addEventListener('click', runTable);
-
-  // Units
   $('unitSel').innerHTML = E.UNITS.map(function (u, i) { return '<option value="' + i + '">[' + u[0] + '] ' + u[1] + '</option>'; }).join('');
-  function updateUnit() {
-    var u = E.UNITS[Number($('unitSel').value) || 0], v = Number($('unitVal').value) || 0;
-    var res = v * u[2] + u[3];
-    $('unitOut').textContent = v + '  (' + u[1] + ')  =  ' + E.formatDecimal(res, 10);
-  }
-  $('unitSel').addEventListener('change', updateUnit);
-  $('unitVal').addEventListener('input', updateUnit);
-  updateUnit();
-
-  // Constants
+  function updateUnit() { var u = E.UNITS[Number($('unitSel').value) || 0], v = Number($('unitVal').value) || 0; $('unitOut').textContent = v + '  (' + u[1] + ')  =  ' + E.formatDecimal(v * u[2] + u[3], 10); }
+  $('unitSel').addEventListener('change', updateUnit); $('unitVal').addEventListener('input', updateUnit); updateUnit();
   function renderConsts() {
     var q = ($('constFilter').value || '').trim().toLowerCase();
-    $('constGrid').innerHTML = E.CONSTANTS.filter(function (c) {
-      return !q || (c[0] + ' ' + c[1] + ' ' + c[4]).toLowerCase().indexOf(q) !== -1;
-    }).map(function (c) {
+    $('constGrid').innerHTML = E.CONSTANTS.filter(function (c) { return !q || (c[0] + ' ' + c[1] + ' ' + c[4]).toLowerCase().indexOf(q) !== -1; }).map(function (c) {
       return '<button type="button" class="const-item" data-cval="' + c[2] + '"><b>' + esc(c[0]) + '</b> · ' + esc(c[1]) + '<div style="color:var(--txt-3);font-family:ui-monospace,Consolas,monospace">' + c[2] + ' ' + esc(c[3]) + '</div></button>';
     }).join('');
   }
   $('constFilter').addEventListener('input', renderConsts);
-  $('constGrid').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-cval]');
-    if (b) { insertToken(b.getAttribute('data-cval'), b.getAttribute('data-cval')); toast('已插入常数'); }
-  });
+  $('constGrid').addEventListener('click', function (e) { var b = e.target.closest('[data-cval]'); if (b) { insertToken(b.getAttribute('data-cval'), b.getAttribute('data-cval')); toast('已插入常数'); } });
   renderConsts();
+
+  // ===== Mode 11: Spreadsheet (A1:E8) =====
+  var SH_R = 8, SH_C = 5, COLS = ['A', 'B', 'C', 'D', 'E'];
+  var sheetData = Array.from({ length: SH_R }, function () { return Array(SH_C).fill(''); });
+  function seedSheet() {
+    sheetData = Array.from({ length: SH_R }, function () { return Array(SH_C).fill(''); });
+    sheetData[0] = ['10', '20', '=A1+B1', '', ''];
+    sheetData[1] = ['15', '25', '=A2+B2', '', ''];
+    sheetData[2] = ['30', '40', '=A3+B3', '', ''];
+    sheetData[3] = ['=SUM(A1:A3)', '=MEAN(B1:B3)', '=SUM(C1:C3)', '=MIN(A1:C3)', '=MAX(A1:C3)'];
+  }
+  function buildSheet() {
+    var html = '<table class="sheet"><thead><tr><th></th>' + COLS.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr></thead><tbody>';
+    for (var r = 0; r < SH_R; r++) {
+      html += '<tr><th>' + (r + 1) + '</th>';
+      for (var c = 0; c < SH_C; c++) {
+        html += '<td><input type="text" data-sr="' + r + '" data-sc="' + c + '" value="' + esc(sheetData[r][c]) + '" /><div class="sheet-val" id="sv_' + r + '_' + c + '"></div></td>';
+      }
+      html += '</tr>';
+    }
+    html += '</tbody></table>';
+    $('sheetWrap').innerHTML = html;
+    recalcSheet();
+  }
+  function recalcSheet() {
+    var res = E.evalSheet(sheetData, { angle: angle, vars: vars });
+    for (var r = 0; r < SH_R; r++) {
+      for (var c = 0; c < SH_C; c++) {
+        var el = $('sv_' + r + '_' + c); if (!el) continue;
+        var err = res.errors[r + ',' + c], v = res.values[r][c];
+        el.textContent = err ? ('!' + err) : (Number.isFinite(v) ? E.formatDecimal(v, 7) : '');
+        el.style.color = err ? '#f87171' : '#7dd3fc';
+      }
+    }
+  }
+  $('sheetWrap').addEventListener('input', function (e) {
+    var inp = e.target; if (!inp.hasAttribute('data-sr')) return;
+    sheetData[Number(inp.getAttribute('data-sr'))][Number(inp.getAttribute('data-sc'))] = inp.value;
+    recalcSheet();
+  });
+  $('sheetDemoBtn').addEventListener('click', function () { seedSheet(); buildSheet(); });
+  $('sheetClearBtn').addEventListener('click', function () { sheetData = Array.from({ length: SH_R }, function () { return Array(SH_C).fill(''); }); buildSheet(); });
+  seedSheet(); buildSheet();
+
+  // ===== Mode 12: Ratio & VERIFY =====
+  $('ratioKind').addEventListener('change', function () { $('ratLabel3').textContent = $('ratioKind').value === 'X:D' ? 'D' : 'C'; });
+  $('ratioRunBtn').addEventListener('click', function () {
+    try {
+      var x = E.solveRatio($('ratioKind').value, Number($('ratA').value) || 0, Number($('ratB').value) || 0, Number($('ratCD').value) || 0);
+      $('ratioOut').textContent = 'X = ' + (E.formatExactReal(x) || E.formatDecimal(x, 10)) + '\n小数 = ' + E.formatDecimal(x, 12);
+    } catch (err) { $('ratioOut').textContent = '错误：' + err.message; }
+  });
+  $('verRunBtn').addEventListener('click', function () {
+    try {
+      var r = E.verifyExpr($('verLhs').value, $('verOp').value, $('verRhs').value, { angle: angle, vars: vars });
+      $('verOut').innerHTML = '<div class="' + (r.ok ? 'verdict-true' : 'verdict-false') + '">' + (r.ok ? 'TRUE（成立）' : 'FALSE（不成立）') + '</div><div>左式 = ' + E.formatDecimal(r.lhsVal, 10) + '    右式 = ' + E.formatDecimal(r.rhsVal, 10) + '</div>';
+    } catch (err) { $('verOut').textContent = '错误：' + err.message; }
+  });
 
   // Init
   renderEditor(); renderHistory(); renderMem(); updateStatus();
