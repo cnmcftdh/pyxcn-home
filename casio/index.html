@@ -179,7 +179,10 @@
     .key.alpha-k{background:linear-gradient(180deg,#d95266,#a33446);color:#fff}
     .key.num{background:linear-gradient(180deg,#ffffff 0%,#e2e8f0 100%);color:var(--key-num-ink);box-shadow:0 3px 0 #0d1118,inset 0 1px 0 rgba(255,255,255,.8);font-size:17px;min-height:44px;border-radius:8px}
     .key.op{background:linear-gradient(180deg,#cfd8e3,#aeb9c8);color:#111827;font-size:18px;min-height:44px;border-radius:8px;box-shadow:0 3px 0 #0d1118}
-    .key.ac{background:linear-gradient(180deg,#df8135,#b95f1a);color:#fff;font-size:14px;min-height:44px;border-radius:8px;box-shadow:0 3px 0 #0d1118}
+    .key.del{background:linear-gradient(180deg,#e08a2b,#b86814);color:#fff;font-size:12.5px;min-height:44px;border-radius:8px;box-shadow:0 3px 0 #0d1118;letter-spacing:.02em}
+    .key.ac{background:linear-gradient(180deg,#d9483b,#a83228);color:#fff;font-size:14px;min-height:44px;border-radius:8px;box-shadow:0 3px 0 #0d1118}
+    .qs-btn.is-del{background:rgba(224,138,43,.28);border-color:rgba(224,138,43,.65);color:#fde68a}
+    .qs-btn.is-del:hover{background:rgba(224,138,43,.45);color:#fff}
     .key.eq{background:linear-gradient(180deg,#3b82f6,#1d4ed8);color:#fff;font-size:19px;min-height:44px;border-radius:8px;box-shadow:0 3px 0 #0d1118}
     .key.is-active{outline:2px solid #facc15;outline-offset:1px}
 
@@ -330,6 +333,7 @@
     </div>
 
     <div class="quick-strip">
+      <button type="button" class="qs-btn is-del" id="qDel" title="退格删除" aria-label="退格删除">⌫ 退格</button>
       <button type="button" class="qs-btn" id="qFact" title="质因数分解">FACT</button>
       <button type="button" class="qs-btn" id="qDms" title="度分秒转换">°′″</button>
       <button type="button" class="qs-btn" id="qEngL" title="工程记数左移">←ENG</button>
@@ -406,7 +410,7 @@
       <button type="button" class="key num" data-tok="7" data-val="7">7</button>
       <button type="button" class="key num" data-tok="8" data-val="8">8</button>
       <button type="button" class="key num" data-tok="9" data-val="9">9</button>
-      <button type="button" class="key ac" data-action="del">DEL</button>
+      <button type="button" class="key del" data-action="del" aria-label="退格删除">⌫ DEL</button>
       <button type="button" class="key ac" data-action="ac">AC</button>
 
       <button type="button" class="key num" data-tok="4" data-val="4">4</button>
@@ -1163,27 +1167,102 @@
     else if (tpl === 'diff') { var db = mkSeq([]), da = mkSeq([]); insertNode(mkTpl('diff', { body: db, at: da }), db); }
     else if (tpl === 'sum' || tpl === 'prod') { var slo = mkSeq([]), shi = mkSeq([]), sb = mkSeq([]); insertNode(mkTpl(tpl, { lo: slo, hi: shi, body: sb }), sb); }
   }
+  function popLastInNode(node, ownerSeq, ownerIdx) {
+    if (node.type === 'tok' || isNodeEmpty(node)) {
+      ownerSeq.items.splice(ownerIdx, 1);
+      return { seq: ownerSeq, idx: ownerIdx };
+    }
+    if (node.type === 'pow' && node.exp.items.length <= 2) {
+      ownerSeq.items.splice(ownerIdx, 1);
+      return { seq: ownerSeq, idx: ownerIdx };
+    }
+    var defs = slotDefs(node);
+    for (var i = defs.length - 1; i >= 0; i--) {
+      var sl = defs[i].s;
+      if (sl.items.length > 0) {
+        var lastIdx = sl.items.length - 1;
+        var lastIt = sl.items[lastIdx];
+        var nextCursor;
+        if (lastIt.type === 'tok' || isNodeEmpty(lastIt)) {
+          sl.items.splice(lastIdx, 1);
+          nextCursor = { seq: sl, idx: lastIdx };
+        } else {
+          nextCursor = popLastInNode(lastIt, sl, lastIdx);
+        }
+        if (isNodeEmpty(node)) {
+          ownerSeq.items.splice(ownerIdx, 1);
+          return { seq: ownerSeq, idx: ownerIdx };
+        }
+        return nextCursor;
+      }
+    }
+    ownerSeq.items.splice(ownerIdx, 1);
+    return { seq: ownerSeq, idx: ownerIdx };
+  }
   function deleteBack() {
     justEvaluated = false; histNavIdx = -1;
     if (cursor.idx > 0) {
       var prev = cursor.seq.items[cursor.idx - 1];
-      if (prev.type === 'tok' || isNodeEmpty(prev)) { cursor.seq.items.splice(cursor.idx - 1, 1); cursor.idx -= 1; }
-      else { var defs = slotDefs(prev); var ls = defs[defs.length - 1].s; cursor.seq = ls; cursor.idx = ls.items.length; }
+      if (prev.type === 'tok' || isNodeEmpty(prev) || (prev.type === 'pow' && prev.exp.items.length <= 2)) {
+        cursor.seq.items.splice(cursor.idx - 1, 1);
+        cursor.idx -= 1;
+      } else {
+        cursor = popLastInNode(prev, cursor.seq, cursor.idx - 1);
+      }
       renderEditor(); return;
     }
     var p = findParent(cursor.seq);
     if (!p) return;
-    if (isNodeEmpty(p.node)) { p.parentSeq.items.splice(p.nodeIdx, 1); cursor.seq = p.parentSeq; cursor.idx = p.nodeIdx; }
-    else if (p.node.type === 'frac' && p.node.den.items.length === 0) {
-      var mv = p.node.num.items.slice();
-      p.parentSeq.items.splice.apply(p.parentSeq.items, [p.nodeIdx, 1].concat(mv));
-      cursor.seq = p.parentSeq; cursor.idx = p.nodeIdx + mv.length;
-    } else if ((p.node.type === 'sqrt' || p.node.type === 'abs') && p.node.body.items.length > 0) {
-      var mv2 = p.node.body.items.slice();
-      p.parentSeq.items.splice.apply(p.parentSeq.items, [p.nodeIdx, 1].concat(mv2));
-      cursor.seq = p.parentSeq; cursor.idx = p.nodeIdx;
-    } else { cursor.seq = p.parentSeq; cursor.idx = p.nodeIdx; }
+    if (isNodeEmpty(p.node)) {
+      p.parentSeq.items.splice(p.nodeIdx, 1);
+      cursor = { seq: p.parentSeq, idx: p.nodeIdx };
+    } else if (p.slotIdx > 0) {
+      if (p.node.type === 'frac' && p.node.den.items.length === 0) {
+        var mv = p.node.num.items.slice();
+        p.parentSeq.items.splice.apply(p.parentSeq.items, [p.nodeIdx, 1].concat(mv));
+        cursor = { seq: p.parentSeq, idx: p.nodeIdx + mv.length };
+      } else {
+        var prevSlot = p.slots[p.slotIdx - 1].s;
+        if (prevSlot.items.length > 0) {
+          var lIdx = prevSlot.items.length - 1;
+          var lIt = prevSlot.items[lIdx];
+          if (lIt.type === 'tok' || isNodeEmpty(lIt)) {
+            prevSlot.items.splice(lIdx, 1);
+            cursor = { seq: prevSlot, idx: lIdx };
+          } else {
+            cursor = popLastInNode(lIt, prevSlot, lIdx);
+          }
+          if (isNodeEmpty(p.node)) {
+            p.parentSeq.items.splice(p.nodeIdx, 1);
+            cursor = { seq: p.parentSeq, idx: p.nodeIdx };
+          }
+        } else {
+          p.parentSeq.items.splice(p.nodeIdx, 1);
+          cursor = { seq: p.parentSeq, idx: p.nodeIdx };
+        }
+      }
+    } else {
+      if (p.node.type === 'sqrt' || p.node.type === 'abs' || p.node.type === 'pow') {
+        var mv2 = p.slots[0].s.items.slice();
+        p.parentSeq.items.splice.apply(p.parentSeq.items, [p.nodeIdx, 1].concat(mv2));
+        cursor = { seq: p.parentSeq, idx: p.nodeIdx };
+      } else if (p.node.type === 'frac' && p.node.den.items.length === 0) {
+        var mv3 = p.node.num.items.slice();
+        p.parentSeq.items.splice.apply(p.parentSeq.items, [p.nodeIdx, 1].concat(mv3));
+        cursor = { seq: p.parentSeq, idx: p.nodeIdx };
+      } else {
+        p.parentSeq.items.splice(p.nodeIdx, 1);
+        cursor = { seq: p.parentSeq, idx: p.nodeIdx };
+      }
+    }
     renderEditor();
+  }
+  function deleteForward() {
+    justEvaluated = false; histNavIdx = -1;
+    if (cursor.idx < cursor.seq.items.length) {
+      cursor.seq.items.splice(cursor.idx, 1);
+      renderEditor();
+    }
   }
   function moveLeft() {
     justEvaluated = false;
@@ -1504,7 +1583,8 @@
     if (k === 'ArrowUp') { e.preventDefault(); moveVert('up'); return; }
     if (k === 'ArrowDown') { e.preventDefault(); moveVert('down'); return; }
     if (k === 'Backspace') { e.preventDefault(); deleteBack(); return; }
-    if (k === 'Delete' || k === 'Escape') { e.preventDefault(); $('catalogModal').classList.remove('open'); $('setupModal').classList.remove('open'); clearDoc(); return; }
+    if (k === 'Delete') { e.preventDefault(); deleteForward(); return; }
+    if (k === 'Escape') { e.preventDefault(); $('catalogModal').classList.remove('open'); $('setupModal').classList.remove('open'); clearDoc(); return; }
     if (k === 'Enter') { e.preventDefault(); evaluateNow(); return; }
     if (k === '=') { e.preventDefault(); insertToken('=', '='); return; }
     if (k === '/') { e.preventDefault(); insertTemplate('frac'); return; }
@@ -1562,6 +1642,7 @@
   });
 
   // Quick Strip
+  $('qDel').addEventListener('click', deleteBack);
   $('qFact').addEventListener('click', function () { displayResult(lastResult, E.primeFactorize(E.asC(lastResult).re), 'FACT'); });
   $('qDms').addEventListener('click', function () { displayResult(lastResult, E.formatDMS(E.asC(lastResult).re), 'DMS'); });
   $('qEngL').addEventListener('click', function () { displayResult(lastResult, E.formatEng(E.asC(lastResult).re, --engShift), '←ENG'); });

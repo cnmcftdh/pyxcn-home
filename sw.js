@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pyxcn-v20261229c';
+const CACHE_NAME = 'pyxcn-v20261229d';
 const PRECACHE_URLS = [
   '/',
   '/styles.css?v=20261226r',
