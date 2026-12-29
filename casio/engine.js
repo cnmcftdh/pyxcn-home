@@ -539,7 +539,15 @@
             if (ev[0].im === 0) return C(Math.cbrt(ev[0].re), 0);
             return cClean(cPow(ev[0], C(1 / 3, 0)));
           }
-          case 'nroot': return cClean(cPow(ev[1], cDiv(C(1, 0), ev[0])));
+          case 'nroot': {
+            if (!complexMode && ev[0].im === 0 && ev[1].im === 0 && ev[1].re < 0) {
+              var rn = Math.round(ev[0].re);
+              if (Math.abs(ev[0].re - rn) < 1e-10 && Math.abs(rn) % 2 === 1) {
+                return C(-Math.pow(-ev[1].re, 1 / rn), 0);
+              }
+            }
+            return cClean(cPow(ev[1], cDiv(C(1, 0), ev[0])));
+          }
           case 'exp': return cClean(cExp(ev[0]));
           case 'abs': return C(cAbs(ev[0]), 0);
           case 'arg': return C(fromRad(cArg(ev[0]), angle), 0);
