@@ -57,7 +57,7 @@ window.PYXCN_DATA = {
     {
       id: 'unipus-ai-helper',
       name: 'UnipusAI-Helper · U校园 AI 助手（防判0优化版）',
-      version: 'v1.0.0-rc.1-pyxcn.6',
+      version: 'v1.0.0-rc.1-pyxcn.7',
       author: 'YSJohnson / pyxcn 魔改',
       keywords: ['u校园', 'unipus', '判0', '防判0', '限流', '冷却', '600001', '600002', '油猴', '脚本'],
       summary: '新增提交前最少停留（15s）、做完等待下一题（默认 10s，可自定义）、任务间隔冷却（12s）与限流自动冷却重试（90s）。',
